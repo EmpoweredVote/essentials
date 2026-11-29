@@ -106,6 +106,25 @@ test('Browsing by place lists officials', async ({ page }) => {
   await expectShownInTime(councilCard(page), 'The officials for Los Angeles');
 });
 
+test("A profile's back button returns to the place being browsed", async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^California CA\b/ }).click();
+  await page.getByRole('region', { name: 'California covered areas' })
+    .getByRole('button', { name: 'Los Angeles', exact: true }).click();
+  await expect(page).toHaveURL(/\/results\?.*browse_/);
+  const resultsUrl = page.url();
+  await expectShownInTime(councilCard(page), 'The officials for Los Angeles');
+  await councilCard(page).click();
+  await expect(page).toHaveURL(/\/politician\//);
+
+  // The button on the page, not the browser's own back.
+  const back = page.getByRole('button', { name: /Representatives/ }).first();
+  await expectShownInTime(back, 'The back button on the profile');
+  await back.click();
+  await expect(page).toHaveURL(resultsUrl);
+  await expectShownInTime(councilCard(page), 'The officials for Los Angeles after going back');
+});
+
 // Bloomington, IN City Hall: the first city whose council votes come from the clerk's records.
 const COUNCIL_RECORD_ADDRESS = '401 N Morton St, Bloomington, IN 47404';
 

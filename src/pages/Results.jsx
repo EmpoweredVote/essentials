@@ -21,6 +21,7 @@ import { useCompass } from '../contexts/CompassContext';
 import { useTheme } from '../hooks/useTheme';
 import MiniCompass from '../components/MiniCompass';
 import { resolveLocalityRoute, browseAreaRoute, zipRoute } from '../lib/localitySearch';
+import { rememberResultsPage } from '../lib/backToResults';
 import LocationCombobox from '../components/LocationCombobox';
 import { splitByShare, ambiguityCopy, zipHeading } from '../lib/zipResults';
 import ElectionsView from '../components/ElectionsView';
@@ -1530,6 +1531,7 @@ export default function Results() {
     // Save scroll position before navigating to profile
     sessionStorage.setItem('ev:scrollTop', String(window.scrollY));
     sessionStorage.setItem('ev:fromView', 'representatives');
+    rememberResultsPage();
     const pol = filteredPols?.find((p) => p.id === id);
     if (pol) {
       const dt = pol.district_type || '';
@@ -2285,6 +2287,7 @@ export default function Results() {
                   track('essentials_candidate_clicked', { candidate_id: id });
                   sessionStorage.setItem('ev:scrollTop', String(window.scrollY));
                   sessionStorage.setItem('ev:fromView', 'elections');
+                  rememberResultsPage();
                   navigate(`/candidate/${id}`);
                 }}
                 buildingImageMap={buildingImageMap}

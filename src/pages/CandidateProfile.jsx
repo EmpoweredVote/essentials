@@ -12,6 +12,7 @@ import BarEvaluationSection from '../components/BarEvaluationSection';
 import CampaignFinanceSection from '../components/CampaignFinance/CampaignFinanceSection';
 import { cleanPositionName } from '../components/ElectionsView';
 import { useTheme } from '../hooks/useTheme';
+import { resultsBackTarget } from '../lib/backToResults';
 
 function formatElectionDateFull(dateStr) {
   if (!dateStr) return '';
@@ -98,21 +99,7 @@ export default function CandidateProfile() {
     })();
   }, [id]);
 
-  const handleBack = () => {
-    const fromView = sessionStorage.getItem('ev:fromView') || 'representatives';
-    const viewParam = fromView === 'elections' ? '&view=elections' : '';
-    try {
-      const cached = sessionStorage.getItem('ev:results');
-      if (cached) {
-        const { query } = JSON.parse(cached);
-        if (query) {
-          navigate(`/results?q=${encodeURIComponent(query)}${viewParam}`);
-          return;
-        }
-      }
-    } catch { /* fall through */ }
-    navigate('/');
-  };
+  const handleBack = () => navigate(resultsBackTarget());
 
   const backLabel = (sessionStorage.getItem('ev:fromView') === 'elections')
     ? 'Elections'
