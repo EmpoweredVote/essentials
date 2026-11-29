@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
-  fetchTopics,
-  fetchLenses,
+  sharedTopics,
+  sharedLenses,
   fetchMyLenses,
   fetchUserAnswers,
   fetchSelectedTopics,
-  fetchPoliticiansWithStances,
+  sharedPoliticiansWithStances,
   fetchUserVerdicts,
   parseCompassFragment,
   convertGuestAnswersToApiFormat,
@@ -178,16 +178,17 @@ export function CompassProvider({ children }) {
     const fragment = parseCompassFragment();
 
     try {
-      const topics = await fetchTopics();
-
-      setAllTopics(topics);
-
       // Hydrate lenses from the API (non-blocking; keep fallback constants on failure).
       // Normalize each row so name/description/icon are guaranteed and color is
       // sanitized before it ever reaches an inline style (T-204-02).
-      fetchLenses()
+      // Started before the topics, which it does not need.
+      sharedLenses()
         .then((rows) => { if (Array.isArray(rows) && rows.length > 0) setEditorialLenses(rows.map(normalizeApiLens)); })
         .catch(() => { /* keep fallback */ });
+
+      const topics = await sharedTopics();
+
+      setAllTopics(topics);
 
       // The caller's own lenses. Authed-only by nature — the endpoint answers []
       // for a guest — so this is skipped entirely when signed out rather than
@@ -517,7 +518,7 @@ export function CompassProvider({ children }) {
     // Always fetch topics + politician stances — needed to render CompassCard on profile
     // pages regardless of whether the user ever enables compass mode on the Results page.
     // Started here, in parallel with the auth chain, rather than at its end.
-    const stancesIndex = Promise.all([fetchTopics(), fetchPoliticiansWithStances()])
+    const stancesIndex = Promise.all([sharedTopics(), sharedPoliticiansWithStances()])
       .then(([topics, ids]) => {
         if (!cancelled) {
           setAllTopics(topics);

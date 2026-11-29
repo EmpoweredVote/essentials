@@ -143,6 +143,13 @@ test("A city council member's record lists how they voted", async ({ page, reque
 
   // Arrive the way a user does: from the profile's record link.
   await page.goto(`/politician/${member.id}`);
+  // The profile appears whole: its record section is already there the moment the name shows,
+  // not loaded in afterwards (which pushed the page down).
+  await expectShownInTime(page.getByRole('main').getByRole('heading', { level: 1 }), 'The profile');
+  expect(
+    await page.getByRole('main').getByRole('heading', { name: 'Record in office' }).isVisible(),
+    'The record section shows together with the profile',
+  ).toBe(true);
   const recordLink = page.getByRole('main').getByRole('link', { name: 'Read the full record' });
   await expectShownInTime(recordLink, 'The record link on the profile');
   await recordLink.click();

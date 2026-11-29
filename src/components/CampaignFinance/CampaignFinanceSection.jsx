@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react';
 import { track } from '@empoweredvote/analytics';
-import { useCampaignFinance } from './hooks/useCampaignFinance';
+import { useCampaignFinance, defaultFinanceCycle } from './hooks/useCampaignFinance';
 import SummaryCard from './SummaryCard';
 import ExpandedView from './ExpandedView';
 import DonorSearch from './DonorSearch';
@@ -65,10 +65,10 @@ function DataPendingBanner() {
  * Props:
  *   politicianId — politician UUID string
  */
-export default function CampaignFinanceSection({ politicianId, politicianName }) {
-  const currentYear = new Date().getFullYear();
-  const defaultCycle = String(currentYear % 2 === 0 ? currentYear : currentYear - 1);
-  const [cycle, setCycle] = useState(defaultCycle);
+export default function CampaignFinanceSection({ politicianId, politicianName, preloaded }) {
+  // `preloaded` (from loadFinanceSummary) lets the section open in its final shape with the rest of the profile.
+  const first = preloaded && preloaded.id === politicianId ? preloaded : null;
+  const [cycle, setCycle] = useState(first ? first.cycle : defaultFinanceCycle());
 
   const {
     summary,
@@ -79,7 +79,7 @@ export default function CampaignFinanceSection({ politicianId, politicianName })
     fetchContributions,
     fetchMoreContributions,
     fetchDonorContributions,
-  } = useCampaignFinance(politicianId, cycle);
+  } = useCampaignFinance(politicianId, cycle, first);
 
   // Update cycle if current cycle is not in the politician's available cycles
   useEffect(() => {

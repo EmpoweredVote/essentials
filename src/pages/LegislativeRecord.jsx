@@ -1,7 +1,7 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
 import { fetchPolitician, fetchFullRecord } from '../lib/api';
-import { fetchTopics } from '../lib/compass';
+import { sharedTopics } from '../lib/compass';
 import { Layout } from '../components/Layout';
 import LegiScanAttribution from '../components/LegiScanAttribution';
 import CouncilRecordAttribution from '../components/CouncilRecordAttribution';
@@ -138,7 +138,7 @@ function LegislativeRecordPage() {
     let live = true;
     const settle = () => { if (live) setTopicsSettled(true); };
     const timer = setTimeout(settle, 2500);
-    fetchTopics()
+    sharedTopics()
       .then((topics) => { if (live) setTopicIndex(buildTopicIndex(topics)); })
       .catch((err) => console.error('Compass topics failed to load for the record page:', err))
       .finally(() => { clearTimeout(timer); settle(); });
