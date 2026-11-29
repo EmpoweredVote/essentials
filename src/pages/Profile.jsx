@@ -14,6 +14,7 @@ import LegalDonorActivitySection from '../components/LegalDonorActivitySection';
 import { getSeatBallotStatus } from '../utils/ballotStatus';
 import { useTheme } from '../hooks/useTheme';
 import { stripSocials } from '../lib/stripSocials';
+import { resultsBackTarget } from '../lib/backToResults';
 
 function formatElectionDateFull(dateStr) {
   if (!dateStr) return '';
@@ -101,26 +102,7 @@ function Profile() {
               const img = defaultImg || pol.images?.[0];
               return img?.focal_point || undefined;
             })()}
-            onBack={() => {
-              const fromView = sessionStorage.getItem('ev:fromView') || 'representatives';
-              const viewParam = fromView === 'elections' ? '&view=elections' : '';
-              try {
-                const cached = sessionStorage.getItem('ev:results');
-                if (cached) {
-                  const { query } = JSON.parse(cached);
-                  if (query) {
-                    navigate(`/results?q=${encodeURIComponent(query)}${viewParam}`);
-                    return;
-                  }
-                }
-              } catch { /* fall through */ }
-              const addressParam = searchParams.get('q');
-              if (addressParam) {
-                navigate(`/results?q=${encodeURIComponent(addressParam)}${viewParam}`);
-                return;
-              }
-              navigate('/');
-            }}
+            onBack={() => navigate(resultsBackTarget(searchParams.get('q')))}
             backLabel={
               (sessionStorage.getItem('ev:fromView') === 'elections')
                 ? 'Elections'
