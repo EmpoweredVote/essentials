@@ -245,22 +245,38 @@
 .rg-call + .rg-call { border-top: 1px dashed var(--rg-rule-soft); }
 .rg-call-q { font-size: 15px; line-height: 1.45; }
 .rg-call-q .rg-meta { margin-top: 2px; }
+/* What an item does, in the city's own summary. Plain text, not a quotation. */
+.rg-gist { margin: 6px 0 0; font-size: 15px; line-height: 1.55; max-width: 70ch; overflow-wrap: anywhere; }
+
+/* A member's amendments, set under the item they change. */
+.rg-amends { margin: 12px 0 0 130px; }
+.rg-amends-h { margin: 0; font-size: 13px; font-weight: 700; color: var(--rg-ink-2); }
+.rg-amends .rg-list { margin-top: 4px; }
+.rg-amend {
+  display: grid;
+  grid-template-columns: 9.5em minmax(0, 1fr) auto;
+  gap: 2px 14px;
+  align-items: baseline;
+  padding: 8px 0;
+}
+.rg-amend + .rg-amend { border-top: 1px dashed var(--rg-rule-soft); }
+.rg-amend-label { font-size: 15px; font-weight: 600; }
+.rg-amend .rg-meta, .rg-amend .rg-gist { margin-top: 0; }
+.rg-amend .rg-meta:not(:first-child) { margin-top: 4px; }
+
+/* Council votes: one line per meeting (date and source), then that meeting's votes. */
+.rg-meeting + .rg-meeting { margin-top: 8px; }
+.rg-meeting > .rg-meta { margin-top: 0; padding-bottom: 2px; }
+.rg-calls-in { list-style: none; margin: 0; padding: 0; }
+
 .rg-pending { margin: 10px 0 0 130px; font-size: 14px; line-height: 1.5; color: var(--rg-ink-2); }
 
 .rg-doc { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; font-weight: 600; }
 .rg-doc svg { flex: none; }
 
-.rg-quote {
-  margin: 8px 0 0;
-  font-size: 14px;
-  line-height: 1.55;
-  color: var(--rg-ink-2);
-  max-width: 70ch;
-  overflow-wrap: anywhere;
-}
-.rg-quote[data-clamped='true'] {
+.rg-gist[data-clamped='true'] {
   display: -webkit-box;
-  -webkit-line-clamp: 2;
+  -webkit-line-clamp: 3;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -334,7 +350,9 @@
   .rg-row, .rg-bill-head { grid-template-columns: minmax(0, 1fr); gap: 4px; }
   .rg-row-2 { grid-template-columns: minmax(0, 1fr) auto; gap: 12px; }
   .rg-side { justify-content: flex-start; }
-  .rg-calls, .rg-pending { margin-left: 0; }
+  .rg-calls, .rg-pending, .rg-amends { margin-left: 0; }
+  .rg-amend { grid-template-columns: minmax(0, 1fr) auto; }
+  .rg-amend > div:not(.rg-side) { grid-column: 1 / -1; grid-row: 2; }
   .rg-mast { margin-top: 4px; }
   .rg-name { margin-top: 14px; }
   .rg-lede { font-size: 16px; }

@@ -133,7 +133,7 @@ test("A city council member's record lists how they voted", async ({ page, reque
   await expectShownInTime(main.getByRole('heading', { level: 2, name: 'Council votes' }), 'The council record');
   await expect(main.getByRole('heading', { level: 1 })).toContainText(member.last_name);
   // Each item links to the city's own legislation page, and the source is named.
-  await expect(main.getByRole('link', { name: /^Legislation page for / }).first()).toBeVisible();
+  await expect(main.getByRole('link', { name: /^City's page for / }).first()).toBeVisible();
   await expect(main.getByText("From the clerk's records of the Bloomington Common Council.")).toBeVisible();
 
   // Sections run Committees (when there are any), then Authored and co-sponsored, then Council votes.
@@ -159,7 +159,7 @@ test("A city council member's record lists how they voted", async ({ page, reque
   const sponsorshipsRes = await request.get(`/api/essentials/politicians/${member.id}/council-sponsorships?limit=1`);
   expect(sponsorshipsRes.ok(), `GET council-sponsorships returned ${sponsorshipsRes.status()}`).toBeTruthy();
   if ((await sponsorshipsRes.json()).total > 0) {
-    await expect(main.getByRole('link', { name: /^City document for / }).first()).toBeVisible();
+    await expect(main.getByRole('link', { name: /^City PDF for / }).first()).toBeVisible();
   } else {
     await expect(main.getByText(/do not name/)).toBeVisible();
   }
