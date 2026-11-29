@@ -8,6 +8,7 @@ import {
   positionWord,
   positionKind,
   groupVotesByBill,
+  recordPreview,
   recordSource,
   earlierOfficeNote,
   sortCommittees,
@@ -248,5 +249,35 @@ describe('trimSponsorClause', () => {
     ];
     for (const t of keep) expect(trimSponsorClause(t)).toBe(t);
     expect(trimSponsorClause(null)).toBe('');
+  });
+});
+
+describe('recordPreview', () => {
+  const votes = [
+    { id: 'v1', bill_id: 'a', bill_number: 'SB0239', bill_title: 'Education', vote_question: 'Amendment 1', position: 'yea', vote_date: '2026-02-20' },
+    { id: 'v2', bill_id: 'a', bill_number: 'SB0239', bill_title: 'Education', vote_question: 'Third reading', position: 'nay', vote_date: '2026-02-27' },
+    { id: 'v3', bill_id: 'b', bill_number: 'HB1001', bill_title: 'Budget', vote_question: 'Third reading', position: 'yea', vote_date: '2026-02-25' },
+    { id: 'v4', bill_id: 'c', bill_number: 'HB1002', bill_title: 'Roads', vote_question: 'Third reading', position: 'yea', vote_date: '2026-02-10' },
+    { id: 'v5', bill_id: 'd', bill_number: 'HB1003', bill_title: 'Water', vote_question: 'Third reading', position: 'yea', vote_date: '2026-01-10' },
+  ];
+  const bills = [
+    { number: 'SCR0026', title: 'Memorializing Lee Hamilton.', introduced_at: '2026-02-25', is_sponsor: true },
+    { number: 'HB1100', title: 'Older bill', introduced_at: '2026-01-05', is_sponsor: true },
+    { number: 'HB1200', title: 'Newer bill', introduced_at: '2026-02-01', is_sponsor: false },
+  ];
+
+  it('keeps one entry per bill, newest first, with the newest vote on it', () => {
+    const { voted } = recordPreview({ votes });
+    expect(voted.map((g) => g.number)).toEqual(['SB0239', 'HB1001', 'HB1002']);
+    expect(voted[0].latest.id).toBe('v2');
+  });
+
+  it('lists sponsored bills newest first and leaves out ceremonial resolutions', () => {
+    const { sponsored } = recordPreview({ bills });
+    expect(sponsored.map((b) => b.number)).toEqual(['HB1200', 'HB1100']);
+  });
+
+  it('copes with an empty summary', () => {
+    expect(recordPreview()).toEqual({ voted: [], sponsored: [] });
   });
 });

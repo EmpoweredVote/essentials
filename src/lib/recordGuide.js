@@ -464,3 +464,19 @@ export function councilGlance({ name, committees = [], items = [], sponsorships 
   if (amendments) stats.push({ label: 'Amendments', value: amendments });
   return { sentences, stats };
 }
+
+/**
+ * What the profile's record card shows: the newest bills the person voted on (one entry per bill, with its
+ * newest vote) and the newest bills they sponsored, leaving out ceremonial resolutions.
+ * The profile's summary holds only recent items, so the card shows items, not counts.
+ */
+export function recordPreview({ bills = [], votes = [] } = {}, { limit = 3 } = {}) {
+  const voted = groupVotesByBill(votes)
+    .slice(0, limit)
+    .map((g) => ({ ...g, latest: g.votes[0] }));
+  const sponsored = bills
+    .filter((b) => !isCeremonial(b.title))
+    .sort((a, b) => String(b.introduced_at || '').localeCompare(String(a.introduced_at || '')))
+    .slice(0, limit);
+  return { voted, sponsored };
+}

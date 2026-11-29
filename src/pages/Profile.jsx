@@ -9,6 +9,7 @@ import JudicialCompassSection from '../components/JudicialCompassSection';
 import BarEvaluationSection from '../components/BarEvaluationSection';
 import CampaignFinanceSection from '../components/CampaignFinance/CampaignFinanceSection';
 import VotingRecordSection from '../components/VotingRecord/VotingRecordSection';
+import RecordCard from '../components/RecordGuide/RecordCard';
 import LegiScanAttribution from '../components/LegiScanAttribution';
 import LegalDonorActivitySection from '../components/LegalDonorActivitySection';
 import { getSeatBallotStatus } from '../utils/ballotStatus';
@@ -193,7 +194,8 @@ function Profile() {
 
               return repNote;
             })()}
-            legislativeSummary={legislativeSummary}
+            // The record card below replaces ev-ui's built-in summary, in the record page's voter-guide style.
+            legislativeSummary={null}
             judicialRecord={judicialRecord}
             politicianId={id}
             onNavigateToRecord={(href) => navigate(href)}
@@ -201,6 +203,8 @@ function Profile() {
             contactBadges
             brandMarks
           />
+
+          {!pol.is_judicial && <RecordCard politicianId={id} summary={legislativeSummary} pol={pol} />}
 
           <div className="mt-3 mb-1">
             <Link to={`/politician/${id}/citations`} className="inline-flex items-center min-h-[44px] text-sm text-[var(--ev-teal)] dark:text-ev-teal-light hover:underline">

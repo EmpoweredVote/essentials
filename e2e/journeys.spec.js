@@ -143,7 +143,7 @@ test("A city council member's record lists how they voted", async ({ page, reque
 
   // Arrive the way a user does: from the profile's record link.
   await page.goto(`/politician/${member.id}`);
-  const recordLink = page.getByRole('main').getByRole('button', { name: 'View Full Legislative Record' });
+  const recordLink = page.getByRole('main').getByRole('link', { name: 'Read the full record' });
   await expectShownInTime(recordLink, 'The record link on the profile');
   await recordLink.click();
   await expect(page).toHaveURL(new RegExp(`/politician/${member.id}/record$`));
