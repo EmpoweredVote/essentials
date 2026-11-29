@@ -464,3 +464,52 @@ export function councilGlance({ name, committees = [], items = [], sponsorships 
   if (amendments) stats.push({ label: 'Amendments', value: amendments });
   return { sentences, stats };
 }
+
+/**
+ * Committee seats in the record's shape. The committees endpoint comes first; when it has none, the seats
+ * listed on the politician record ({ name, position }) stand in, so no profile loses the committees it showed.
+ */
+export function committeeSeats(committees, politicianCommittees) {
+  if (committees && committees.length) return committees;
+  return (politicianCommittees || [])
+    .filter((c) => c && c.name)
+    .map((c) => ({ committee_name: c.name, role: c.position || 'member', url: (c.urls || [])[0] }));
+}
+
+/**
+ * The profile's "Record in office" overview: where the record comes from, a note when it is from an
+ * earlier office, the same summary and counts as the record page's "At a glance" box, and committee seats.
+ * `show` is false when nothing is on file (a county treasurer, for example), and the profile then shows nothing.
+ */
+export function recordOverview({ pol = {}, record }) {
+  const { committees = [], leadership = [], bills = [], votes = [], council = { total: 0, items: [] }, sponsorships = { items: [] } } =
+    record || {};
+  const name = (pol.preferred_name || `${pol.first_name || ''} ${pol.last_name || ''}`).trim();
+  const seats = committeeSeats(committees, pol.committees);
+  const isCouncil = council.total > 0;
+  // Committee seats are listed below the summary, so the summary leaves them out.
+  const glance = isCouncil
+    ? councilGlance({ name, items: council.items, sponsorships: sponsorships.items })
+    : legislativeGlance({ name, bills, votes });
+  const source = isCouncil ? { level: null, body: '', detail: '' } : recordSource({ bills, votes });
+  const body = source.body || pol.chamber_name_formal || '';
+  const note = isCouncil
+    ? ''
+    : earlierOfficeNote({ name, districtType: pol.district_type, officeTitle: pol.office_title, source });
+  // The summary was built without committees, so it must not claim there are none when seats are listed below.
+  const sentences = seats.length
+    ? glance.sentences.map((t) => (t === 'No sponsored bills or committee seats are on file for it.' ? 'No sponsored bills are on file for it.' : t))
+    : glance.sentences;
+  const hasRecord = sentences.length > 0 || glance.stats.length > 0;
+  return {
+    show: hasRecord || seats.length > 0 || leadership.length > 0,
+    hasRecord,
+    body,
+    detail: source.detail,
+    note,
+    sentences,
+    stats: glance.stats,
+    committees: sortCommittees(seats),
+    leadership,
+  };
+}

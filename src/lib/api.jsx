@@ -668,3 +668,30 @@ export async function lookupCoordinate(lat, lng) {
     return { data: [], error: err.message, code: null, formattedAddress: '', locality: null };
   }
 }
+
+/**
+ * Everything the record page and the profile's record card read about one person: committee seats,
+ * leadership roles, bills, roll-call votes, and (for city council members) the council record and sponsorships.
+ * Each part falls back to empty on its own, so one failed request never hides the rest.
+ */
+export async function fetchFullRecord(id) {
+  const [committees, leadership, bills, votes, council, sponsorships] = await Promise.all([
+    fetchLegislativeCommittees(id),
+    fetchLegislativeLeadership(id),
+    fetchLegislativeBills(id, { limit: 200 }),
+    fetchLegislativeVotes(id, { limit: 200 }),
+    fetchAllCouncilRecord(id),
+    fetchAllCouncilSponsorships(id),
+  ]);
+  return {
+    committees: committees || [],
+    leadership: leadership || [],
+    bills: bills || [],
+    votes: votes || [],
+    council: council || { total: 0, items: [] },
+    sponsorships: {
+      items: (sponsorships && sponsorships.items) || [],
+      failed: Boolean(sponsorships && sponsorships.failed),
+    },
+  };
+}
