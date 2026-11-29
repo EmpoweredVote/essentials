@@ -16,6 +16,7 @@ import {
   itemNoun,
   pdfHref,
   sponsorPartners,
+  trimSponsorClause,
 } from '../../lib/recordGuide';
 import { matchesTopic } from '../../lib/recordTopics';
 import {
@@ -249,7 +250,7 @@ function AmendmentRow({ row, number }) {
     <li className="rg-amend" data-testid="sponsorship">
       <span className="rg-amend-label">{row.amendment_label}</span>
       <div>
-        <Gist text={row.summary} />
+        <Gist text={trimSponsorClause(row.summary)} />
         <Meta parts={[sponsorPartners(row), <PdfLink key="pdf" row={row} of={of} />]} />
       </div>
       <div className="rg-side">
@@ -269,7 +270,7 @@ function SponsorshipGroup({ group, topics }) {
         <span className="rg-billno">{number}</span>
         <div>
           <div className="rg-title">{readableTitle(group.title)}</div>
-          <Gist text={own && own.summary} />
+          <Gist text={own && trimSponsorClause(own.summary)} />
           <Meta parts={[own && sponsorPartners(own)]} />
           <TopicTags topics={topics} />
           <Meta
