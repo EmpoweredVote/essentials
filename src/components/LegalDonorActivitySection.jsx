@@ -9,12 +9,15 @@ const currencyFmt = new Intl.NumberFormat('en-US', {
   maximumFractionDigits: 0,
 });
 
-export default function LegalDonorActivitySection({ politicianId }) {
-  const [loading, setLoading] = useState(true);
-  const [data, setData] = useState(null);
+export default function LegalDonorActivitySection({ politicianId, preloaded }) {
+  // The profile loads this with the rest of the page (`preloaded`: { id, data }); without it, it fetches here.
+  const first = preloaded && preloaded.id === politicianId ? preloaded : null;
+  const [loading, setLoading] = useState(!first);
+  const [data, setData] = useState(first ? first.data : null);
 
   useEffect(() => {
     if (!politicianId) return;
+    if (first) return;
     let cancelled = false;
     (async () => {
       const result = await fetchLegalDonorActivity(politicianId);
@@ -24,7 +27,7 @@ export default function LegalDonorActivitySection({ politicianId }) {
       }
     })();
     return () => { cancelled = true; };
-  }, [politicianId]);
+  }, [politicianId, first]);
 
   if (loading) return null;
   if (!data) return null;

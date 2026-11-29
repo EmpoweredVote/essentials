@@ -1,6 +1,4 @@
-import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { fetchFullRecord } from '../../lib/api';
 import { recordOverview, roleWord } from '../../lib/recordGuide';
 import './recordGuide.css';
 
@@ -16,21 +14,10 @@ function Arrow() {
  * The profile's "Record in office" section, set in the same voter-guide style as the full record page:
  * a yellow tab over a boxed sheet with where the record comes from, the record page's "At a glance"
  * summary and counts, committee seats, and a link to the full record.
- * Renders nothing while loading, and nothing at all for an office with nothing on file.
+ * The profile loads `record` (from fetchFullRecord) with the rest of the page, so the section appears with it.
+ * Renders nothing without a record, and nothing at all for an office with nothing on file.
  */
-export default function RecordCard({ politicianId, pol }) {
-  const [record, setRecord] = useState(null);
-
-  useEffect(() => {
-    if (!politicianId) return undefined;
-    let live = true;
-    setRecord(null);
-    fetchFullRecord(politicianId)
-      .then((r) => { if (live) setRecord(r); })
-      .catch((err) => console.error(`Record in office failed to load for ${politicianId}:`, err));
-    return () => { live = false; };
-  }, [politicianId]);
-
+export default function RecordCard({ politicianId, pol, record }) {
   if (!record) return null;
   const o = recordOverview({ pol: pol || {}, record });
   if (!o.show) return null;

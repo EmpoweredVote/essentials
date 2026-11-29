@@ -1,5 +1,6 @@
 // src/lib/compass.js
 import { apiFetch, publicFetch } from './auth';
+import { sharedRequest } from './sharedRequest';
 
 // All topics (full topic objects: { id, short_title, stances, ... })
 // Uses publicFetch — topics are public and must not redirect unauthenticated guests.
@@ -139,6 +140,12 @@ export async function fetchPoliticiansWithStances() {
     return [];
   }
 }
+
+// Shared copies of the public compass reference data: the app shell and the profile page read the
+// same request instead of each sending its own (see sharedRequest).
+export const sharedTopics = () => sharedRequest('compass:topics', fetchTopics);
+export const sharedLenses = () => sharedRequest('compass:lenses', fetchLenses);
+export const sharedPoliticiansWithStances = () => sharedRequest('compass:politician-ids', fetchPoliticiansWithStances);
 
 /**
  * Build { [short_title]: value } only for the allowed short titles.

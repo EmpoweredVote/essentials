@@ -323,24 +323,31 @@ export async function fetchCouncilRecord(id, { limit, offset } = {}) {
 
 /**
  * Reads a paged list until `total` is reached. `fetchPage(limit, offset)` returns `{ total, items, failed? }`.
- * It stops early on an empty page (a failed request) and at `maxPages`, with a console warning, so a wrong
- * `total` cannot loop forever. `failed` is true if any page reported a failure.
+ * The first page gives `total`; the remaining pages are then requested together, not one after another,
+ * so a long record takes two rounds of requests instead of one round per page.
+ * It keeps pages only up to the first empty one (a failed request) and reads at most `maxPages`, with a
+ * console warning, so a wrong `total` cannot run away. `failed` is true if any page reported a failure.
  */
 async function readAllPages(fetchPage, label, { pageSize = 200, maxPages = 20 } = {}) {
   const first = await fetchPage(pageSize, 0);
   const items = [...first.items];
   let failed = Boolean(first.failed);
-  let pages = 1;
-  while (items.length < first.total) {
-    if (pages >= maxPages) {
-      console.warn(`${label}: stopped after ${maxPages} pages with ${items.length} of ${first.total} items`);
-      break;
-    }
-    const page = await fetchPage(pageSize, items.length);
-    pages += 1;
+  // The API may serve fewer than `pageSize` a page; step by what it actually served.
+  const step = first.items.length;
+  if (!step || items.length >= first.total) return { total: first.total, items, failed };
+
+  const offsets = [];
+  for (let offset = step; offset < first.total; offset += step) offsets.push(offset);
+  const wanted = offsets.length;
+  offsets.splice(Math.max(0, maxPages - 1));
+  const pages = await Promise.all(offsets.map((offset) => fetchPage(pageSize, offset)));
+  for (const page of pages) {
     if (page.failed) failed = true;
     if (!page.items.length) break;
     items.push(...page.items);
+  }
+  if (offsets.length < wanted) {
+    console.warn(`${label}: stopped after ${maxPages} pages with ${items.length} of ${first.total} items`);
   }
   return { total: first.total, items, failed };
 }
