@@ -114,17 +114,17 @@ export function SourceLink({ href, kind, of, doc = false }) {
   );
 }
 
-/** A long quotation, two lines until opened. */
-export function Quote({ text }) {
+/** What an item does, in the city's own words: three lines until opened when it is long. */
+export function Gist({ text }) {
   const [open, setOpen] = useState(false);
   if (!text) return null;
-  const long = text.length > 180;
+  const long = text.length > 240;
   return (
     <>
-      <p className="rg-quote" data-clamped={long && !open ? 'true' : 'false'}>{`“${text}”`}</p>
+      <p className="rg-gist" data-clamped={long && !open ? 'true' : 'false'}>{text}</p>
       {long && (
         <button type="button" className="rg-link-btn" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
-          {open ? 'Show less' : 'Show the full text'}
+          {open ? 'Show less' : 'Show the full summary'}
         </button>
       )}
     </>
