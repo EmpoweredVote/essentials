@@ -1,14 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
-import {
-  fetchPolitician,
-  fetchLegislativeCommittees,
-  fetchLegislativeLeadership,
-  fetchLegislativeBills,
-  fetchLegislativeVotes,
-  fetchAllCouncilRecord,
-  fetchAllCouncilSponsorships,
-} from '../lib/api';
+import { fetchPolitician, fetchFullRecord } from '../lib/api';
 import { fetchTopics } from '../lib/compass';
 import { Layout } from '../components/Layout';
 import LegiScanAttribution from '../components/LegiScanAttribution';
@@ -125,26 +117,15 @@ function LegislativeRecordPage() {
     if (!id) return;
     setLoading(true);
     setTopic('all');
-    Promise.all([
-      fetchPolitician(id),
-      fetchLegislativeCommittees(id),
-      fetchLegislativeLeadership(id),
-      fetchLegislativeBills(id, { limit: 200 }),
-      fetchLegislativeVotes(id, { limit: 200 }),
-      fetchAllCouncilRecord(id),
-      fetchAllCouncilSponsorships(id),
-    ])
-      .then(([p, fetchedCommittees, fetchedLeadership, fetchedBills, fetchedVotes, fetchedCouncil, fetchedSponsorships]) => {
+    Promise.all([fetchPolitician(id), fetchFullRecord(id)])
+      .then(([p, record]) => {
         setPol(p || null);
-        setCouncil(fetchedCouncil || { total: 0, items: [] });
-        setSponsorships({
-          items: (fetchedSponsorships && fetchedSponsorships.items) || [],
-          failed: Boolean(fetchedSponsorships && fetchedSponsorships.failed),
-        });
-        setCommittees(fetchedCommittees || []);
-        setLeadership(fetchedLeadership || []);
-        setBills(fetchedBills || []);
-        setVotes(fetchedVotes || []);
+        setCouncil(record.council);
+        setSponsorships(record.sponsorships);
+        setCommittees(record.committees);
+        setLeadership(record.leadership);
+        setBills(record.bills);
+        setVotes(record.votes);
       })
       .catch((err) => console.error('Error loading legislative record:', err))
       .finally(() => setLoading(false));

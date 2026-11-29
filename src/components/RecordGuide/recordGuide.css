@@ -345,30 +345,22 @@
   justify-content: space-between;
   gap: 4px 16px;
   padding: 12px 20px 10px;
-  border-bottom: 1px solid var(--rg-ink);
   font: 800 12px/1.3 var(--rg-display);
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
-.rg-card-note { margin: 0; padding: 12px 20px; border-bottom: 1px solid var(--rg-ink); font-size: 15px; line-height: 1.5; }
+.rg-card-note { margin: 0; padding: 12px 20px; font-size: 15px; line-height: 1.5; }
 .rg-card-note strong { font-family: var(--rg-display); font-weight: 800; }
-.rg-card-part { padding: 14px 20px 6px; }
-.rg-card-part + .rg-card-part { border-top: 1px solid var(--rg-rule-soft); }
+.rg-card .rg-summary { border-bottom: 0; }
+/* One ink rule between each part of the box. */
+.rg-card .rg-box > * + * { border-top: 1px solid var(--rg-ink); }
+.rg-card-part { padding: 14px 20px 10px; }
 .rg-card-part h3 { margin: 0; font: 800 13px/1.3 var(--rg-display); letter-spacing: 0.06em; text-transform: uppercase; }
-.rg-card-list { list-style: none; margin: 6px 0 0; padding: 0; }
-.rg-card-row {
-  display: grid;
-  grid-template-columns: minmax(4.5em, auto) minmax(0, 1fr);
-  gap: 4px 14px;
-  align-items: baseline;
-  padding: 9px 0;
-}
-.rg-card-row + .rg-card-row { border-top: 1px dashed var(--rg-rule-soft); }
-.rg-card-row .rg-mark { justify-self: start; }
-.rg-card-row .rg-title { font-size: 15px; }
-.rg-card-row .rg-meta { margin-top: 2px; }
-.rg-card-row .rg-billno { font-size: 14px; }
-.rg-card-foot { display: flex; justify-content: flex-end; padding: 12px 20px 14px; border-top: 1px solid var(--rg-ink); }
+.rg-card-part .rg-list { margin-top: 6px; }
+.rg-card-part .rg-row { padding: 10px 0; }
+.rg-card-part .rg-row:first-child { border-top: 0; }
+.rg-card-part .rg-row:last-child { border-bottom: 0; }
+.rg-card-foot { display: flex; justify-content: flex-end; padding: 12px 20px 14px; }
 .rg-card-link { display: inline-flex; align-items: center; gap: 6px; min-height: 32px; font: 700 15px/1.2 var(--rg-display); }
 
 @media (prefers-reduced-motion: reduce) {
@@ -379,7 +371,6 @@
 @media (max-width: 640px) {
   .rg-card-runhead, .rg-card-note, .rg-card-part { padding-left: 14px; padding-right: 14px; }
   .rg-card-foot { padding: 10px 14px 12px; justify-content: flex-start; }
-  .rg-card-row { grid-template-columns: minmax(3.5em, auto) minmax(0, 1fr); gap: 4px 10px; }
   .rg-page { padding: 16px 16px 56px; }
   .rg-runhead { font-size: 11px; }
   .rg-sec { grid-template-columns: 1fr; gap: 4px; margin-top: 36px; }

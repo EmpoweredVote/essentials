@@ -97,7 +97,8 @@ function Profile() {
         ) : (
           <>
           <PoliticianProfile
-            politician={stripSocials(pol)}
+            // Committee seats show in the record section below, with the rest of the record.
+            politician={pol.is_judicial ? stripSocials(pol) : { ...stripSocials(pol), committees: [] }}
             imageFocalPoint={(() => {
               const defaultImg = pol.images?.find((img) => img.type === 'default');
               const img = defaultImg || pol.images?.[0];
@@ -204,7 +205,7 @@ function Profile() {
             brandMarks
           />
 
-          {!pol.is_judicial && <RecordCard politicianId={id} summary={legislativeSummary} pol={pol} />}
+          {!pol.is_judicial && <RecordCard politicianId={id} pol={pol} />}
 
           <div className="mt-3 mb-1">
             <Link to={`/politician/${id}/citations`} className="inline-flex items-center min-h-[44px] text-sm text-[var(--ev-teal)] dark:text-ev-teal-light hover:underline">

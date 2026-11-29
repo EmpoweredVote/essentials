@@ -1,26 +1,8 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import {
-  recordPreview,
-  recordSource,
-  earlierOfficeNote,
-  formatDate,
-  formatBillNumber,
-  voteResultWord,
-} from '../../lib/recordGuide';
-import { BillNo, Mark, Status } from './parts';
+import { fetchFullRecord } from '../../lib/api';
+import { recordOverview, roleWord } from '../../lib/recordGuide';
 import './recordGuide.css';
-
-function Meta({ parts }) {
-  const shown = parts.filter(Boolean);
-  if (!shown.length) return null;
-  return (
-    <div className="rg-meta">
-      {shown.map((p, i) => (
-        <span key={i}>{p}</span>
-      ))}
-    </div>
-  );
-}
 
 function Arrow() {
   return (
@@ -31,101 +13,91 @@ function Arrow() {
 }
 
 /**
- * The profile's legislative record card, set in the same voter-guide style as the full record page:
- * a yellow tab over a boxed sheet, the newest votes with their ballot marks, the newest bills sponsored,
- * and a link to the full record. Renders nothing when the summary has no bills or votes.
+ * The profile's "Record in office" section, set in the same voter-guide style as the full record page:
+ * a yellow tab over a boxed sheet with where the record comes from, the record page's "At a glance"
+ * summary and counts, committee seats, and a link to the full record.
+ * Renders nothing while loading, and nothing at all for an office with nothing on file.
  */
-export default function RecordCard({ politicianId, summary, pol }) {
-  const bills = (summary && summary.recent_bills) || [];
-  const votes = (summary && summary.recent_votes) || [];
-  if (!politicianId || (bills.length === 0 && votes.length === 0)) return null;
+export default function RecordCard({ politicianId, pol }) {
+  const [record, setRecord] = useState(null);
 
-  const { voted, sponsored } = recordPreview({ bills, votes });
-  const name = pol ? (pol.preferred_name || `${pol.first_name || ''} ${pol.last_name || ''}`).trim() : '';
-  const source = recordSource({ bills, votes });
-  const body = source.body || (pol && pol.chamber_name_formal) || '';
-  const note = earlierOfficeNote({
-    name,
-    districtType: pol && pol.district_type,
-    officeTitle: pol && pol.office_title,
-    source,
-  });
+  useEffect(() => {
+    if (!politicianId) return undefined;
+    let live = true;
+    setRecord(null);
+    fetchFullRecord(politicianId)
+      .then((r) => { if (live) setRecord(r); })
+      .catch((err) => console.error(`Record in office failed to load for ${politicianId}:`, err));
+    return () => { live = false; };
+  }, [politicianId]);
+
+  if (!record) return null;
+  const o = recordOverview({ pol: pol || {}, record });
+  if (!o.show) return null;
 
   return (
     <section className="rg rg-card" aria-labelledby="rg-card-h">
-      <h2 className="rg-tab" id="rg-card-h">Legislative record</h2>
+      <h2 className="rg-tab" id="rg-card-h">Record in office</h2>
       <div className="rg-box">
-        {(body || source.detail) && (
+        {(o.body || o.detail) && (
           <div className="rg-card-runhead">
-            <span>{body}</span>
-            {source.detail && <span>{source.detail}</span>}
+            <span>{o.body}</span>
+            {o.detail && <span>{o.detail}</span>}
           </div>
         )}
-        {note && (
+        {o.note && (
           <p className="rg-card-note">
             <strong>Note: </strong>
-            {note}
+            {o.note}
           </p>
         )}
-
-        {voted.length > 0 && (
-          <div className="rg-card-part">
-            <h3>Latest votes</h3>
-            <ul className="rg-card-list">
-              {voted.map((g) => {
-                const v = g.latest;
-                const result = voteResultWord(v.vote_question, v.result);
-                return (
-                  <li key={g.key} className="rg-card-row">
-                    <Mark position={v.position} />
-                    <div>
-                      <div className="rg-title">
-                        {g.number && <><BillNo number={g.number} />{' '}</>}
-                        {g.title}
-                      </div>
-                      <Meta
-                        parts={[
-                          v.vote_question && v.vote_question !== g.title ? v.vote_question : null,
-                          result && <Status value={result} />,
-                          formatDate(v.vote_date),
-                        ]}
-                      />
-                    </div>
-                  </li>
-                );
-              })}
-            </ul>
-          </div>
+        {o.sentences.length > 0 && <p className="rg-summary">{o.sentences.join(' ')}</p>}
+        {o.stats.length > 0 && (
+          <dl className="rg-stats" data-count={o.stats.length}>
+            {o.stats.map((s) => (
+              <div key={s.label} className="rg-stat">
+                <dt>{s.label}</dt>
+                <dd>{s.value}</dd>
+              </div>
+            ))}
+          </dl>
         )}
 
-        {sponsored.length > 0 && (
+        {(o.committees.length > 0 || o.leadership.length > 0) && (
           <div className="rg-card-part">
-            <h3>Latest bills sponsored</h3>
-            <ul className="rg-card-list">
-              {sponsored.map((b) => (
-                <li key={b.id || b.number} className="rg-card-row rg-card-bill">
-                  <span className="rg-billno">{formatBillNumber(b.number)}</span>
-                  <div>
-                    <div className="rg-title">{b.title}</div>
-                    <Meta
-                      parts={[
-                        b.is_sponsor ? 'Sponsor' : 'Co-sponsor',
-                        b.status_label && <Status value={b.status_label} />,
-                        formatDate(b.introduced_at),
-                      ]}
-                    />
-                  </div>
+            <h3>Committees</h3>
+            <ul className="rg-list">
+              {o.leadership.map((role, i) => (
+                <li key={`lead-${i}`} className="rg-row rg-row-2">
+                  <span className="rg-title">{role.title}{role.chamber ? `, ${role.chamber}` : ''}</span>
+                  <span className="rg-status" data-lead="true">Leadership</span>
+                </li>
+              ))}
+              {o.committees.map((c, i) => (
+                <li key={c.id || c.committee_id || `${c.committee_name}-${i}`} className="rg-row rg-row-2">
+                  <span className="rg-title">
+                    {c.url ? (
+                      <a href={c.url} target="_blank" rel="noopener noreferrer">{c.committee_name}</a>
+                    ) : (
+                      c.committee_name
+                    )}
+                  </span>
+                  <span className="rg-status" data-lead={/^member$/i.test(String(c.role || 'member')) ? 'false' : 'true'}>
+                    {roleWord(c.role)}
+                  </span>
                 </li>
               ))}
             </ul>
           </div>
         )}
 
-        <div className="rg-card-foot">
-          <Link className="rg-card-link" to={`/politician/${politicianId}/record`}>
-            Read the full record <Arrow />
-          </Link>
-        </div>
+        {o.hasRecord && (
+          <div className="rg-card-foot">
+            <Link className="rg-card-link" to={`/politician/${politicianId}/record`}>
+              Read the full record <Arrow />
+            </Link>
+          </div>
+        )}
       </div>
     </section>
   );

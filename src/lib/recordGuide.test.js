@@ -8,7 +8,8 @@ import {
   positionWord,
   positionKind,
   groupVotesByBill,
-  recordPreview,
+  recordOverview,
+  committeeSeats,
   recordSource,
   earlierOfficeNote,
   sortCommittees,
@@ -252,32 +253,57 @@ describe('trimSponsorClause', () => {
   });
 });
 
-describe('recordPreview', () => {
+describe('recordOverview', () => {
+  const pol = { first_name: 'Ada', last_name: 'Lee', district_type: 'STATE_LOWER', committees: [] };
   const votes = [
-    { id: 'v1', bill_id: 'a', bill_number: 'SB0239', bill_title: 'Education', vote_question: 'Amendment 1', position: 'yea', vote_date: '2026-02-20' },
-    { id: 'v2', bill_id: 'a', bill_number: 'SB0239', bill_title: 'Education', vote_question: 'Third reading', position: 'nay', vote_date: '2026-02-27' },
-    { id: 'v3', bill_id: 'b', bill_number: 'HB1001', bill_title: 'Budget', vote_question: 'Third reading', position: 'yea', vote_date: '2026-02-25' },
-    { id: 'v4', bill_id: 'c', bill_number: 'HB1002', bill_title: 'Roads', vote_question: 'Third reading', position: 'yea', vote_date: '2026-02-10' },
-    { id: 'v5', bill_id: 'd', bill_number: 'HB1003', bill_title: 'Water', vote_question: 'Third reading', position: 'yea', vote_date: '2026-01-10' },
+    { id: 'v1', bill_id: 'a', bill_number: 'SB0239', position: 'yea', vote_date: '2026-02-20', bill_url: 'https://legiscan.com/IN/bill/SB0239/2026' },
+    { id: 'v2', bill_id: 'b', bill_number: 'HB1001', position: 'nay', vote_date: '2026-02-27' },
   ];
   const bills = [
-    { number: 'SCR0026', title: 'Memorializing Lee Hamilton.', introduced_at: '2026-02-25', is_sponsor: true },
-    { number: 'HB1100', title: 'Older bill', introduced_at: '2026-01-05', is_sponsor: true },
-    { number: 'HB1200', title: 'Newer bill', introduced_at: '2026-02-01', is_sponsor: false },
+    { number: 'HB1100', title: 'Roads', is_sponsor: true, session_name: '2026 Indiana Regular Session' },
+    { number: 'SCR0026', title: 'Memorializing Lee Hamilton.', is_sponsor: true },
   ];
 
-  it('keeps one entry per bill, newest first, with the newest vote on it', () => {
-    const { voted } = recordPreview({ votes });
-    expect(voted.map((g) => g.number)).toEqual(['SB0239', 'HB1001', 'HB1002']);
-    expect(voted[0].latest.id).toBe('v2');
+  it('summarises a lawmaker\'s record with the record page\'s counts and source', () => {
+    const o = recordOverview({ pol, record: { bills, votes, committees: [{ committee_name: 'Roads', role: 'chair' }] } });
+    expect(o.show).toBe(true);
+    expect(o.body).toBe('Indiana Legislature');
+    expect(o.stats.find((s) => s.label === 'Votes on file').value).toBe(2);
+    expect(o.stats.find((s) => s.label === 'Bills sponsored').value).toBe(1);
+    // Committees are listed apart, so the summary does not repeat them.
+    expect(o.sentences.join(' ')).not.toMatch(/committee/);
+    expect(o.committees[0].committee_name).toBe('Roads');
   });
 
-  it('lists sponsored bills newest first and leaves out ceremonial resolutions', () => {
-    const { sponsored } = recordPreview({ bills });
-    expect(sponsored.map((b) => b.number)).toEqual(['HB1200', 'HB1100']);
+  it('does not say no committee seats are on file when it lists some', () => {
+    const o = recordOverview({ pol, record: { votes, committees: [{ committee_name: 'Roads', role: 'member' }] } });
+    expect(o.sentences.join(' ')).toMatch(/No sponsored bills are on file/);
+    expect(o.sentences.join(' ')).not.toMatch(/committee seats/);
   });
 
-  it('copes with an empty summary', () => {
-    expect(recordPreview()).toEqual({ voted: [], sponsored: [] });
+  it('notes a record from an earlier office', () => {
+    const o = recordOverview({
+      pol: { first_name: 'Karen', last_name: 'Bass', district_type: 'LOCAL_EXEC', office_title: 'Mayor' },
+      record: { votes: [{ id: 'v', bill_id: 'x', position: 'yea', vote_date: '2022-12-08', bill_url: 'https://www.congress.gov/bill/117th-congress/house-bill/8404' }] },
+    });
+    expect(o.note).toMatch(/Karen Bass now serves as Mayor/);
+  });
+
+  it('shows committees alone when there are no votes or bills', () => {
+    const o = recordOverview({ pol: { ...pol, committees: [{ name: 'Fiscal Committee', position: 'member' }] }, record: {} });
+    expect(o.show).toBe(true);
+    expect(o.hasRecord).toBe(false);
+    expect(o.committees.map((c) => c.committee_name)).toEqual(['Fiscal Committee']);
+  });
+
+  it('hides for an office with nothing on file, such as a county treasurer', () => {
+    expect(recordOverview({ pol: { first_name: 'Pat', district_type: 'COUNTY' }, record: {} }).show).toBe(false);
+  });
+});
+
+describe('committeeSeats', () => {
+  it('prefers the committees endpoint over the politician record', () => {
+    expect(committeeSeats([{ committee_name: 'A' }], [{ name: 'B' }])).toEqual([{ committee_name: 'A' }]);
+    expect(committeeSeats([], [{ name: 'B', position: 'chair', urls: ['u'] }])).toEqual([{ committee_name: 'B', role: 'chair', url: 'u' }]);
   });
 });
