@@ -20,6 +20,7 @@ import {
   sponsorPartners,
   pdfHref,
   itemNoun,
+  trimSponsorClause,
 } from './recordGuide';
 
 describe('dates and numbers', () => {
@@ -212,5 +213,40 @@ describe('council sponsorships', () => {
     const g = councilGlance({ name: 'X', sponsorships: rows });
     expect(g.sentences[0]).toBe("The city's records name X as sponsor or co-sponsor of 2 ordinances or resolutions and 2 amendments.");
     expect(g.stats).toEqual([{ label: 'Items sponsored', value: 2 }, { label: 'Amendments', value: 2 }]);
+  });
+});
+
+// Real Bloomington synopses, as the city printed them.
+describe('trimSponsorClause', () => {
+  it('drops the opening sponsor clause and starts at what the item does', () => {
+    expect(trimSponsorClause('This amendment, sponsored by Councilmember Piedmont-Smith, corrects typographical errors in the definition of “Dwelling, accessory unit (duplex).”'))
+      .toBe('Corrects typographical errors in the definition of “Dwelling, accessory unit (duplex).”');
+    expect(trimSponsorClause('This amendment is sponsored by Cm. Flaherty. It removes the escalating solid waste disposal service fees.'))
+      .toBe('Removes the escalating solid waste disposal service fees.');
+    expect(trimSponsorClause('This ordinance is sponsored by Councilmembers Flaherty, Rosenbarger, and Stosberg and amends Title 15, "Vehicles and Traffic."'))
+      .toBe('Amends Title 15, "Vehicles and Traffic."');
+    expect(trimSponsorClause('This amendment, co-sponsored by Cms. Ruff and Rollo, would change the division of appointments.'))
+      .toBe('Would change the division of appointments.');
+    expect(trimSponsorClause('This Resolution sponsored by Councilmember Asare distributes funds from the Jack Hopkins Social Services Grant Program.'))
+      .toBe('Distributes funds from the Jack Hopkins Social Services Grant Program.');
+    expect(trimSponsorClause('This resolution is sponsored by Councilmember Flaherty and Councilmember Piedmont-Smith, and it dissolves the Climate Action & Resilience Committee.'))
+      .toBe('Dissolves the Climate Action & Resilience Committee.');
+  });
+  it('does not eat a lowercase word as a name', () => {
+    expect(trimSponsorClause('This amendment, sponsored by Cm. Asare, would, in three instances, explicitly name the Mayor.'))
+      .toBe('Would, in three instances, explicitly name the Mayor.');
+  });
+  it('keeps the full text when what follows is not what the item does', () => {
+    const keep = [
+      'This ordinance is sponsored by Councilmember Piedmont-Smith and is a result of the work done by the Special Committee on Council Processes in 2024.',
+      'This Reasonable Condition (03) is sponsored by Cm. Piedmont-Smith and was recommended by the Environmental Commission. It adds certain accessory uses.',
+      'This Reasonable Condition (08) is sponsored by Cm. Piedmont-Smith at the request of Planning staff. Ideally, the traffic study is done first.',
+      'This amendment is sponsored by Cm. Piedmont-Smith. If this amendment is adopted, the tenants would have to sign a new affidavit.',
+      'This Reasonable Condition is sponsored by Cm. Flaherty and Cm. Volan. It is intended to better align the project with the plan.',
+      'This ordinance is sponsored by Councilmembers Piedmont-Smith and Rollo.',
+      'This salary ordinance establishes the 2027 maximum salaries for Bloomington City Clerk employees.',
+    ];
+    for (const t of keep) expect(trimSponsorClause(t)).toBe(t);
+    expect(trimSponsorClause(null)).toBe('');
   });
 });

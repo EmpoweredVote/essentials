@@ -403,6 +403,34 @@ export function sponsorPartners(row) {
   return others ? `With ${others}` : '';
 }
 
+// "Councilmember Piedmont-Smith", "Cms. Asare", "CM Rollo", "Councilmembers Flaherty": an optional title, then one or
+// two capitalised words. Names are joined by ",", "and", ", and" or "&".
+const SPONSOR_NAME = String.raw`(?:(?:Council\s?members?|C[Mm]s?\.?)\s+)?[A-Z][\w'’.-]*(?:\s+[A-Z][\w'’.-]*)?`;
+const SPONSOR_NAMES = String.raw`${SPONSOR_NAME}(?:(?:\s*,\s*(?:and\s+)?|\s+and\s+|\s*&\s*)${SPONSOR_NAME})*`;
+const SPONSOR_OPENING = new RegExp(
+  String.raw`^This\s+(?:[Aa]mendment|[Oo]rdinance|[Rr]esolution|[Aa]ppropriation [Oo]rdinance|[Ss]alary [Oo]rdinance|(?:[Rr]easonable\s+)?[Cc]ondition(?:\s+\(?[0-9A-Z]{1,3}\)?)?)` +
+    String.raw`\s*,?\s+(?:is\s+)?(?:co-)?sponsored\s+by\s+${SPONSOR_NAMES}` +
+    String.raw`(?:\s*,\s*(?:and\s+)?(?:it\s+)?|\s+and\s+(?:it\s+)?|\.\s+It\s+|\s+)([a-z][\s\S]*)$`,
+);
+// The first word left must say what the item does. Anything else ("is a result of …", "was recommended …") keeps
+// the city's full sentence.
+const DOES_WORD = /^(?:would|will|does|[a-z]+s|[a-z]+ed)\b/;
+const NOT_DOES = /^(?:is|was|has|its|this|as)\b/;
+
+/**
+ * The city's summary without its opening sponsor clause, for a section already titled "Authored and co-sponsored":
+ * "This amendment, sponsored by Councilmember X, corrects typos." → "Corrects typos." Any text that does not match
+ * the pattern exactly, or where what is left does not start with what the item does, comes back unchanged.
+ */
+export function trimSponsorClause(text) {
+  const s = String(text || '').trim();
+  const m = SPONSOR_OPENING.exec(s);
+  if (!m) return s;
+  const rest = m[1].trim();
+  if (!/^[a-z]/.test(rest) || NOT_DOES.test(rest) || !DOES_WORD.test(rest) || rest.length < 12) return s;
+  return rest.charAt(0).toUpperCase() + rest.slice(1);
+}
+
 /** A city PDF link, opened at the page the API names when it names one. */
 export function pdfHref(url, page) {
   if (!url) return '';
