@@ -11,8 +11,11 @@ import {
   tallyText,
   outcomeWord,
   sponsorLine,
-  joinNames,
   voteResultWord,
+  groupSponsorships,
+  itemNoun,
+  pdfHref,
+  sponsorPartners,
 } from '../../lib/recordGuide';
 import { matchesTopic } from '../../lib/recordTopics';
 import {
@@ -22,7 +25,7 @@ import {
   BillNo,
   TopicTags,
   SourceLink,
-  Quote,
+  Gist,
   CeremonialPocket,
   useShowMore,
   YearSelect,
@@ -224,46 +227,80 @@ export function VotesSection({ id = 'votes', n, name, votes, topicsOf, topic }) 
 
 // ─── City council: what they authored ────────────────────────────────────────
 
-function sponsorRole(item) {
-  const base = item.role === 'cosponsor' ? 'Co-sponsor' : 'Sponsor';
-  const others = joinNames(item.co_sponsors || []);
-  return others ? `${base}, with ${others}` : base;
-}
-
 // The city says an ordinance or resolution is "Adopted"; its amendments are "Passed".
 function sponsorshipStatus(item) {
   if (!item.amendment_label && item.status === 'passed') return 'Adopted';
   return outcomeWord(item.status);
 }
 
-function SponsorshipRow({ item, topics }) {
-  const docLabel = `${item.number}${item.amendment_label ? ` ${item.amendment_label}` : ''}`;
+function pdfKind(row) {
+  return row.document_page ? `City PDF, page ${row.document_page}` : 'City PDF';
+}
+
+function PdfLink({ row, of }) {
+  if (!row || !row.document_url) return null;
+  return <SourceLink href={pdfHref(row.document_url, row.document_page)} kind={pdfKind(row)} of={of} doc />;
+}
+
+/** One amendment the member brought: its label, what it does (when the city's summary is on file), who else, result. */
+function AmendmentRow({ row, number }) {
+  const of = `${number} ${row.amendment_label}`;
   return (
-    <li className="rg-row" data-testid="sponsorship">
-      <span className="rg-billno">
-        {item.number}
-        {item.amendment_label ? <span className="rg-meta">{item.amendment_label}</span> : null}
-      </span>
+    <li className="rg-amend" data-testid="sponsorship">
+      <span className="rg-amend-label">{row.amendment_label}</span>
       <div>
-        <div className="rg-title">{readableTitle(item.title)}</div>
-        <Meta parts={[sponsorRole(item)]} />
-        <Quote text={item.sentence} />
-        <TopicTags topics={topics} />
-        <div className="rg-meta">
-          {item.document_url && <SourceLink href={item.document_url} kind="City document" of={docLabel} doc />}
-          {item.url && <SourceLink href={item.url} kind="Legislation page" of={item.number} />}
-        </div>
+        <Gist text={row.summary} />
+        <Meta parts={[sponsorPartners(row), <PdfLink key="pdf" row={row} of={of} />]} />
       </div>
       <div className="rg-side">
-        <Status value={sponsorshipStatus(item)} />
+        <Status value={sponsorshipStatus(row)} />
       </div>
     </li>
   );
 }
 
+/** One ordinance or resolution, with the member's own sponsorship of it and the amendments they brought to it. */
+function SponsorshipGroup({ group, topics }) {
+  const { own, amendments, number } = group;
+  const noun = itemNoun(number);
+  return (
+    <article className="rg-bill" data-testid={own ? 'sponsorship' : undefined}>
+      <div className="rg-bill-head">
+        <span className="rg-billno">{number}</span>
+        <div>
+          <div className="rg-title">{readableTitle(group.title)}</div>
+          <Gist text={own && own.summary} />
+          <Meta parts={[own && sponsorPartners(own)]} />
+          <TopicTags topics={topics} />
+          <Meta
+            parts={[
+              group.url && <SourceLink key="page" href={group.url} kind="City's page" of={number} />,
+              own && own.document_url && <PdfLink key="pdf" row={own} of={number} />,
+            ]}
+          />
+        </div>
+        <div className="rg-side">{own && <Status value={sponsorshipStatus(own)} />}</div>
+      </div>
+      {amendments.length > 0 && (
+        <div className="rg-amends">
+          <p className="rg-amends-h">
+            {own ? `Their amendments to this ${noun}` : `Amendments they brought to this ${noun}`}
+          </p>
+          <ul className="rg-list">
+            {amendments.map((row) => (
+              <AmendmentRow key={row.amendment_label} row={row} number={number} />
+            ))}
+          </ul>
+        </div>
+      )}
+    </article>
+  );
+}
+
 export function CouncilSponsorshipsSection({ id = 'authored', n, name, items, failed, topicsOf, topic }) {
-  const ceremonial = items.filter((i) => isCeremonial(i.title));
-  const rest = items.filter((i) => !isCeremonial(i.title) && matchesTopic(topicsOf(i), topic));
+  const groups = useMemo(() => groupSponsorships(items), [items]);
+  const ceremonial = groups.filter((g) => isCeremonial(g.title));
+  const rest = groups.filter((g) => !isCeremonial(g.title) && matchesTopic(topicsOf(g), topic));
   const filtering = topic && topic !== 'all';
   const [visible, more] = useShowMore(rest, 15);
   let body;
@@ -281,20 +318,14 @@ export function CouncilSponsorshipsSection({ id = 'authored', n, name, items, fa
         {rest.length === 0 ? (
           <p className="rg-empty">{filtering ? NO_TOPIC_MATCH : 'Every item here is ceremonial.'}</p>
         ) : (
-          <ul className="rg-list">
-            {visible.map((item) => (
-              <SponsorshipRow key={`${item.bill_id}|${item.amendment_label ?? ''}`} item={item} topics={topicsOf(item)} />
-            ))}
-          </ul>
+          visible.map((g) => <SponsorshipGroup key={g.key} group={g} topics={topicsOf(g)} />)
         )}
         {more}
         {!filtering && (
           <CeremonialPocket count={ceremonial.length}>
-            <ul className="rg-list">
-              {ceremonial.map((item) => (
-                <SponsorshipRow key={`${item.bill_id}|${item.amendment_label ?? ''}`} item={item} topics={[]} />
-              ))}
-            </ul>
+            {ceremonial.map((g) => (
+              <SponsorshipGroup key={g.key} group={g} topics={[]} />
+            ))}
           </CeremonialPocket>
         )}
       </>
@@ -305,7 +336,7 @@ export function CouncilSponsorshipsSection({ id = 'authored', n, name, items, fa
       id={id}
       n={n}
       title="Authored and co-sponsored"
-      intro="Ordinances, resolutions and amendments the city's records name this member as bringing forward."
+      intro="Ordinances, resolutions and amendments the city's records name this member as bringing forward. Amendments sit under the item they change."
     >
       {body}
     </GuideSection>
@@ -323,6 +354,17 @@ function itemDates(item) {
   return dates;
 }
 
+/** An item's votes split by meeting, keeping their order, so each meeting's date and source show once. */
+function meetingsOf(votes) {
+  const out = [];
+  for (const v of votes) {
+    const last = out[out.length - 1];
+    if (last && last.date === v.meeting_date && last.url === (v.minutes_url || '')) last.votes.push(v);
+    else out.push({ date: v.meeting_date, url: v.minutes_url || '', kind: v.source_kind, votes: [v] });
+  }
+  return out;
+}
+
 function CouncilItem({ item, year, topics }) {
   const votes = (item.votes || []).filter((v) => year === 'All' || extractYear(v.meeting_date) === year);
   const showPending = item.pending && (year === 'All' || extractYear(item.pending.meeting_date) === year);
@@ -338,7 +380,7 @@ function CouncilItem({ item, year, topics }) {
         </div>
         <div className="rg-side">
           <Status value={item.status_label} />
-          <SourceLink href={item.url} kind="Legislation page" of={item.number} />
+          <SourceLink href={item.url} kind="City's page" of={item.number} />
         </div>
       </div>
       {showPending && (
@@ -351,28 +393,37 @@ function CouncilItem({ item, year, topics }) {
       )}
       {votes.length > 0 && (
         <ul className="rg-calls">
-          {votes.map((v, i) => {
-            const source = v.source_kind === 'memorandum' ? "Clerk's memo" : 'Minutes';
-            return (
-              <li key={v.roll_call_id || i} className="rg-call" data-vote-row title={v.worked_out ? WORKED_OUT_NOTE : undefined}>
-                <Mark position={v.position} />
-                <div className="rg-call-q">
-                  {v.question}
-                  {v.seat_label ? ` (as ${v.seat_label})` : ''}
-                  <Meta
-                    parts={[
-                      v.outcome && <Status value={v.outcome} />,
-                      tallyText(v),
-                      formatDate(v.meeting_date),
-                      sponsorLine(v.sponsors),
-                      v.worked_out && <span title={WORKED_OUT_NOTE}>Worked out from the tally</span>,
-                      v.minutes_url && <SourceLink href={v.minutes_url} kind={source} of={item.number} doc />,
-                    ]}
-                  />
-                </div>
-              </li>
-            );
-          })}
+          {meetingsOf(votes).map((m) => (
+            <li key={`${m.date}|${m.url}`} className="rg-meeting">
+              <Meta
+                parts={[
+                  formatDate(m.date),
+                  m.url && (
+                    <SourceLink key="src" href={m.url} kind={m.kind === 'memorandum' ? "Clerk's memo" : 'Minutes'} of={`${item.number}, ${formatDate(m.date)}`} doc />
+                  ),
+                ]}
+              />
+              <ul className="rg-calls-in">
+                {m.votes.map((v, i) => (
+                  <li key={v.roll_call_id || i} className="rg-call" data-vote-row title={v.worked_out ? WORKED_OUT_NOTE : undefined}>
+                    <Mark position={v.position} />
+                    <div className="rg-call-q">
+                      {v.question}
+                      {v.seat_label ? ` (as ${v.seat_label})` : ''}
+                      <Meta
+                        parts={[
+                          v.outcome && <Status key="o" value={v.outcome} />,
+                          tallyText(v),
+                          sponsorLine(v.sponsors),
+                          v.worked_out && <span key="w" title={WORKED_OUT_NOTE}>Worked out from the tally</span>,
+                        ]}
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </li>
+          ))}
         </ul>
       )}
     </article>

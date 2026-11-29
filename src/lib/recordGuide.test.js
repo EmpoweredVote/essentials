@@ -16,6 +16,10 @@ import {
   shortCategory,
   questionStatesOutcome,
   voteResultWord,
+  groupSponsorships,
+  sponsorPartners,
+  pdfHref,
+  itemNoun,
 } from './recordGuide';
 
 describe('dates and numbers', () => {
@@ -172,5 +176,41 @@ describe('voteResultWord', () => {
     expect(voteResultWord('House - Amendment #12 (DeLaney) failed', 'failed')).toBe('Failed');
     expect(voteResultWord('House - Concurrence defeated', 'passed')).toBe('');
     expect(voteResultWord('House - Third reading', 'passed')).toBe('Passed');
+  });
+});
+
+describe('council sponsorships', () => {
+  const rows = [
+    { bill_id: 'b1', number: 'Ord 2026-22', title: 'Plate readers', url: 'u1', amendment_label: 'Amendment 03', role: 'sponsor', co_sponsors: [] },
+    { bill_id: 'b2', number: 'Res 2026-19', title: 'Sidewalks', url: '', amendment_label: null, role: 'sponsor', co_sponsors: [] },
+    { bill_id: 'b1', number: 'Ord 2026-22', title: 'Plate readers', url: 'u1', amendment_label: null, role: 'sponsor', co_sponsors: [{ name: 'Isak Asare' }] },
+    { bill_id: 'b1', number: 'Ord 2026-22', title: 'Plate readers', url: 'u1', amendment_label: 'Amendment 05', role: 'sponsor', co_sponsors: [] },
+  ];
+  it('groups amendments under their item, keeping the order rows arrive in', () => {
+    const g = groupSponsorships(rows);
+    expect(g.map((x) => x.number)).toEqual(['Ord 2026-22', 'Res 2026-19']);
+    expect(g[0].own.co_sponsors[0].name).toBe('Isak Asare');
+    expect(g[0].amendments.map((a) => a.amendment_label)).toEqual(['Amendment 03', 'Amendment 05']);
+    expect(g[1].amendments).toEqual([]);
+  });
+  it('names only who else brought it', () => {
+    expect(sponsorPartners({ role: 'sponsor', co_sponsors: [] })).toBe('');
+    expect(sponsorPartners({ role: 'sponsor', co_sponsors: [{ name: 'A' }, { name: 'B' }] })).toBe('With A and B');
+    expect(sponsorPartners({ role: 'cosponsor', co_sponsors: [] })).toBe('Co-sponsor');
+    expect(sponsorPartners({ role: 'cosponsor', co_sponsors: [{ name: 'A' }] })).toBe('Co-sponsor, with A');
+  });
+  it('opens a city PDF at a page only when the page is known', () => {
+    expect(pdfHref('https://x/download', 12)).toBe('https://x/download#page=12');
+    expect(pdfHref('https://x/download', null)).toBe('https://x/download');
+    expect(pdfHref('', 3)).toBe('');
+  });
+  it('reads the kind of item from its number', () => {
+    expect(itemNoun('App Ord 2026-02')).toBe('ordinance');
+    expect(itemNoun('Res 2026-19')).toBe('resolution');
+  });
+  it('counts items and amendments apart in the glance', () => {
+    const g = councilGlance({ name: 'X', sponsorships: rows });
+    expect(g.sentences[0]).toBe("The city's records name X as sponsor or co-sponsor of 2 ordinances or resolutions and 2 amendments.");
+    expect(g.stats).toEqual([{ label: 'Items sponsored', value: 2 }, { label: 'Amendments', value: 2 }]);
   });
 });

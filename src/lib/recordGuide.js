@@ -365,6 +365,51 @@ export function legislativeGlance({ name, committees = [], bills = [], votes = [
   return { sentences, stats };
 }
 
+/** "ordinance" or "resolution", read from a city item number such as "App Ord 2026-02" or "Res 2026-19". */
+export function itemNoun(number) {
+  const n = String(number || '');
+  if (/\bOrd\b/i.test(n)) return 'ordinance';
+  if (/\bRes\b/i.test(n)) return 'resolution';
+  return 'item';
+}
+
+/**
+ * A member's council sponsorships (one row per item or amendment) grouped into one entry per item, in the order
+ * the rows arrive (newest first). `own` is the row for the item itself, or null when the member brought only
+ * amendments to it; `amendments` keeps the arrival order.
+ */
+export function groupSponsorships(rows) {
+  const groups = new Map();
+  for (const r of rows || []) {
+    const key = r.bill_id || `${r.number}|${r.title}`;
+    if (!groups.has(key)) {
+      groups.set(key, { key, bill_id: r.bill_id, number: r.number, title: r.title, url: r.url, topic_tags: r.topic_tags, own: null, amendments: [] });
+    }
+    const g = groups.get(key);
+    if (!g.url && r.url) g.url = r.url;
+    if (r.amendment_label) g.amendments.push(r);
+    else g.own = r;
+  }
+  return [...groups.values()];
+}
+
+/**
+ * Who else brought an item, for a section already titled "Authored and co-sponsored": '' when the member
+ * brought it alone, else "With A and B", "Co-sponsor" or "Co-sponsor, with A and B".
+ */
+export function sponsorPartners(row) {
+  const others = joinNames((row && row.co_sponsors) || []);
+  if (row && row.role === 'cosponsor') return others ? `Co-sponsor, with ${others}` : 'Co-sponsor';
+  return others ? `With ${others}` : '';
+}
+
+/** A city PDF link, opened at the page the API names when it names one. */
+export function pdfHref(url, page) {
+  if (!url) return '';
+  const n = Number(page);
+  return Number.isInteger(n) && n > 0 ? `${url.split('#')[0]}#page=${n}` : url;
+}
+
 /** The "At a glance" box for a city council member. */
 export function councilGlance({ name, committees = [], items = [], sponsorships = [] }) {
   const who = name || 'This member';
@@ -373,17 +418,21 @@ export function councilGlance({ name, committees = [], items = [], sponsorships 
   const sentences = [];
   const c = committeeSentence(who, committees);
   if (c) sentences.push(c);
+  const own = sponsorships.filter((s) => !s.amendment_label);
+  const amendments = sponsorships.length - own.length;
   if (sponsorships.length) {
-    const ceremonial = sponsorships.filter((s) => isCeremonial(s.title)).length;
-    let s = `The city's records name ${c ? 'them' : who} as sponsor or co-sponsor on ${plural(sponsorships.length, 'item')}`;
-    if (ceremonial) s += `, ${ceremonial} of them ceremonial`;
-    sentences.push(`${s}.`);
+    const ceremonial = own.filter((s) => isCeremonial(s.title)).length;
+    const parts = [];
+    if (own.length) parts.push(`${plural(own.length, 'ordinance or resolution', 'ordinances or resolutions')}${ceremonial ? ` (${ceremonial} ceremonial)` : ''}`);
+    if (amendments) parts.push(plural(amendments, 'amendment'));
+    sentences.push(`The city's records name ${c ? 'them' : who} as sponsor or co-sponsor of ${parts.join(' and ')}.`);
   }
   if (items.length) {
     sentences.push(`This record has ${plural(calls.length, 'vote')} on ${plural(items.length, 'item')}${rangeClause(dates.filter(Boolean))}.`);
   }
   const stats = [];
   if (calls.length) stats.push({ label: 'Votes on file', value: calls.length }, ...positionStats(calls.map((v) => v.position)));
-  if (sponsorships.length) stats.push({ label: 'Items sponsored', value: sponsorships.length });
+  if (own.length) stats.push({ label: 'Items sponsored', value: own.length });
+  if (amendments) stats.push({ label: 'Amendments', value: amendments });
   return { sentences, stats };
 }
