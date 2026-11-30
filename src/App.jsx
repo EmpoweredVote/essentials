@@ -16,9 +16,9 @@ import DiscoveryDashboard from "./pages/admin/DiscoveryDashboard";
 import { CompassProvider, useCompass } from "./contexts/CompassContext";
 import { getToken, redirectToLogin, initAuth, session } from "./lib/auth";
 
-// Start the sign-in check on every page load: it takes a `#access_token=`
-// hand-off from the sign-in page, or restores the session from the accounts
-// cookie. The token is kept in memory only (security audit F6-04).
+// Start the sign-in check on every page load: it restores the session from the
+// accounts cookie only, and strips (never uses) a `#access_token=` in the
+// address (audit F6-05). The token is kept in memory only (audit F6-04).
 initAuth();
 
 // One-time cleanup of legacy localStorage keys from pre-refactor code (Oct 2025)

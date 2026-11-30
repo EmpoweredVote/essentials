@@ -8,7 +8,7 @@ import { renderToString } from 'react-dom/server';
  * cookie (`/api/auth/session`).
  *
  * Each start-up test plants a recognisable token in every place the old code
- * could get one (both storage areas, the sign-in hand-off, the session reply)
+ * could get one (both storage areas, the address, the session reply)
  * and then reads every value in both storage areas. The first assertion of the
  * first test is the positive control: the scan does see a planted value.
  *
@@ -103,12 +103,15 @@ describe('Essentials keeps the access token out of browser storage (audit F6-04)
     expect(sessionStorage.getItem('ev_token')).toBeNull();
   });
 
-  it('takes the sign-in hand-off from the address, clears it, and stores nothing', async () => {
+  it('refuses a token in the address (audit F6-05)', async () => {
     window.history.replaceState(null, '', `/results?q=1#access_token=${SECRET}`);
     routes.unshift((url) => (url.endsWith('/auth/session') ? json(401, {}) : undefined));
     const auth = await loadAuth();
-    await auth.publicFetch('/account/me'); // start-up
-    expect(auth.getToken()).toBe(SECRET);
+    expect(await auth.initAuth()).toBe('signed_out');
+    await auth.publicFetch('/account/me');
+    expect(auth.getToken()).toBeNull();
+    const sentSecret = fetchMock.mock.calls.some(([, init]) => JSON.stringify(init?.headers ?? {}).includes(SECRET));
+    expect(sentSecret).toBe(false);
     expect(window.location.hash).toBe('');
     expect(window.location.search).toBe('?q=1');
     expect(holdsSecret()).toBe(false);
