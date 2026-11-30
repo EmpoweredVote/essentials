@@ -3,6 +3,7 @@ import { configDefaults } from "vitest/config";
 import react from "@vitejs/plugin-react";
 import path from "path";
 import fs from "fs";
+import { liveApiProxy } from "@empoweredvote/ev-ui/dev";
 
 // Use local ev-ui build when it exists alongside this repo (dev only).
 const localEvUi = path.resolve(import.meta.dirname, "../ev-ui/dist");
@@ -32,29 +33,22 @@ export default defineConfig(async () => {
   return {
     plugins,
     resolve: {
+      // Exact match only, so subpaths (ev-ui/session, ev-ui/dev-sign-in) still
+      // resolve from the package.
       alias: useLocalEvUi
-        ? { "@empoweredvote/ev-ui": localEvUi }
-        : {},
+        ? [{ find: /^@empoweredvote\/ev-ui$/, replacement: localEvUi }]
+        : [],
       dedupe: ["react", "react-dom", "@react-spring/web", "@floating-ui/react"],
     },
     server: {
       proxy: {
-        '/api': {
-          target: 'https://accounts-api.empowered.vote',
-          changeOrigin: true,
-          secure: true,
-          // The prod backend's CORS allow-list doesn't include localhost, and it
-          // THROWS (→ 500) on a disallowed Origin rather than just omitting CORS
-          // headers. Same-origin GETs carry no Origin so they pass, but POSTs do —
-          // which is why browse/by-area etc. 500 only in local dev. Strip the
-          // Origin header so the backend treats proxied calls as same-origin
-          // (its `if (!origin) allow` branch). Dev-only; does not affect prod.
-          configure: (proxy) => {
-            proxy.on('proxyReq', (proxyReq) => {
-              proxyReq.removeHeader('origin');
-            });
-          },
-        },
+        // ev-ui's liveApiProxy: the live API, with the Origin header stripped.
+        // The prod backend's CORS allow-list doesn't include localhost, and it
+        // THROWS (→ 500) on a disallowed Origin, so POSTs from localhost 500
+        // without this. It also stores the live sign-in cookie for localhost,
+        // so the local sign-in page (/dev-sign-in, src/main.jsx) and the
+        // session check work with no setup (security audit F6-04). Dev-only.
+        ...liveApiProxy(),
       },
     },
     // 'hidden' emits maps for upload without a sourceMappingURL comment in the

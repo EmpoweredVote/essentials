@@ -1,7 +1,7 @@
 /**
- * Origin of the EV API, for code that needs an absolute URL — the session
- * poll, and the `apiUrl` prop handed to ev-ui components, which otherwise
- * default to the old https://api.empowered.vote host.
+ * Origin of the EV API, for code that needs an absolute URL — the `apiUrl`
+ * prop handed to ev-ui components, which otherwise default to the old
+ * https://api.empowered.vote host.
  *
  * Builds use VITE_API_URL (set on Render). Local dev with it unset uses the dev
  * server's own origin, so the call goes through the /api proxy in
