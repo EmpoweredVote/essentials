@@ -2,7 +2,11 @@ import { useCompass } from "../contexts/CompassContext";
 import { redirectToLogin } from "../lib/auth";
 
 export default function AuthIndicator() {
-  const { isLoggedIn, userName } = useCompass();
+  const { isLoggedIn, userName, authChecked } = useCompass();
+
+  // Nothing until the start-up sign-in check finishes, so a signed-in visitor
+  // never sees "Sign in" flash (audit F6-04).
+  if (!authChecked) return null;
 
   if (!isLoggedIn) {
     return (

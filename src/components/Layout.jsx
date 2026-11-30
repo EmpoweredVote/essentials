@@ -20,7 +20,7 @@ const getFeedbackUrl = ({ feature } = {}) => {
 };
 
 export function Layout({ children }) {
-  const { isLoggedIn, userName, logout } = useCompass();
+  const { isLoggedIn, userName, logout, authChecked } = useCompass();
   const { isDark } = useTheme();
 
   // Opt-in toggle (default OFF): when on, a Connected Account is auto-ported to its
@@ -41,7 +41,12 @@ export function Layout({ children }) {
     onClick: () => window.open(getFeedbackUrl({ feature: 'essentials' }), '_blank', 'noopener,noreferrer'),
   };
 
-  const profileMenu = isLoggedIn
+  // No account menu until the start-up sign-in check finishes (audit F6-04:
+  // the token is restored from the accounts cookie, so it is not known on the
+  // first render). Showing "Sign in" first would flash it at a signed-in visitor.
+  const profileMenu = !authChecked
+    ? undefined
+    : isLoggedIn
     ? {
         label: userName || "Account",
         items: [
