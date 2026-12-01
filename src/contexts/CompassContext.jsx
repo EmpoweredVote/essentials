@@ -388,9 +388,9 @@ export function CompassProvider({ children }) {
 
     async function loadAuth() {
       try {
-        // The start-up sign-in check, shared with every other caller: a
-        // `#access_token=` hand-off, else the accounts cookie. The token is
-        // kept in memory only (security audit F6-04).
+        // The start-up sign-in check, shared with every other caller: the
+        // accounts cookie only (audit F6-05). The token is kept in memory
+        // only (security audit F6-04).
         await initAuth();
 
         // Auth check. publicFetch handles an expired token itself: a 401
