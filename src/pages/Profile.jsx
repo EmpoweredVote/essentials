@@ -160,6 +160,7 @@ function Profile() {
               if (ballotStatus) {
                 return (
                   <>
+                  {arrivingNoteBlock}
                   {repNote}
                   <div
                     style={{
@@ -187,6 +188,7 @@ function Profile() {
               if (activeElection) {
                 return (
                   <>
+                  {arrivingNoteBlock}
                   {repNote}
                   <div
                     style={{
