@@ -50,7 +50,11 @@ function stanceLabel(shortTitle, value, topics) {
  * The compass comparison honors the shared global lens selection (activeLensKey
  * from CompassContext) — the same one the results/community grid drives.
  */
-export default function CompassCard({ politicianId, politicianName, politicianTitle }) {
+export default function CompassCard({ politicianId, politicianName, politicianTitle, preloaded }) {
+  // The profile loads this person's answers and research states with the rest of the page
+  // (`preloaded`: { id, answers, researchStates }; answers is null for someone with no stances),
+  // so the card appears in its final shape. Without it, the card fetches them itself.
+  const pre = preloaded && preloaded.id === politicianId ? preloaded : null;
   const { isDark } = useTheme();
   const {
     isLoggedIn,
@@ -172,18 +176,23 @@ export default function CompassCard({ politicianId, politicianName, politicianTi
     return allTopics;
   }, [allTopics, localLensActive]);
 
-  const [fetchedAnswers, setPolAnswers] = useState(null);
-  const [fetchedLoading, setPolLoading] = useState(true);
+  const [fetchedAnswers, setPolAnswers] = useState(pre && pre.answers ? pre.answers : null);
+  const [fetchedLoading, setPolLoading] = useState(!(pre && pre.answers));
   // Stage 5 research states: topics this person was researched on and holds no
   // position on. Fetched once per person and handed to the accordions. `null`
   // while in flight, not `undefined`: StanceAccordion fetches its own copy when
   // the prop is undefined, once per category group. [] on any failure.
-  const [researchStates, setResearchStates] = useState(null);
+  const [researchStates, setResearchStates] = useState(pre ? pre.researchStates : null);
+  // What the preload already holds; each effect skips fetching it again.
+  const preloadedStatesFor = useRef(pre ? politicianId : null);
+  const preloadedAnswersFor = useRef(pre && pre.answers ? politicianId : null);
 
   // Its own effect, keyed on the person only: the answers effect also re-runs
   // when the compass loads, which fetched this twice. Cleared first, so one
   // person's states never show under the next.
   useEffect(() => {
+    if (preloadedStatesFor.current === politicianId) return undefined;
+    preloadedStatesFor.current = null;
     let cancelled = false;
     setResearchStates(null);
     fetchResearchStates(politicianId).then((states) => {
@@ -207,12 +216,14 @@ export default function CompassCard({ politicianId, politicianName, politicianTi
     if (stancesIndexLoading || !politicianIdsWithStances.has(politicianId)) {
       return;
     }
-
-    let cancelled = false;
-    setPolLoading(true);
     // Start the quote list now, alongside the answers. The stances panel that shows the
     // quotes mounts only once the answers arrive, and reuses this same request.
     fetchPoliticianQuotes(politicianId, API_ORIGIN);
+    if (preloadedAnswersFor.current === politicianId) return;
+    preloadedAnswersFor.current = null;
+
+    let cancelled = false;
+    setPolLoading(true);
 
     fetchPoliticianAnswers(politicianId)
       .then((answers) => {

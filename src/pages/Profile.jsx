@@ -1,7 +1,10 @@
 import { useParams, useNavigate, useSearchParams, Link } from 'react-router-dom';
 import { useEffect, useState } from 'react';
-import { fetchPolitician, fetchLegislativeSummary, fetchJudicialRecord } from '../lib/api';
-import { apiFetch } from '../lib/auth';
+import { fetchPolitician } from '../lib/api';
+import { loadProfileCore, loadProfileSections, compassKind } from '../lib/profileLoad';
+import { useCompass } from '../contexts/CompassContext';
+import { API_ORIGIN } from '../lib/apiOrigin';
+import { fetchPoliticianQuotes } from '../components/CategorizedStances';
 import { arrivingNote } from '../lib/seatTransition';
 import { PoliticianProfile } from '@empoweredvote/ev-ui';
 import { Layout } from '../components/Layout';
@@ -10,11 +13,13 @@ import JudicialCompassSection from '../components/JudicialCompassSection';
 import BarEvaluationSection from '../components/BarEvaluationSection';
 import CampaignFinanceSection from '../components/CampaignFinance/CampaignFinanceSection';
 import VotingRecordSection from '../components/VotingRecord/VotingRecordSection';
+import RecordCard from '../components/RecordGuide/RecordCard';
 import LegiScanAttribution from '../components/LegiScanAttribution';
 import LegalDonorActivitySection from '../components/LegalDonorActivitySection';
 import { getSeatBallotStatus } from '../utils/ballotStatus';
 import { useTheme } from '../hooks/useTheme';
 import { stripSocials } from '../lib/stripSocials';
+import { resultsBackTarget } from '../lib/backToResults';
 
 function formatElectionDateFull(dateStr) {
   if (!dateStr) return '';
@@ -24,65 +29,57 @@ function formatElectionDateFull(dateStr) {
   return d.toLocaleDateString('en-US', { month: 'long', day: 'numeric', year: 'numeric' });
 }
 
+const SECTIONS_WAIT_MS = 2000;
+
 function Profile() {
   const { id } = useParams();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { isDark } = useTheme();
 
-  const [pol, setPol] = useState({});
-  const [loadingProfile, setLoadingProfile] = useState(true);
-  const [legislativeSummary, setLegislativeSummary] = useState(null);
-  const [activeElection, setActiveElection] = useState(null);
-  const [judicialRecord, setJudicialRecord] = useState(null);
-  const [isLegalPolitician, setIsLegalPolitician] = useState(false);
+  const { stancesIndexLoading, authChecked, compassDataLoaded } = useCompass();
 
-  // Fetch politician, legislative summary, elections, and judicial record in parallel
+  // The profile appears once, whole: the top (person, election, record in office) and the sections below
+  // it are requested together when the page opens, and nothing shows until they are in. A section still
+  // loading SECTIONS_WAIT_MS after the top is ready stops holding the page and loads in place instead.
+  const [core, setCore] = useState(null);
+  const [sections, setSections] = useState(null);
+  const [waitedOut, setWaitedOut] = useState(null);
+  const [shown, setShown] = useState(null);
+
   useEffect(() => {
-    if (!id) return;
-    setLoadingProfile(true);
-
-    const fetchElections = async () => {
-      try {
-        const res = await apiFetch(`/essentials/politicians/${id}/elections`);
-        if (!res || !res.ok) return [];
-        return res.json();
-      } catch {
-        return [];
-      }
-    };
-
-    (async () => {
-      try {
-        const [result, legSummary, elections, jRecord] = await Promise.all([
-          fetchPolitician(id),
-          fetchLegislativeSummary(id),
-          fetchElections(),
-          fetchJudicialRecord(id),
-        ]);
-        setPol(result);
-        setLegislativeSummary(legSummary);
-        const active = (elections || []).find((e) => e.is_active && !e.withdrawn) || null;
-        setActiveElection(active);
-        const isLegalCandidate = (
-          result.district_type === 'JUDICIAL' ||
-          result.district_type === 'NATIONAL_JUDICIAL' ||
-          (result.office_title || '').toLowerCase().includes('city attorney') ||
-          (result.office_title || '').toLowerCase().includes('district attorney') ||
-          (result.office_title || '').toLowerCase().includes('judge') ||
-          (result.office_title || '').toLowerCase().includes('justice')
-        );
-        if (isLegalCandidate) {
-          setJudicialRecord(jRecord);
-          setIsLegalPolitician(true);
-        }
-      } catch (err) {
+    if (!id) return undefined;
+    let live = true;
+    const politician = fetchPolitician(id);
+    loadProfileCore(id, politician)
+      .catch((err) => {
         console.error(err);
-      } finally {
-        setLoadingProfile(false);
-      }
-    })();
+        return { id, pol: {}, activeElection: null, judicialRecord: null, isLegal: false, record: null };
+      })
+      .then((c) => { if (live) setCore(c); });
+    loadProfileSections(id, politician, { warmQuotes: () => fetchPoliticianQuotes(id, API_ORIGIN) })
+      .then((s) => { if (live) setSections(s); });
+    return () => { live = false; };
   }, [id]);
+
+  const coreReady = Boolean(core && core.id === id);
+  useEffect(() => {
+    if (!coreReady) return undefined;
+    const timer = setTimeout(() => setWaitedOut(id), SECTIONS_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [coreReady, id]);
+
+  // The compass card also reads the shared compass state: which people have stances, and the visitor's own compass.
+  const compassReady = !stancesIndexLoading && authChecked && compassDataLoaded;
+  const sectionsReady = Boolean(sections && sections.id === id) && (compassReady || (coreReady && compassKind(core.pol) === 'none'));
+  // Fixed when the page first shows, so a section never receives its data after it has started loading itself.
+  if (coreReady && (sectionsReady || waitedOut === id) && shown?.id !== id) {
+    setShown({ id, sections: sectionsReady ? sections : null });
+  }
+  const loadingProfile = !(shown && shown.id === id && coreReady);
+  const { pol = {}, activeElection = null, judicialRecord = null, isLegal: isLegalPolitician = false, record = null } =
+    loadingProfile ? {} : core;
+  const preloaded = (!loadingProfile && shown.sections) || {};
 
   return (
     <Layout>
@@ -96,32 +93,14 @@ function Profile() {
         ) : (
           <>
           <PoliticianProfile
-            politician={stripSocials(pol)}
+            // Committee seats show in the record section below, with the rest of the record.
+            politician={pol.is_judicial ? stripSocials(pol) : { ...stripSocials(pol), committees: [] }}
             imageFocalPoint={(() => {
               const defaultImg = pol.images?.find((img) => img.type === 'default');
               const img = defaultImg || pol.images?.[0];
               return img?.focal_point || undefined;
             })()}
-            onBack={() => {
-              const fromView = sessionStorage.getItem('ev:fromView') || 'representatives';
-              const viewParam = fromView === 'elections' ? '&view=elections' : '';
-              try {
-                const cached = sessionStorage.getItem('ev:results');
-                if (cached) {
-                  const { query } = JSON.parse(cached);
-                  if (query) {
-                    navigate(`/results?q=${encodeURIComponent(query)}${viewParam}`);
-                    return;
-                  }
-                }
-              } catch { /* fall through */ }
-              const addressParam = searchParams.get('q');
-              if (addressParam) {
-                navigate(`/results?q=${encodeURIComponent(addressParam)}${viewParam}`);
-                return;
-              }
-              navigate('/');
-            }}
+            onBack={() => navigate(resultsBackTarget(searchParams.get('q')))}
             backLabel={
               (sessionStorage.getItem('ev:fromView') === 'elections')
                 ? 'Elections'
@@ -239,7 +218,8 @@ function Profile() {
                 </>
               );
             })()}
-            legislativeSummary={legislativeSummary}
+            // The record card below replaces ev-ui's built-in summary, in the record page's voter-guide style.
+            legislativeSummary={null}
             judicialRecord={judicialRecord}
             politicianId={id}
             onNavigateToRecord={(href) => navigate(href)}
@@ -247,6 +227,8 @@ function Profile() {
             contactBadges
             brandMarks
           />
+
+          {!pol.is_judicial && <RecordCard politicianId={id} pol={pol} record={record} />}
 
           <div className="mt-3 mb-1">
             <Link to={`/politician/${id}/citations`} className="inline-flex items-center min-h-[44px] text-sm text-[var(--ev-teal)] dark:text-ev-teal-light hover:underline">
@@ -300,20 +282,21 @@ function Profile() {
             return (
               <CompassCard
                 politicianId={id}
+                preloaded={preloaded.compass}
                 politicianName={pol.first_name ? `${pol.first_name} ${pol.last_name}` : ''}
                 politicianTitle={pol.office_title || ''}
               />
             );
           })()}
           <BarEvaluationSection judicialRecord={judicialRecord} />
-          {isLegalPolitician && <LegalDonorActivitySection politicianId={id} />}
+          {isLegalPolitician && <LegalDonorActivitySection politicianId={id} preloaded={preloaded.legalDonor} />}
           <div className="mt-6">
-            <CampaignFinanceSection politicianId={id} politicianName={pol.first_name ? `${pol.first_name} ${pol.last_name}` : ''} />
+            <CampaignFinanceSection politicianId={id} preloaded={preloaded.finance} politicianName={pol.first_name ? `${pol.first_name} ${pol.last_name}` : ''} />
           </div>
           <div className="mt-6">
-            <VotingRecordSection politicianId={id} />
+            <VotingRecordSection politicianId={id} preloaded={preloaded.councilVotes} />
           </div>
-          <LegiScanAttribution bills={legislativeSummary?.recent_bills} votes={legislativeSummary?.recent_votes} />
+          <LegiScanAttribution bills={record?.bills} votes={record?.votes} />
           </>
         )}
       </main>

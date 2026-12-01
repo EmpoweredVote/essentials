@@ -1,11 +1,11 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import {
-  fetchTopics,
-  fetchLenses,
+  sharedTopics,
+  sharedLenses,
   fetchMyLenses,
   fetchUserAnswers,
   fetchSelectedTopics,
-  fetchPoliticiansWithStances,
+  sharedPoliticiansWithStances,
   fetchUserVerdicts,
   parseCompassFragment,
   convertGuestAnswersToApiFormat,
@@ -32,7 +32,7 @@ import {
   clearLensPending,
   buildHydrationEvent,
 } from "../lib/compass";
-import { extractHashToken, getToken, setToken, publicFetch, clearToken, API_BASE } from "../lib/auth";
+import { getToken, publicFetch, initAuth, session, signOut } from "../lib/auth";
 import { isPreviewSignedIn, previewAnswers } from "../mocks/previewSignedIn";
 import { fetchMyRepresentatives } from "../lib/api";
 import { evContext } from "@empoweredvote/ev-ui";
@@ -178,16 +178,17 @@ export function CompassProvider({ children }) {
     const fragment = parseCompassFragment();
 
     try {
-      const topics = await fetchTopics();
-
-      setAllTopics(topics);
-
       // Hydrate lenses from the API (non-blocking; keep fallback constants on failure).
       // Normalize each row so name/description/icon are guaranteed and color is
       // sanitized before it ever reaches an inline style (T-204-02).
-      fetchLenses()
+      // Started before the topics, which it does not need.
+      sharedLenses()
         .then((rows) => { if (Array.isArray(rows) && rows.length > 0) setEditorialLenses(rows.map(normalizeApiLens)); })
         .catch(() => { /* keep fallback */ });
+
+      const topics = await sharedTopics();
+
+      setAllTopics(topics);
 
       // The caller's own lenses. Authed-only by nature — the endpoint answers []
       // for a guest — so this is skipped entirely when signed out rather than
@@ -387,55 +388,17 @@ export function CompassProvider({ children }) {
 
     async function loadAuth() {
       try {
-        extractHashToken();
+        // The start-up sign-in check, shared with every other caller: a
+        // `#access_token=` hand-off, else the accounts cookie. The token is
+        // kept in memory only (security audit F6-04).
+        await initAuth();
 
-        // SSO check — only when no local token exists
-        if (!getToken()) {
-          try {
-            const controller = new AbortController();
-            const timeout = setTimeout(() => controller.abort(), 2000);
-            const res = await fetch(`${API_BASE}/auth/session`, {
-              credentials: 'include',
-              signal: controller.signal,
-            });
-            clearTimeout(timeout);
-            if (res.ok) {
-              const data = await res.json();
-              if (data.access_token) setToken(data.access_token);
-            }
-          } catch {
-            // Silent fallback
-          }
-        }
-
-        // Auth check
-        const token = getToken();
+        // Auth check. publicFetch handles an expired token itself: a 401
+        // asks the cookie for a new token and retries once.
         let authedUser = null;
-        if (token) {
+        if (getToken()) {
           const authRes = await publicFetch('/account/me');
-          if (authRes.status === 401) {
-            clearToken();
-            // Token expired — retry SSO before giving up (cookie session may still be valid)
-            try {
-              const controller = new AbortController();
-              const timeout = setTimeout(() => controller.abort(), 2000);
-              const ssoRes = await fetch(`${API_BASE}/auth/session`, {
-                credentials: 'include',
-                signal: controller.signal,
-              });
-              clearTimeout(timeout);
-              if (ssoRes.ok) {
-                const ssoData = await ssoRes.json();
-                if (ssoData.access_token) {
-                  setToken(ssoData.access_token);
-                  const retryRes = await publicFetch('/account/me');
-                  if (retryRes.ok) authedUser = await retryRes.json();
-                }
-              }
-            } catch { /* SSO offline — remain as guest */ }
-          } else if (authRes.ok) {
-            authedUser = await authRes.json();
-          }
+          if (authRes.ok) authedUser = await authRes.json();
         }
 
         if (authedUser) {
@@ -517,7 +480,7 @@ export function CompassProvider({ children }) {
     // Always fetch topics + politician stances — needed to render CompassCard on profile
     // pages regardless of whether the user ever enables compass mode on the Results page.
     // Started here, in parallel with the auth chain, rather than at its end.
-    const stancesIndex = Promise.all([fetchTopics(), fetchPoliticiansWithStances()])
+    const stancesIndex = Promise.all([sharedTopics(), sharedPoliticiansWithStances()])
       .then(([topics, ids]) => {
         if (!cancelled) {
           setAllTopics(topics);
@@ -616,16 +579,7 @@ export function CompassProvider({ children }) {
     setLensOverride(value === null ? null : (value ? true : false));
   }, []);
 
-  const logout = async () => {
-    try {
-      const token = getToken();
-      await fetch(`${API_BASE}/auth/logout`, {
-        method: 'POST',
-        credentials: 'include',
-        headers: { ...(token ? { Authorization: `Bearer ${token}` } : {}) },
-      });
-    } catch { /* clear local state anyway */ }
-    clearToken();
+  const clearSignedInState = useCallback(() => {
     setIsLoggedIn(false);
     setUserName(null);
     setUserJurisdiction(null);
@@ -635,7 +589,19 @@ export function CompassProvider({ children }) {
     // Custom lenses belong to the account, not the browser — leaving them in
     // state would show the previous user's named lenses to whoever signs in next.
     setUserLenses([]);
-  };
+  }, []);
+
+  // Signed out elsewhere on the page: a 401 the accounts cookie could not fix,
+  // or the cross-app session poll in App.jsx found no session.
+  useEffect(() => session.subscribe((token) => {
+    if (!token) clearSignedInState();
+  }), [clearSignedInState]);
+
+  const logout = useCallback(async () => {
+    // Clears the accounts cookie, then the in-memory token (never throws).
+    await signOut();
+    clearSignedInState();
+  }, [clearSignedInState]);
 
   const value = useMemo(
     () => ({
@@ -711,6 +677,7 @@ export function CompassProvider({ children }) {
       setLocalLens,
       activeLensKey,
       setActiveLens,
+      logout,
     ]
   );
 

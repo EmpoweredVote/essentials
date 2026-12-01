@@ -1,10 +1,7 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { track } from '@empoweredvote/analytics';
 import BillDetailDrawer from './BillDetailDrawer';
-
-const API_BASE = import.meta.env.VITE_API_URL
-  ? `${import.meta.env.VITE_API_URL.replace(/\/+$/, '')}/api`
-  : '/api';
+import { fetchCouncilVotes, COUNCIL_VOTES_PAGE } from '../../lib/councilVotes';
 
 const VOTE_CONFIG = {
   YES:     { label: 'Yes',     color: 'text-green-700 dark:text-green-400',  bg: 'bg-green-50 dark:bg-green-900/30',  border: 'border-green-200 dark:border-green-800' },
@@ -58,26 +55,32 @@ function VoteSkeleton() {
  * VotingRecordSection — shows LA City Council voting record for a council member.
  * Only renders if the API returns votes (empty = not an LA council member, no UI shown).
  */
-export default function VotingRecordSection({ politicianId }) {
-  const [votes, setVotes] = useState([]);
-  const [total, setTotal] = useState(0);
-  const [yesTotal, setYesTotal] = useState(0);
-  const [noTotal, setNoTotal] = useState(0);
-  const [absentTotal, setAbsentTotal] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(null);
+export default function VotingRecordSection({ politicianId, preloaded }) {
+  // The profile loads the first page with the rest of the page (`preloaded`: { id, data, error }), so the
+  // section appears in its final shape. Without it, the section fetches the page itself.
+  const first = preloaded && preloaded.id === politicianId ? preloaded : null;
+  const firstData = first && first.data;
+  const [votes, setVotes] = useState(firstData?.votes ?? []);
+  const [total, setTotal] = useState(firstData?.total ?? 0);
+  const [yesTotal, setYesTotal] = useState(firstData?.yes_total ?? 0);
+  const [noTotal, setNoTotal] = useState(firstData?.no_total ?? 0);
+  const [absentTotal, setAbsentTotal] = useState(firstData?.absent_total ?? 0);
+  const [loading, setLoading] = useState(!first);
+  const [error, setError] = useState(first && first.error ? 'Unable to load voting record.' : null);
   const [offset, setOffset] = useState(0);
   const [filter, setFilter] = useState('ALL');
   const [selectedFile, setSelectedFile] = useState(null);
-  const LIMIT = 25;
+  const LIMIT = COUNCIL_VOTES_PAGE;
+  // The page the preload already holds; the effect skips fetching it again.
+  const preloadedKey = useRef(first ? `${politicianId}|0|ALL` : null);
 
   useEffect(() => {
     if (!politicianId) return;
+    if (preloadedKey.current === `${politicianId}|${offset}|${filter}`) return;
+    preloadedKey.current = null;
     setLoading(true);
     setError(null);
-    const voteParam = filter !== 'ALL' ? `&vote=${filter}` : '';
-    fetch(`${API_BASE}/campaign-finance/politician/${politicianId}/council-votes?limit=${LIMIT}&offset=${offset}${voteParam}`)
-      .then(r => r.ok ? r.json() : Promise.reject(r.status))
+    fetchCouncilVotes(politicianId, { offset, filter })
       .then(data => {
         setVotes(data.votes ?? []);
         setTotal(data.total ?? 0);

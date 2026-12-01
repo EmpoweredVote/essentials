@@ -19,8 +19,8 @@
     "e2e": "playwright test"
   },
   "dependencies": {
-    "@empoweredvote/analytics": "^0.3.0",
-    "@empoweredvote/ev-ui": "^0.17.0",
+    "@empoweredvote/analytics": "^0.3.1",
+    "@empoweredvote/ev-ui": "^0.21.0",
     "@floating-ui/react": "^0.27.19",
     "@fontsource/inter": "^5.2.8",
     "@fontsource/manrope": "^5.2.8",

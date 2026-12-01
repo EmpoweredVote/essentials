@@ -299,6 +299,108 @@ export async function fetchLegislativeVotes(id, { limit } = {}) {
   }
 }
 
+export async function fetchCouncilRecord(id, { limit, offset } = {}) {
+  const empty = { total: 0, items: [] };
+  const params = new URLSearchParams();
+  if (limit !== undefined) params.set('limit', limit);
+  if (offset !== undefined) params.set('offset', offset);
+  const qs = params.toString() ? `?${params}` : '';
+  const url = `/essentials/politicians/${id}/council-record${qs}`;
+  try {
+    const res = await apiFetch(url);
+    if (res && res.status === 404) return empty; // normal while the endpoint is not deployed
+    if (!res || !res.ok) {
+      console.error(`Council record request failed: ${url} (status ${res ? res.status : 'no response'})`);
+      return empty;
+    }
+    const data = await res.json();
+    return data && typeof data.total === 'number' && Array.isArray(data.items) ? data : empty;
+  } catch (error) {
+    console.error(`Council record request failed: ${url}`, error);
+    return empty;
+  }
+}
+
+/**
+ * Reads a paged list until `total` is reached. `fetchPage(limit, offset)` returns `{ total, items, failed? }`.
+ * The first page gives `total`; the remaining pages are then requested together, not one after another,
+ * so a long record takes two rounds of requests instead of one round per page.
+ * It keeps pages only up to the first empty one (a failed request) and reads at most `maxPages`, with a
+ * console warning, so a wrong `total` cannot run away. `failed` is true if any page reported a failure.
+ */
+async function readAllPages(fetchPage, label, { pageSize = 200, maxPages = 20 } = {}) {
+  const first = await fetchPage(pageSize, 0);
+  const items = [...first.items];
+  let failed = Boolean(first.failed);
+  // The API may serve fewer than `pageSize` a page; step by what it actually served.
+  const step = first.items.length;
+  if (!step || items.length >= first.total) return { total: first.total, items, failed };
+
+  const offsets = [];
+  for (let offset = step; offset < first.total; offset += step) offsets.push(offset);
+  const wanted = offsets.length;
+  offsets.splice(Math.max(0, maxPages - 1));
+  const pages = await Promise.all(offsets.map((offset) => fetchPage(pageSize, offset)));
+  for (const page of pages) {
+    if (page.failed) failed = true;
+    if (!page.items.length) break;
+    items.push(...page.items);
+  }
+  if (offsets.length < wanted) {
+    console.warn(`${label}: stopped after ${maxPages} pages with ${items.length} of ${first.total} items`);
+  }
+  return { total: first.total, items, failed };
+}
+
+/**
+ * A member's whole council record. The API returns at most 200 items a page, and a member seated since 2020 can
+ * have more, so this reads page after page until `total` is reached.
+ */
+export async function fetchAllCouncilRecord(id, opts = {}) {
+  const { total, items } = await readAllPages(
+    (limit, offset) => fetchCouncilRecord(id, { limit, offset }),
+    `Council record for ${id}`,
+    opts,
+  );
+  return { total, items };
+}
+
+/** One page of the bills a council member authored or co-sponsored, newest first. `failed` marks a real error (not a 404). */
+export async function fetchCouncilSponsorships(id, { limit, offset } = {}) {
+  const params = new URLSearchParams();
+  if (limit !== undefined) params.set('limit', limit);
+  if (offset !== undefined) params.set('offset', offset);
+  const qs = params.toString() ? `?${params}` : '';
+  const url = `/essentials/politicians/${id}/council-sponsorships${qs}`;
+  const empty = { total: 0, items: [], failed: false };
+  try {
+    const res = await apiFetch(url);
+    if (res && res.status === 404) return empty;
+    if (!res || !res.ok) {
+      console.error(`Council sponsorships request failed: ${url} (status ${res ? res.status : 'no response'})`);
+      return { ...empty, failed: true };
+    }
+    const data = await res.json();
+    if (data && typeof data.total === 'number' && Array.isArray(data.items)) {
+      return { total: data.total, items: data.items, failed: false };
+    }
+    console.error(`Council sponsorships request returned an unexpected shape: ${url}`);
+    return { ...empty, failed: true };
+  } catch (error) {
+    console.error(`Council sponsorships request failed: ${url}`, error);
+    return { ...empty, failed: true };
+  }
+}
+
+/** A member's whole sponsorship list, read page by page. `failed` is true if any page failed. */
+export async function fetchAllCouncilSponsorships(id, opts = {}) {
+  return readAllPages(
+    (limit, offset) => fetchCouncilSponsorships(id, { limit, offset }),
+    `Council sponsorships for ${id}`,
+    opts,
+  );
+}
+
 export async function fetchJudicialRecord(id) {
   try {
     const res = await apiFetch(`/essentials/politicians/${id}/judicial-record`);
@@ -572,4 +674,31 @@ export async function lookupCoordinate(lat, lng) {
     console.error('lookupCoordinate error:', err);
     return { data: [], error: err.message, code: null, formattedAddress: '', locality: null };
   }
+}
+
+/**
+ * Everything the record page and the profile's record card read about one person: committee seats,
+ * leadership roles, bills, roll-call votes, and (for city council members) the council record and sponsorships.
+ * Each part falls back to empty on its own, so one failed request never hides the rest.
+ */
+export async function fetchFullRecord(id) {
+  const [committees, leadership, bills, votes, council, sponsorships] = await Promise.all([
+    fetchLegislativeCommittees(id),
+    fetchLegislativeLeadership(id),
+    fetchLegislativeBills(id, { limit: 200 }),
+    fetchLegislativeVotes(id, { limit: 200 }),
+    fetchAllCouncilRecord(id),
+    fetchAllCouncilSponsorships(id),
+  ]);
+  return {
+    committees: committees || [],
+    leadership: leadership || [],
+    bills: bills || [],
+    votes: votes || [],
+    council: council || { total: 0, items: [] },
+    sponsorships: {
+      items: (sponsorships && sponsorships.items) || [],
+      failed: Boolean(sponsorships && sponsorships.failed),
+    },
+  };
 }

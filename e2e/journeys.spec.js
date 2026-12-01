@@ -73,6 +73,29 @@ test('Back from a profile returns to the same results', async ({ page }) => {
   await expectShownInTime(councilCard(page), 'The results list after going back');
 });
 
+test('Typing a place name offers matches that show their names @phone', async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('combobox', { name: /Enter your street address/ }).fill('Alameda');
+
+  const options = page.getByRole('option');
+  await expectShownInTime(options.first(), 'The place suggestions');
+
+  const list = await page.getByRole('listbox').boundingBox();
+  const count = await options.count();
+  expect(count, 'Suggestions for "Alameda"').toBeGreaterThan(0);
+
+  for (let i = 0; i < count; i++) {
+    const name = options.nth(i).getByText(/, [A-Z]{2}$/);
+    const box = await name.boundingBox();
+    // How much of the name is actually painted inside the dropdown. A name can
+    // sit in the DOM, and count as "visible", while being clipped clean out of
+    // sight by a row with no room for it — which is what a phone showed until
+    // 2026-11-25: two rows of bare type pills and no place name anywhere.
+    const shown = Math.min(box.x + box.width, list.x + list.width) - Math.max(box.x, list.x);
+    expect(shown, `Suggestion ${i + 1} showed almost none of its place name`).toBeGreaterThan(40);
+  }
+});
+
 test('Browsing by place lists officials', async ({ page }) => {
   await page.goto('/');
   await page.getByRole('button', { name: /^California CA\b/ }).click();
@@ -81,6 +104,95 @@ test('Browsing by place lists officials', async ({ page }) => {
 
   await expect(page).toHaveURL(/\/results\?.*browse_/);
   await expectShownInTime(councilCard(page), 'The officials for Los Angeles');
+});
+
+test("A profile's back button returns to the place being browsed", async ({ page }) => {
+  await page.goto('/');
+  await page.getByRole('button', { name: /^California CA\b/ }).click();
+  await page.getByRole('region', { name: 'California covered areas' })
+    .getByRole('button', { name: 'Los Angeles', exact: true }).click();
+  await expect(page).toHaveURL(/\/results\?.*browse_/);
+  const resultsUrl = page.url();
+  await expectShownInTime(councilCard(page), 'The officials for Los Angeles');
+  await councilCard(page).click();
+  await expect(page).toHaveURL(/\/politician\//);
+
+  // The button on the page, not the browser's own back.
+  const back = page.getByRole('button', { name: /Representatives/ }).first();
+  await expectShownInTime(back, 'The back button on the profile');
+  await back.click();
+  await expect(page).toHaveURL(resultsUrl);
+  await expectShownInTime(councilCard(page), 'The officials for Los Angeles after going back');
+});
+
+// Bloomington, IN City Hall: the first city whose council votes come from the clerk's records.
+const COUNCIL_RECORD_ADDRESS = '401 N Morton St, Bloomington, IN 47404';
+
+test("A city council member's record lists how they voted", async ({ page, request }) => {
+  // Find a council member at the address whose council record is not empty.
+  const search = await (await request.post('/api/essentials/candidates/search', {
+    data: { query: COUNCIL_RECORD_ADDRESS },
+  })).json();
+  const members = search.politicians.filter((p) => /council/i.test(p.office_title || ''));
+  let member = null;
+  for (const p of members) {
+    const res = await request.get(`/api/essentials/politicians/${p.id}/council-record?limit=1`);
+    if (res.ok() && (await res.json()).total > 0) { member = p; break; }
+  }
+  expect(member, `A council member at ${COUNCIL_RECORD_ADDRESS} has a council record`).toBeTruthy();
+
+  // Arrive the way a user does: from the profile's record link.
+  await page.goto(`/politician/${member.id}`);
+  // The profile appears whole: its record section is already there the moment the name shows,
+  // not loaded in afterwards (which pushed the page down).
+  await expectShownInTime(page.getByRole('main').getByRole('heading', { level: 1 }), 'The profile');
+  expect(
+    await page.getByRole('main').getByRole('heading', { name: 'Record in office' }).isVisible(),
+    'The record section shows together with the profile',
+  ).toBe(true);
+  const recordLink = page.getByRole('main').getByRole('link', { name: 'Read the full record' });
+  await expectShownInTime(recordLink, 'The record link on the profile');
+  await recordLink.click();
+  await expect(page).toHaveURL(new RegExp(`/politician/${member.id}/record$`));
+
+  const main = page.getByRole('main');
+  await expectShownInTime(main.getByRole('heading', { level: 2, name: 'Council votes' }), 'The council record');
+  await expect(main.getByRole('heading', { level: 1 })).toContainText(member.last_name);
+  // Each item links to the city's own legislation page, and the source is named.
+  await expect(main.getByRole('link', { name: /^City's page for / }).first()).toBeVisible();
+  await expect(main.getByText("From the clerk's records of the Bloomington Common Council.")).toBeVisible();
+
+  // Sections run Committees (when there are any), then Authored and co-sponsored, then Council votes.
+  const sponsorsHeading = main.getByRole('heading', { level: 2, name: 'Authored and co-sponsored' });
+  const votesHeading = main.getByRole('heading', { level: 2, name: 'Council votes' });
+  await expect(sponsorsHeading).toBeVisible();
+  const sponsorsBox = await sponsorsHeading.boundingBox();
+  const votesBox = await votesHeading.boundingBox();
+  expect(sponsorsBox.y, 'Authored and co-sponsored is above Council votes').toBeLessThan(votesBox.y);
+
+  const committeesRes = await request.get(`/api/essentials/politicians/${member.id}/committees`);
+  expect(committeesRes.ok(), `GET committees returned ${committeesRes.status()}`).toBeTruthy();
+  const committees = await committeesRes.json();
+  const committeesHeading = main.getByRole('heading', { level: 2, name: 'Committees', exact: true });
+  if (Array.isArray(committees) && committees.length > 0) {
+    await expect(committeesHeading).toBeVisible();
+    const committeesBox = await committeesHeading.boundingBox();
+    expect(committeesBox.y, 'Committees is above Authored and co-sponsored').toBeLessThan(sponsorsBox.y);
+  } else {
+    await expect(committeesHeading).toHaveCount(0);
+  }
+
+  const sponsorshipsRes = await request.get(`/api/essentials/politicians/${member.id}/council-sponsorships?limit=1`);
+  expect(sponsorshipsRes.ok(), `GET council-sponsorships returned ${sponsorshipsRes.status()}`).toBeTruthy();
+  if ((await sponsorshipsRes.json()).total > 0) {
+    await expect(main.getByRole('link', { name: /^City PDF for / }).first()).toBeVisible();
+  } else {
+    await expect(main.getByText(/do not name/)).toBeVisible();
+  }
+
+  // Antipartisan: no party shown anywhere on the record.
+  const text = await main.innerText();
+  expect(text).not.toMatch(/Democrat|Republican|\(D\)|\(R\)/);
 });
 
 test('A profile opened from Compass shows the comparison', async ({ page, request }) => {

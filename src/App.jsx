@@ -13,12 +13,13 @@ import CandidateProfile from "./pages/CandidateProfile";
 import UnresolvedQueue from "./pages/admin/UnresolvedQueue";
 import StagingQueue from "./pages/admin/StagingQueue";
 import DiscoveryDashboard from "./pages/admin/DiscoveryDashboard";
-import { CompassProvider } from "./contexts/CompassContext";
-import { getToken, clearToken, redirectToLogin, extractHashToken } from "./lib/auth";
-import { API_ORIGIN } from "./lib/apiOrigin";
+import { CompassProvider, useCompass } from "./contexts/CompassContext";
+import { getToken, redirectToLogin, initAuth, session } from "./lib/auth";
 
-// Extract JWT from hash fragment on every page load (Auth Hub callback handler)
-extractHashToken();
+// Start the sign-in check on every page load: it takes a `#access_token=`
+// hand-off from the sign-in page, or restores the session from the accounts
+// cookie. The token is kept in memory only (security audit F6-04).
+initAuth();
 
 // One-time cleanup of legacy localStorage keys from pre-refactor code (Oct 2025)
 localStorage.removeItem('lastZip');
@@ -47,10 +48,14 @@ function ScrollToTop() {
 }
 
 function RequireAuth({ children }) {
-  if (!getToken()) {
-    redirectToLogin();
-    return null;
-  }
+  // Wait for the start-up sign-in check: the token is in memory now (audit
+  // F6-04), so it is not there yet on the first render.
+  const { authChecked } = useCompass();
+  const signedIn = Boolean(getToken());
+  useEffect(() => {
+    if (authChecked && !signedIn) redirectToLogin();
+  }, [authChecked, signedIn]);
+  if (!authChecked || !signedIn) return null;
   return children;
 }
 
@@ -75,22 +80,18 @@ function ElectionsRedirect() {
 }
 
 function App() {
-  // Cross-app logout sync — detect ev_session cookie cleared by another app
+  // Cross-app logout sync — detect ev_session cookie cleared by another app.
+  // The session check refreshes the in-memory token; only a real "no session"
+  // answer signs the visitor out. A server or network failure keeps the token.
   useEffect(() => {
-    const SESSION_URL = `${API_ORIGIN}/api/auth/session`;
     const poll = async () => {
       if (!getToken()) return; // skip if not logged in
       if (document.visibilityState !== 'visible') return;
-      try {
-        const res = await fetch(SESSION_URL, { credentials: 'include' });
-        if (res.status === 401) {
-          clearToken();
-          // Logged out (session cleared, possibly by another app) — drop the
-          // PostHog identity so a shared device doesn't blend two people.
-          reset();
-        }
-      } catch {
-        // Network error — don't log out
+      const { status } = await session.refresh();
+      if (status === 'signed_out') {
+        // Logged out (session cleared, possibly by another app) — drop the
+        // PostHog identity so a shared device doesn't blend two people.
+        reset();
       }
     };
     const id = setInterval(poll, 60_000);
