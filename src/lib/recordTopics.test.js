@@ -1,45 +1,51 @@
 import { describe, it, expect } from 'vitest';
-import { buildTopicIndex, itemTopics, topicChoices, matchesTopic, OTHER_GROUP } from './recordTopics';
+import { itemTopics, topicChoices, matchesTopic, topicValue } from './recordTopics';
 
-const TOPICS = [
-  { id: 't1', short_title: 'Housing', topic_key: 'housing', categories: [{ title: 'Economic Policy and Labor' }] },
-  { id: 't2', short_title: 'Gun Policy', topic_key: 'guns', categories: [{ title: 'Public Safety and Law Enforcement' }] },
-];
-const index = buildTopicIndex(TOPICS);
+const HOUSING = { key: 'housing', label: 'Housing', category: 'Economic Policy and Labor' };
+const TAXES = { key: 'taxes', label: 'Taxes and Public Spending', category: 'Economic Policy and Labor' };
+const GUNS = { key: 'gun-policy', label: 'Gun Policy', category: 'Public Safety and Law Enforcement' };
+const OTHER_SAFETY = { key: null, label: 'Public Safety and Law Enforcement', category: 'Public Safety and Law Enforcement' };
 
 describe('itemTopics', () => {
-  it('uses the API tags when they are served', () => {
-    expect(itemTopics({ title: 'x', topic_tags: ['t1', 'Veterans'] }, index, { preview: false })).toEqual([
-      { group: 'Economic Policy and Labor', label: 'Housing', compass: true },
-      { group: OTHER_GROUP, label: 'Veterans', compass: false },
+  it('reads the API subjects', () => {
+    expect(itemTopics({ subjects: [HOUSING] })).toEqual([
+      { category: 'Economic Policy and Labor', key: 'housing', label: 'Housing', value: 'Economic Policy and Labor::housing' },
     ]);
   });
-  it('shows no topics in production while the API serves none', () => {
-    expect(itemTopics({ title: 'Shooting ranges.', topic_tags: null }, index, { preview: false })).toEqual([]);
+  it('names an "Other" box by its category', () => {
+    expect(itemTopics({ subjects: [OTHER_SAFETY] })[0].label).toBe('Other Public Safety');
   });
-  it('fills in from titles in the dev preview, but never for ceremonial items', () => {
-    expect(itemTopics({ title: 'Shooting ranges.' }, index, { preview: true })).toEqual([
-      { group: 'Public Safety and Law Enforcement', label: 'Gun Policy', compass: true },
-    ]);
-    expect(itemTopics({ title: 'Honoring a gun club.' }, index, { preview: true, ceremonial: true })).toEqual([]);
+  it('shows nothing when unclassified (null), ceremonial ([]) or absent', () => {
+    expect(itemTopics({ subjects: null })).toEqual([]);
+    expect(itemTopics({ subjects: [] })).toEqual([]);
+    expect(itemTopics({})).toEqual([]);
+  });
+});
+
+describe('matchesTopic', () => {
+  const tags = itemTopics({ subjects: [HOUSING, OTHER_SAFETY] });
+  it('matches everything for "all"', () => {
+    expect(matchesTopic([], 'all')).toBe(true);
+  });
+  it('matches a whole category or one subject', () => {
+    expect(matchesTopic(tags, 'Economic Policy and Labor')).toBe(true);
+    expect(matchesTopic(tags, topicValue('Economic Policy and Labor', 'housing'))).toBe(true);
+    expect(matchesTopic(tags, topicValue('Economic Policy and Labor', 'taxes'))).toBe(false);
+    expect(matchesTopic(tags, topicValue('Public Safety and Law Enforcement', null))).toBe(true);
+    expect(matchesTopic(tags, 'Public Safety and Law Enforcement::gun-policy')).toBe(false);
   });
 });
 
 describe('topicChoices', () => {
-  it('orders categories by count and puts other topics last', () => {
-    const tagged = [
-      [{ group: OTHER_GROUP }],
-      [{ group: 'Public Safety and Law Enforcement' }],
-      [{ group: 'Public Safety and Law Enforcement' }, { group: 'Economic Policy and Labor' }],
+  it('groups subjects under categories, most items first, "Other" last, counting an item once', () => {
+    const items = [
+      itemTopics({ subjects: [HOUSING, TAXES] }),
+      itemTopics({ subjects: [TAXES, OTHER_SAFETY] }),
+      itemTopics({ subjects: [GUNS, OTHER_SAFETY] }),
     ];
-    expect(topicChoices(tagged, index).map((c) => [c.label, c.count])).toEqual([
-      ['Public Safety', 2],
-      ['Economic Policy', 1],
-      ['Other topics', 1],
-    ]);
-  });
-  it('matches everything for "all"', () => {
-    expect(matchesTopic([], 'all')).toBe(true);
-    expect(matchesTopic([{ group: 'x' }], 'y')).toBe(false);
+    const choices = topicChoices(items);
+    expect(choices.map((c) => [c.label, c.count])).toEqual([['Economic Policy', 2], ['Public Safety', 2]]);
+    expect(choices[0].subjects.map((s) => [s.label, s.count])).toEqual([['Taxes and Public Spending', 2], ['Housing', 1]]);
+    expect(choices[1].subjects.map((s) => [s.label, s.count])).toEqual([['Gun Policy', 1], ['Other Public Safety', 2]]);
   });
 });

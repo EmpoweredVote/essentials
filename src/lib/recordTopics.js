@@ -1,80 +1,71 @@
-// Topics on the legislative record: each item is filed under Compass categories (and topics the Compass
-// does not cover, under "Other topics"). Tags come from the API's `topic_tags`; on localhost only, a
-// stand-in fills them while the API does not (src/mocks/recordTopics.js).
-import { previewTopicTags, RECORD_TOPICS_PREVIEW } from '../mocks/recordTopics';
+// Subjects on the legislative record. The API tags every bill with `subjects`:
+// [{ key, label, category }], where a subject with `key: null` is the category's "Other" box.
+// `null` means the bill is not classified yet; `[]` means ceremonial or nothing fits. Both show no tags.
+// A tag says what a bill is about, never what the member thinks of it.
 import { shortCategory } from './recordGuide';
 
-export const OTHER_GROUP = 'other';
+const SEP = '::';
+const OTHER_KEY = '_other';
 
-/** Lookups over GET /api/compass/topics: by id, short title and key, plus the category list. */
-export function buildTopicIndex(topics) {
-  const byKey = new Map();
-  const categories = new Map();
-  for (const t of topics || []) {
-    for (const k of [t.id, t.short_title, t.topic_key, t.title]) {
-      if (k) byKey.set(String(k).toLowerCase(), t);
-    }
-    for (const c of t.categories || []) {
-      if (c && c.title && !categories.has(c.title)) categories.set(c.title, shortCategory(c.title));
-    }
-  }
-  return { byKey, categories };
+/** The filter value for a whole category, or for one subject inside it. 'all' means no filter. */
+export function topicValue(category, key) {
+  return key === undefined ? category : `${category}${SEP}${key === null ? OTHER_KEY : key}`;
 }
 
-function fromCompassTopic(topic) {
-  const category = topic.categories && topic.categories[0] && topic.categories[0].title;
-  return { group: category || OTHER_GROUP, label: topic.short_title || topic.title, compass: true };
+function parseTopic(value) {
+  const i = String(value).indexOf(SEP);
+  return i < 0 ? { category: value, key: undefined } : { category: value.slice(0, i), key: value.slice(i + SEP.length) };
 }
 
-/**
- * Normalised tags for one record item: [{ group, label, compass }], where `group` is a Compass
- * category title or OTHER_GROUP. Ceremonial items are not tagged by the stand-in.
- */
-export function itemTopics(item, index, { preview = RECORD_TOPICS_PREVIEW, ceremonial = false } = {}) {
-  if (!index) return [];
-  const tags = Array.isArray(item && item.topic_tags) ? item.topic_tags : null;
-  if (tags && tags.length) {
-    return tags
-      .map((tag) => {
-        const key = typeof tag === 'string' ? tag : tag && (tag.id || tag.short_title || tag.name);
-        if (!key) return null;
-        const topic = index.byKey.get(String(key).toLowerCase());
-        if (topic) return fromCompassTopic(topic);
-        if (index.categories.has(key)) return { group: key, label: index.categories.get(key), compass: true };
-        return { group: OTHER_GROUP, label: String(key), compass: false };
-      })
-      .filter(Boolean);
-  }
-  if (!preview || ceremonial) return [];
-  return previewTopicTags(item && item.title)
-    .map((t) => {
-      if (t.other) return { group: OTHER_GROUP, label: t.other, compass: false };
-      if (!index.categories.has(t.category)) return null;
-      const topic = t.topic && index.byKey.get(t.topic.toLowerCase());
-      return { group: t.category, label: topic ? topic.short_title : index.categories.get(t.category), compass: true };
-    })
-    .filter(Boolean);
+/** Normalised subjects for one record item: [{ category, key, label, value }]. */
+export function itemTopics(item) {
+  const subjects = item && Array.isArray(item.subjects) ? item.subjects : [];
+  return subjects
+    .filter((s) => s && s.category)
+    .map((s) => ({
+      category: s.category,
+      key: s.key || null,
+      label: s.key ? s.label : `Other ${shortCategory(s.category)}`,
+      value: topicValue(s.category, s.key || null),
+    }));
 }
 
-/** Whether the item matches the chosen topic group ('all' matches everything). */
-export function matchesTopic(topics, group) {
-  if (!group || group === 'all') return true;
-  return (topics || []).some((t) => t.group === group);
+/** Whether the item matches the chosen category or subject ('all' matches everything). */
+export function matchesTopic(topics, value) {
+  if (!value || value === 'all') return true;
+  const want = parseTopic(value);
+  return (topics || []).some(
+    (t) => t.category === want.category && (want.key === undefined || (t.key || OTHER_KEY) === want.key),
+  );
 }
 
 /**
- * The topic filter's choices, most items first: [{ group, label, count }], "Other topics" last.
- * `taggedItems` is a list of tag lists, one per item.
+ * The filter's choices: categories by item count, each with its subjects by item count, "Other" last.
+ * `taggedItems` is a list of tag lists, one per item. An item counts once per category and once per subject.
  */
-export function topicChoices(taggedItems, index) {
-  const counts = new Map();
+export function topicChoices(taggedItems) {
+  const cats = new Map();
   for (const tags of taggedItems) {
-    for (const g of new Set(tags.map((t) => t.group))) counts.set(g, (counts.get(g) || 0) + 1);
+    const seenCat = new Set();
+    const seenSub = new Set();
+    for (const t of tags) {
+      if (!cats.has(t.category)) cats.set(t.category, { category: t.category, label: shortCategory(t.category), count: 0, subs: new Map() });
+      const c = cats.get(t.category);
+      if (!seenCat.has(t.category)) { seenCat.add(t.category); c.count += 1; }
+      if (seenSub.has(t.value)) continue;
+      seenSub.add(t.value);
+      const s = c.subs.get(t.value) || { value: t.value, key: t.key, label: t.label, count: 0 };
+      s.count += 1;
+      c.subs.set(t.value, s);
+    }
   }
-  const choices = [...counts.entries()]
-    .filter(([g]) => g !== OTHER_GROUP)
-    .map(([group, count]) => ({ group, label: (index && index.categories.get(group)) || shortCategory(group), count }))
-    .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
-  if (counts.has(OTHER_GROUP)) choices.push({ group: OTHER_GROUP, label: 'Other topics', count: counts.get(OTHER_GROUP) });
-  return choices;
+  const byCount = (a, b) => b.count - a.count || a.label.localeCompare(b.label);
+  return [...cats.values()]
+    .map((c) => ({
+      category: c.category,
+      label: c.label,
+      count: c.count,
+      subjects: [...c.subs.values()].sort((a, b) => (a.key === null) - (b.key === null) || byCount(a, b)),
+    }))
+    .sort(byCount);
 }

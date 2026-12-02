@@ -52,29 +52,25 @@ export function BillNo({ number }) {
 /** Lets a topic tag set the page's topic filter. */
 export const TopicFilterContext = createContext(null);
 
-/**
- * Topic labels under an item. A Compass topic is a button that files the page under its category;
- * a topic the Compass does not cover is plain text, marked as outside the Compass.
- */
+/** Subject labels under an item. Each is a button that files the page under that subject. */
 export function TopicTags({ topics }) {
   const setTopic = useContext(TopicFilterContext);
   if (!topics || topics.length === 0) return null;
   return (
     <div className="rg-tags">
       {topics.map((t) =>
-        t.compass && setTopic ? (
+        setTopic ? (
           <button
-            key={`${t.group}|${t.label}`}
+            key={t.value}
             type="button"
             className="rg-tag"
-            data-compass="true"
-            aria-label={`${t.label}: show everything on this topic`}
-            onClick={() => setTopic(t.group)}
+            aria-label={`${t.label}: show everything on this subject`}
+            onClick={() => setTopic(t.value)}
           >
             {t.label}
           </button>
         ) : (
-          <span key={`${t.group}|${t.label}`} className="rg-tag" data-compass="false" title="Not a Compass topic">
+          <span key={t.value} className="rg-tag">
             {t.label}
           </span>
         ),
