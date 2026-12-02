@@ -68,10 +68,17 @@ describe('coverage geoids', () => {
 
   it('carries Indiana\'s county tier', () => {
     const indiana = [...countyGeoids.keys()].filter((g) => g.startsWith('18'));
-    expect(indiana).toHaveLength(88);
-    // The three with a banner but no seeded county government stay out until they have one.
-    for (const absent of ['18039', '18149', '18155', '18097']) {
-      expect(countyGeoids.has(absent)).toBe(false);
+    expect(indiana).toHaveLength(91);
+    // Elkhart, Starke and Switzerland were held out while they had a banner but no seeded
+    // county government. ev-accounts CC_0574 seated all three on 2026-12-02 (19 offices each,
+    // every one held), and each was re-probed through the live browse path before it was
+    // added here, so they are now claimed like any other county.
+    for (const present of ['18039', '18149', '18155']) {
+      expect(countyGeoids.has(present)).toBe(true);
     }
+    // 🔴 Marion stays out for a different reason entirely, and it is not a coverage gap:
+    // geoid 18097 is Indianapolis's, and a county row here takes that city's banner away in
+    // Civic Spaces. See the note in coverage.js.
+    expect(countyGeoids.has('18097')).toBe(false);
   });
 });
