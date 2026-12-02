@@ -141,6 +141,8 @@
   cursor: pointer;
   transition: background-color 160ms cubic-bezier(0.16, 1, 0.3, 1), color 160ms cubic-bezier(0.16, 1, 0.3, 1);
 }
+.rg-subjects { margin-top: 4px; padding-left: 12px; border-left: 3px solid var(--rg-teal); }
+.rg-chip-sub { min-height: 32px; padding: 5px 12px; border-width: 1px; font-size: 13px; }
 .rg-chip:hover { background: var(--rg-wash); }
 .rg-chip[aria-pressed='true'] { background: var(--rg-ink); color: var(--rg-paper); }
 .rg-chip .rg-count { font: 600 12px/1 var(--rg-text); font-variant-numeric: tabular-nums; opacity: 0.75; }
@@ -203,9 +205,8 @@
   border: 1px solid var(--rg-rule-soft);
   color: var(--rg-ink-2);
 }
-.rg-tag[data-compass='true'] { border-color: var(--rg-teal); color: var(--rg-teal); background: var(--rg-paper); cursor: pointer; }
-.rg-tag[data-compass='true']:hover { background: var(--rg-teal); color: var(--rg-paper); }
-.rg-tag[data-compass='false'] { border-style: dashed; }
+button.rg-tag { border-color: var(--rg-teal); color: var(--rg-teal); background: var(--rg-paper); cursor: pointer; }
+button.rg-tag:hover { background: var(--rg-teal); color: var(--rg-paper); }
 .rg-key { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 12px; font-size: 13px; color: var(--rg-ink-2); }
 .rg-key span { display: inline-flex; align-items: center; gap: 6px; }
 .rg-key .rg-mark { min-width: 0; padding: 1px 6px; font-size: 11px; }

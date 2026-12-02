@@ -1,7 +1,6 @@
 import { useParams, useNavigate } from 'react-router-dom';
 import { useEffect, useMemo, useState } from 'react';
 import { fetchPolitician, fetchFullRecord } from '../lib/api';
-import { sharedTopics } from '../lib/compass';
 import { Layout } from '../components/Layout';
 import LegiScanAttribution from '../components/LegiScanAttribution';
 import CouncilRecordAttribution from '../components/CouncilRecordAttribution';
@@ -12,11 +11,9 @@ import {
   legislativeGlance,
   councilGlance,
   groupVotesByBill,
-  isCeremonial,
   formatDateRange,
 } from '../lib/recordGuide';
-import { buildTopicIndex, itemTopics, topicChoices } from '../lib/recordTopics';
-import { RECORD_TOPICS_PREVIEW } from '../mocks/recordTopics';
+import { itemTopics, topicChoices } from '../lib/recordTopics';
 import {
   CommitteesSection,
   BillsSection,
@@ -68,29 +65,54 @@ function Contents({ sections }) {
   );
 }
 
-const COMPASS_URL = import.meta.env.VITE_COMPASS_URL || 'https://compass.empowered.vote';
-
+/**
+ * "Read by topic": one chip per category, then, once a category is open, one chip per subject in it.
+ * `value` is 'all', a category, or one subject (see topicValue in lib/recordTopics).
+ */
 function TopicFilter({ choices, value, onChange }) {
   if (choices.length === 0) return null;
+  const open = choices.find((c) => value === c.category || value.startsWith(`${c.category}::`));
   return (
     <section className="rg-topics" aria-labelledby="rg-topics-h">
       <div className="rg-topics-head">
         <h2 id="rg-topics-h">Read by topic</h2>
-        <span className="rg-topics-note">
-          Topics follow the <a href={`${COMPASS_URL}/library`} target="_blank" rel="noopener noreferrer">Empowered Compass</a>.
-          {RECORD_TOPICS_PREVIEW && ' Preview: matched from titles on this computer only, until the API serves topics.'}
-        </span>
+        <span className="rg-topics-note">Topics say what a bill is about, not how anyone voted on it.</span>
       </div>
       <ul className="rg-chips">
-        {[{ group: 'all', label: 'Everything' }, ...choices].map((c) => (
-          <li key={c.group}>
-            <button type="button" className="rg-chip" aria-pressed={value === c.group} onClick={() => onChange(c.group)}>
+        {[{ category: 'all', label: 'Everything' }, ...choices].map((c) => (
+          <li key={c.category}>
+            <button
+              type="button"
+              className="rg-chip"
+              aria-pressed={c.category === 'all' ? value === 'all' : open === c}
+              onClick={() => onChange(c.category)}
+            >
               {c.label}
               {c.count != null && <span className="rg-count">{c.count}</span>}
             </button>
           </li>
         ))}
       </ul>
+      {open && (
+        <div className="rg-subjects" role="group" aria-label={`Subjects in ${open.label}`}>
+          <ul className="rg-chips">
+            <li>
+              <button type="button" className="rg-chip rg-chip-sub" aria-pressed={value === open.category} onClick={() => onChange(open.category)}>
+                All {open.label}
+                <span className="rg-count">{open.count}</span>
+              </button>
+            </li>
+            {open.subjects.map((s) => (
+              <li key={s.value}>
+                <button type="button" className="rg-chip rg-chip-sub" aria-pressed={value === s.value} onClick={() => onChange(s.value)}>
+                  {s.label}
+                  <span className="rg-count">{s.count}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
     </section>
   );
 }
@@ -106,7 +128,6 @@ function LegislativeRecordPage() {
   const [votes, setVotes] = useState([]);
   const [council, setCouncil] = useState({ total: 0, items: [] });
   const [sponsorships, setSponsorships] = useState({ items: [], failed: false });
-  const [topicIndex, setTopicIndex] = useState(null);
   const [topic, setTopic] = useState('all');
   const [loading, setLoading] = useState(true);
 
@@ -131,23 +152,9 @@ function LegislativeRecordPage() {
       .finally(() => setLoading(false));
   }, [id]);
 
-  // Compass topics name the record's topic filter. Without them the filter simply does not show.
-  // The page waits for them (at most 2.5 seconds) so the topic row does not push the record down later.
-  const [topicsSettled, setTopicsSettled] = useState(false);
-  useEffect(() => {
-    let live = true;
-    const settle = () => { if (live) setTopicsSettled(true); };
-    const timer = setTimeout(settle, 2500);
-    sharedTopics()
-      .then((topics) => { if (live) setTopicIndex(buildTopicIndex(topics)); })
-      .catch((err) => console.error('Compass topics failed to load for the record page:', err))
-      .finally(() => { clearTimeout(timer); settle(); });
-    return () => { live = false; clearTimeout(timer); };
-  }, []);
-
   const isCouncil = layout === 'council';
 
-  // A topic tag files the page under its topic and brings the reader back to the topic row.
+  // A subject tag files the page under that subject and brings the reader back to the topic row.
   const fileUnderTopic = (group) => {
     setTopic(group);
     const row = document.getElementById('rg-topics-h');
@@ -155,24 +162,21 @@ function LegislativeRecordPage() {
   };
   const voteGroups = useMemo(() => groupVotesByBill(votes), [votes]);
 
-  // Topics depend only on an item's title and tags, so one lookup per distinct pair.
+  // Each item's subjects come straight from the API; one lookup per item object.
   const topicsOf = useMemo(() => {
-    const cache = new Map();
+    const cache = new WeakMap();
     return (item) => {
       if (!item) return [];
-      const key = `${item.title || ''}|${JSON.stringify(item.topic_tags || null)}`;
-      if (cache.has(key)) return cache.get(key);
-      const tags = itemTopics(item, topicIndex, { ceremonial: isCeremonial(item.title) });
-      cache.set(key, tags);
-      return tags;
+      if (!cache.has(item)) cache.set(item, itemTopics(item));
+      return cache.get(item);
     };
-  }, [topicIndex]);
+  }, []);
 
   const choices = useMemo(() => {
-    if (!topicIndex || loading) return [];
+    if (loading) return [];
     const items = isCouncil ? [...council.items, ...sponsorships.items] : [...bills, ...voteGroups];
-    return topicChoices(items.map(topicsOf), topicIndex);
-  }, [topicIndex, loading, isCouncil, council.items, sponsorships.items, bills, voteGroups, topicsOf]);
+    return topicChoices(items.map(topicsOf));
+  }, [loading, isCouncil, council.items, sponsorships.items, bills, voteGroups, topicsOf]);
 
   const source = isCouncil ? null : recordSource({ bills, votes });
   const runheadRight = isCouncil
@@ -213,7 +217,7 @@ function LegislativeRecordPage() {
             <BackArrow /> Back to {name || 'profile'}
           </button>
 
-          {loading || !topicsSettled ? (
+          {loading ? (
             <div className="rg-loading" role="status" aria-label="Loading the record">
               <span /><span /><span />
             </div>

@@ -184,6 +184,7 @@ export function groupVotesByBill(votes) {
         number: v.bill_number,
         title: v.bill_title || v.vote_question,
         url: v.bill_url,
+        subjects: v.subjects,
         votes: [],
       });
     }
@@ -383,7 +384,7 @@ export function groupSponsorships(rows) {
   for (const r of rows || []) {
     const key = r.bill_id || `${r.number}|${r.title}`;
     if (!groups.has(key)) {
-      groups.set(key, { key, bill_id: r.bill_id, number: r.number, title: r.title, url: r.url, topic_tags: r.topic_tags, own: null, amendments: [] });
+      groups.set(key, { key, bill_id: r.bill_id, number: r.number, title: r.title, url: r.url, subjects: r.subjects, own: null, amendments: [] });
     }
     const g = groups.get(key);
     if (!g.url && r.url) g.url = r.url;
