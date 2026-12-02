@@ -2587,6 +2587,220 @@ const CURATED_COUNTY = {
   '53035': { state: 'WA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/kitsap-county.jpg' },
   '55025': { state: 'WI', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/dane-county.jpg' },
   '55101': { state: 'WI', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/racine-county.jpg' },
+
+
+  // ══ INDIANA — ALL 92 COUNTIES ══════════════════════════════════════════════════════════
+  // ev-accounts CC_0572 + CC_0573, applied 2026-12-01. Sourced from Wikimedia Commons by the
+  // county-banner pipeline (backend/scripts/county-banners), located by COORDINATE inside our
+  // own county polygon — not by Commons category, which nests and misleads — and reviewed one
+  // county at a time by the operator, who chose the photograph and set BOTH crop levers.
+  //
+  // Indiana is the first state to ship its whole county tier. All 92 found a photograph worth
+  // using; none ships blank. Four Indiana cities already have banners — Bloomington, Fort
+  // Wayne, Gary and Indianapolis — and a city key always wins, so none of them changes.
+  //
+  // 🔴 FIELD ORDER IS LOAD BEARING HERE: state, src, focus — `src` BEFORE `focus`.
+  // Civic Spaces reads this map with
+  //     /'(d{5})':s*{s*state:s*'([A-Z]{2})',s*src:s*'([^']+)'/g
+  // which requires `src` to follow `state` immediately. Santa Cruz County (06087) is the only
+  // other entry in this map carrying a focus, it is written state/focus/src, and it is the only
+  // entry that regex cannot read — measured 2026-12-01: 13 of the 14 keys match, 06087 does
+  // not. It still reaches Civic Spaces, but only because it also has a coverage.json row; a
+  // county without one would simply vanish, with nothing red anywhere. Writing src first costs
+  // nothing — this file does not care about order — and keeps all 92 visible to that consumer
+  // while `focus` stays available to the ones that read it.
+  //
+  // ⚠ Civic Spaces DISCARDS `focus` today (HeroBanner.tsx renders object-center, confirmed on
+  // its main branch 2026-12-01), so these crops are honoured in Essentials and centred there
+  // until that fix lands. The decision to make Civic Spaces read `focus` was taken 2026-11-19.
+  //
+  // Each anchor below cut the 1700x540 asset out of the full source; each focus slides the 6:1
+  // desktop band inside that asset. Both were set by the operator on the rendered frames.
+
+  //   adams-county-in - Muensterberg Plaza and Clock Tower - June 2015 02 | Amy Huser | Public domain (3941x2954, anchor 0.35)
+  '18001': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/adams-county-in.jpg', focus: '50% 56%' },
+  //   allen-county-in - A walk though town in 2020 | Lofi Gurl | CC0 (4032x1478, anchor 0.38)
+  '18003': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/allen-county-in.jpg', focus: '50% 83%' },
+  //   bartholomew-county-in - Post office in Elizabethtown, Indiana | Nyttend | Public domain (2816x1584, anchor 0.63)
+  '18005': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/bartholomew-county-in.jpg', focus: '50% 27%' },
+  //   benton-county-in - Benton Central High School | Huw Williams ( Huwmanbeing ) | Public domain (3000x1060, anchor 0.04)
+  '18007': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/benton-county-in.jpg', focus: '50% 54%' },
+  //   blackford-county-in - Harrison Township power lines and field | Nyttend | Public domain (6016x4000, anchor 0.62)
+  '18009': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/blackford-county-in.jpg', focus: '50% 65%' },
+  //   boone-county-in - Downtown Jamestown Indiana | ONUnicorn | CC BY-SA 4.0 (4032x1960, anchor 0.38)
+  '18011': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/boone-county-in.jpg', focus: '50% 71%' },
+  //   brown-county-in - Rural Brown County, Indiana - panoramio | VoyagerMU | CC BY-SA 3.0 (4000x2248, anchor 0.8)
+  '18013': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/brown-county-in.jpg', focus: '50% 16%' },
+  //   carroll-county-in - Prince William, Indiana | Huw Williams ( Huwmanbeing ) | Public domain (3600x800, anchor 0)
+  '18015': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/carroll-county-in.jpg', focus: '50% 40%' },
+  //   cass-county-in - CR 50 N 5625 | Chris Light | CC BY-SA 4.0 (4608x3072, anchor 0.44)
+  '18017': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/cass-county-in.jpg', focus: '50% 71%' },
+  //   clark-county-in - 88c128 Abandoned quarry near Utica, indiana (27293548004) | William Alden from Louisville, Kentucky, USA | CC BY-SA 2.0 (3034x2000, anchor 0.19)
+  '18019': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/clark-county-in.jpg', focus: '50% 40%' },
+  //   clay-county-in - Indiana State Road 46 Bridge over Eel River, southern side and western portal | Nyttend | Public domain (2816x1584, anchor 0.51)
+  '18021': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/clay-county-in.jpg', focus: '50% 79%' },
+  //   clinton-county-in - Mattix Corner, Indiana | Huw Williams ( Huwmanbeing ) | Public domain (2000x1600, anchor 0.36)
+  '18023': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/clinton-county-in.jpg', focus: '50% 23%' },
+  //   crawford-county-in - Potts Creek surroundings in Crawford County | Nyttend | Public domain (2816x1584, anchor 0.44)
+  '18025': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/crawford-county-in.jpg', focus: '50% 78%' },
+  //   daviess-county-in - Glendale Ridge Archaeological Site | Nyttend | Public domain (2816x1584, anchor 0.2)
+  '18027': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/daviess-county-in.jpg', focus: '50% 27%' },
+  //   dearborn-county-in - High and Vine in Lawrenceburg | Nyttend | Public domain (2816x1584, anchor 0.52)
+  '18029': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/dearborn-county-in.jpg', focus: '50% 79%' },
+  //   decatur-county-in - Crafts & Occassions, Greensburg, IN (48477426142) | Warren LeMay from Cullowhee, NC, United States | CC0 (4032x3024, anchor 0.85)
+  '18031': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/decatur-county-in.jpg', focus: '50% 70%' },
+  //   dekalb-county-in - Elsie Manufacturing (50862033737) | Ben Schumin from Montgomery Village, Maryland, USA | CC BY-SA 2.0 (3264x1836, anchor 0.18)
+  '18033': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/dekalb-county-in.jpg', focus: '50% 62%' },
+  //   delaware-county-in - F.D. Rose Building | Nyttend | Public domain (2816x1584, anchor 0.74)
+  '18035': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/delaware-county-in.jpg', focus: '50% 100%' },
+  //   dubois-county-in - Gramelspacher-Gutzweiler House | Nyttend | Public domain (2816x2112, anchor 0.74)
+  '18037': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/dubois-county-in.jpg', focus: '50% 81%' },
+  //   elkhart-county-in - Wellfield Botanic Gardens, Elkhart | IndyTaylor | CC BY-SA 4.0 (4032x3024, anchor 0.43)
+  '18039': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/elkhart-county-in.jpg', focus: '50% 70%' },
+  //   fayette-county-in - Roberts Park grounds, Connersville | Nyttend | Public domain (2816x1584, anchor 0.2)
+  '18041': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/fayette-county-in.jpg', focus: '50% 85%' },
+  //   floyd-county-in - Limestone with Brush - panoramio | Mavision PC | CC BY 3.0 (1936x2592, anchor 0.58)
+  '18043': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/floyd-county-in.jpg', focus: '50% 0%' },
+  //   fountain-county-in - Fountain County Clerk's Building | Nyttend | Public domain (2816x1584, anchor 0.62)
+  '18045': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/fountain-county-in.jpg', focus: '50% 59%' },
+  //   franklin-county-in - Brookville Carnegie Library from southwest | Nyttend | Public domain (6016x4000, anchor 0.65)
+  '18047': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/franklin-county-in.jpg', focus: '50% 76%' },
+  //   fulton-county-in - Michigan Road north of Rochester | Nyttend | Public domain (2816x1584, anchor 0.26)
+  '18049': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/fulton-county-in.jpg', focus: '50% 75%' },
+  //   gibson-county-in - Mussel Knoll | Nyttend | Public domain (2816x1584, anchor 0.73)
+  '18051': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/gibson-county-in.jpg', focus: '50% 76%' },
+  //   grant-county-in - J.W. Patterson House in Fairmount | Nyttend | Public domain (2816x1584, anchor 0.8)
+  '18053': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/grant-county-in.jpg', focus: '50% 100%' },
+  //   greene-county-in - Worthington, Indiana fountain | Stickman42 | CC BY-SA 4.0 (4032x1960, anchor 0.5)
+  '18055': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/greene-county-in.jpg', focus: '50% 84%' },
+  //   hamilton-county-in - Downtown Atlanta Indiana | Stickman42 | CC BY-SA 4.0 (4032x1960, anchor 0.3)
+  '18057': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/hamilton-county-in.jpg', focus: '50% 95%' },
+  //   hancock-county-in - Intersection of Main Street and Depot | ONUnicorn | CC BY-SA 4.0 (4032x1960, anchor 0.49)
+  '18059': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/hancock-county-in.jpg', focus: '50% 85%' },
+  //   harrison-county-in - Laconia post office | Nyttend | Public domain (2816x1584, anchor 0.79)
+  '18061': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/harrison-county-in.jpg', focus: '50% 76%' },
+  //   hendricks-county-in - Coatesville Town Hall | ONUnicorn | CC BY-SA 4.0 (4032x1960, anchor 0.93)
+  '18063': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/hendricks-county-in.jpg', focus: '50% 67%' },
+  //   henry-county-in - Downtown Knightstown, Indiana | Nyttend | Public domain (2816x1584, anchor 0.62)
+  '18065': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/henry-county-in.jpg', focus: '50% 93%' },
+  //   howard-county-in - Lake Erie and Western Depot in Kokomo | Nyttend | Public domain (2816x1584, anchor 0.58)
+  '18067': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/howard-county-in.jpg', focus: '50% 71%' },
+  //   huntington-county-in - Cherry Street in Hawley Heights | Nyttend | Public domain (2816x1584, anchor 0.39)
+  '18069': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/huntington-county-in.jpg', focus: '50% 94%' },
+  //   jackson-county-in - Myers farmstead at Muscatatuck NWR | Nyttend | Public domain (2816x1584, anchor 0.26)
+  '18071': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/jackson-county-in.jpg', focus: '50% 100%' },
+  //   jasper-county-in - Charles Halleck Student Center | Nyttend | Public domain (6016x4000, anchor 0.49)
+  '18073': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/jasper-county-in.jpg', focus: '50% 85%' },
+  //   jay-county-in - Penn Township soybean field on IN 18 | Nyttend | Public domain (6016x4000, anchor 0.37)
+  '18075': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/jay-county-in.jpg', focus: '50% 72%' },
+  //   jefferson-county-in - Hanover Township fire department | Nyttend | Public domain (2816x1584, anchor 0.59)
+  '18077': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/jefferson-county-in.jpg', focus: '50% 73%' },
+  //   jennings-county-in - Walnut at Jackson in North Vernon | Nyttend | Public domain (2816x1584, anchor 0.84)
+  '18079': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/jennings-county-in.jpg', focus: '50% 96%' },
+  //   johnson-county-in - Town of Whiteland Town Hall | Stickman42 | CC BY-SA 4.0 (4032x1960, anchor 0.19)
+  '18081': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/johnson-county-in.jpg', focus: '50% 85%' },
+  //   knox-county-in - Grain fields in Steen Township | Nyttend | Public domain (2816x1584, anchor 0.58)
+  '18083': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/knox-county-in.jpg', focus: '50% 98%' },
+  //   kosciusko-county-in - Huntington from Main in Syracuse | Nyttend | Public domain (2816x1584, anchor 0.71)
+  '18085': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/kosciusko-county-in.jpg', focus: '50% 87%' },
+  //   lagrange-county-in - John O'Ferrell Store | Nyttend | Public domain (2816x1584, anchor 0.73)
+  '18087': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/lagrange-county-in.jpg', focus: '50% 93%' },
+  //   lake-county-in - Center near Third in Hobart | Nyttend | Public domain (2816x1584, anchor 0.72)
+  '18089': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/lake-county-in.jpg', focus: '50% 88%' },
+  //   laporte-county-in - Rolling Prairie, United States (Unsplash) | Bill Anderson-Blough artyoda21 | CC0 (4000x2250, anchor 0.64)
+  '18091': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/laporte-county-in.jpg', focus: '50% 72%' },
+  //   lawrence-county-in - Helton-Mayo Farm | Nyttend | Public domain (2816x1584, anchor 0.43)
+  '18093': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/lawrence-county-in.jpg', focus: '50% 86%' },
+  //   madison-county-in - Tenth Street in the Anderson West Central HD | Nyttend | Public domain (2816x1584, anchor 0.76)
+  '18095': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/madison-county-in.jpg', focus: '50% 67%' },
+  //   marion-county-in - Indiana Central Canal in Rocky Ripple | ONUnicorn | CC BY-SA 4.0 (4032x1960, anchor 0)
+  '18097': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/marion-county-in.jpg', focus: '50% 85%' },
+  //   marshall-county-in - Lake Maxinkuckee beach at Culver | Nyttend | Public domain (2816x1584, anchor 0.34)
+  '18099': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/marshall-county-in.jpg', focus: '50% 81%' },
+  //   martin-county-in - Main Street in downtown Shoals | Nyttend | Public domain (2816x1584, anchor 0.59)
+  '18101': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/martin-county-in.jpg', focus: '50% 98%' },
+  //   miami-county-in - Old Peru High School | Nyttend | Public domain (2816x1584, anchor 0.39)
+  '18103': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/miami-county-in.jpg', focus: '50% 87%' },
+  //   monroe-county-in - Benton Township Fire Department in Unionville | Nyttend | Public domain (2816x1584, anchor 0.46)
+  '18105': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/monroe-county-in.jpg', focus: '50% 85%' },
+  //   montgomery-county-in - Cross Street in downtown Waveland | Nyttend | Public domain (2816x1584, anchor 0.41)
+  '18107': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/montgomery-county-in.jpg', focus: '50% 87%' },
+  //   morgan-county-in - Lake Hart through trees | Stickman42 | CC BY-SA 4.0 (4032x1960, anchor 0)
+  '18109': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/morgan-county-in.jpg', focus: '50% 84%' },
+  //   newton-county-in - Streetside on Newton in Goodland | Nyttend | Public domain (2816x1584, anchor 0.62)
+  '18111': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/newton-county-in.jpg', focus: '50% 85%' },
+  //   noble-county-in - Jefferson north of Orange, Cromwell | Nyttend | Public domain (6016x4000, anchor 0.74)
+  '18113': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/noble-county-in.jpg', focus: '50% 95%' },
+  //   ohio-county-in - Main Street in downtown Rising Sun | Nyttend | Public domain (2816x2112, anchor 0.6)
+  '18115': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/ohio-county-in.jpg', focus: '50% 93%' },
+  //   orange-county-in - Freeman's Corner | Nyttend | Public domain (2816x1584, anchor 0.38)
+  '18117': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/orange-county-in.jpg', focus: '50% 86%' },
+  //   owen-county-in - Main east of Fourth in Gosport | Nyttend | Public domain (2816x1584, anchor 0.63)
+  '18119': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/owen-county-in.jpg', focus: '50% 80%' },
+  //   parke-county-in - Joseph Finney House from a distance | Nyttend | Public domain (2816x1584, anchor 0.04)
+  '18121': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/parke-county-in.jpg', focus: '50% 86%' },
+  //   perry-county-in - Tobin Township near mile 694 | Nyttend | Public domain (6016x4000, anchor 0.24)
+  '18123': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/perry-county-in.jpg', focus: '50% 76%' },
+  //   pike-county-in - Pike County Courthouse in Petersburg from north | Nyttend | Public domain (2816x1584, anchor 0.75)
+  '18125': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/pike-county-in.jpg', focus: '50% 100%' },
+  //   porter-county-in - Boone Grove Post Office | ONUnicorn | CC BY-SA 4.0 (4032x1960, anchor 0.8)
+  '18127': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/porter-county-in.jpg', focus: '50% 8%' },
+  //   posey-county-in - Mount Vernon Carnegie Library, 520 Main | Nyttend | Public domain (6016x4000, anchor 0.47)
+  '18129': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/posey-county-in.jpg', focus: '50% 0%' },
+  //   pulaski-county-in - Jasper-Pulaski platform | Huw Williams ( Huwmanbeing ) | Public domain (1800x900, anchor 0.03)
+  '18131': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/pulaski-county-in.jpg', focus: '50% 83%' },
+  //   putnam-county-in - James Edington Montgomery O'Hair House | Nyttend | Public domain (2816x1584, anchor 0.83)
+  '18133': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/putnam-county-in.jpg', focus: '50% 89%' },
+  //   randolph-county-in - Kerr Block in Union City | Nyttend | Public domain (2816x1584, anchor 0.49)
+  '18135': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/randolph-county-in.jpg', focus: '50% 95%' },
+  //   ripley-county-in - Friendship Stone Arch Bridge | Dopey4949 | CC BY-SA 4.0 (5184x3456, anchor 0.42)
+  '18137': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/ripley-county-in.jpg', focus: '50% 92%' },
+  //   rush-county-in - Dr. John Arnold Farmhouse and outbuildings | Nyttend | Public domain (2816x1584, anchor 0.3)
+  '18139': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/rush-county-in.jpg', focus: '50% 93%' },
+  //   st-joseph-county-in - Central High School & Boys Vocational School | Nyttend | Public domain (2816x1584, anchor 0.27)
+  '18141': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/st-joseph-county-in.jpg', focus: '50% 0%' },
+  //   scott-county-in - Hardy Lake picnic area with boats on lake | ONUnicorn | CC BY-SA 4.0 (4032x1960, anchor 0.37)
+  '18143': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/scott-county-in.jpg', focus: '50% 85%' },
+  //   shelby-county-in - Mt. Auburn Indiana | ONUnicorn | CC BY-SA 4.0 (4032x1960, anchor 0.27)
+  '18145': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/shelby-county-in.jpg', focus: '50% 92%' },
+  //   spencer-county-in - Carnegie library in Rockport, Indiana | Nyttend | Public domain (2816x1584, anchor 0.61)
+  '18147': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/spencer-county-in.jpg', focus: '50% 26%' },
+  //   starke-county-in - Courthouse Square in Knox | Nyttend | Public domain (2816x1584, anchor 0.27)
+  '18149': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/starke-county-in.jpg', focus: '50% 45%' },
+  //   steuben-county-in - Downtown Fremont, Indiana | Nyttend | Public domain (2816x1584, anchor 0.75)
+  '18151': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/steuben-county-in.jpg', focus: '50% 72%' },
+  //   sullivan-county-in - Court Street in downtown Sullivan | Nyttend | Public domain (2816x1584, anchor 0.62)
+  '18153': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sullivan-county-in.jpg', focus: '50% 0%' },
+  //   switzerland-county-in - Egypt Bottom wheat field | Nyttend | Public domain (6016x4000, anchor 0.25)
+  '18155': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/switzerland-county-in.jpg', focus: '50% 86%' },
+  //   tippecanoe-county-in - Battle Ground, Indiana | Huw Williams ( Huwmanbeing ) | Public domain (1800x700, anchor 0.23)
+  '18157': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/tippecanoe-county-in.jpg', focus: '50% 95%' },
+  //   tipton-county-in - Jefferson Township, IN, USA - panoramio (4) | Evan Nichols (Virtua… | CC BY 3.0 (2592x1944, anchor 0.55)
+  '18159': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/tipton-county-in.jpg', focus: '50% 79%' },
+  //   union-county-in - Courthouse Square Gazebo, Liberty, IN (48490989701) | Warren LeMay from Cullowhee, NC, United States | CC0 (4032x3024, anchor 0.47)
+  '18161': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/union-county-in.jpg', focus: '50% 50%' },
+  //   vanderburgh-county-in - Evansville Municipal Market | Nyttend | Public domain (2816x1584, anchor 0.31)
+  '18163': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/vanderburgh-county-in.jpg', focus: '50% 95%' },
+  //   vermillion-county-in - Main Street in downtown Clinton | Nyttend | Public domain (2816x1584, anchor 0.82)
+  '18165': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/vermillion-county-in.jpg', focus: '50% 76%' },
+  //   vigo-county-in - Citizens' Trust Company Building | Nyttend | Public domain (2816x1584, anchor 0.68)
+  '18167': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/vigo-county-in.jpg', focus: '50% 100%' },
+  //   wabash-county-in - La Fontaine Indiana Town Hall | DuckWrangler97 | CC BY 4.0 (3264x1836, anchor 0.64)
+  '18169': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/wabash-county-in.jpg', focus: '50% 93%' },
+  //   warren-county-in - Hedrick, Indiana | Huw Williams ( Huwmanbeing ) | Public domain (3000x1500, anchor 0.33)
+  '18171': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/warren-county-in.jpg', focus: '50% 85%' },
+  //   warrick-county-in - Ellerbusch Site near Newburgh | Nyttend | Public domain (2816x1584, anchor 0.54)
+  '18173': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/warrick-county-in.jpg', focus: '50% 35%' },
+  //   washington-county-in - Little York, Indiana | Stickman42 | CC BY-SA 4.0 (4032x1960, anchor 0.28)
+  '18175': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/washington-county-in.jpg', focus: '50% 87%' },
+  //   wayne-county-in - East Main Street Historic District in Richmond | Nyttend | Public domain (2816x1584, anchor 0.65)
+  '18177': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/wayne-county-in.jpg', focus: '50% 65%' },
+  //   wells-county-in - Indiana State Road 1 | Nyttend | Public domain (2272x1704, anchor 0.26)
+  '18179': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/wells-county-in.jpg', focus: '50% 100%' },
+  //   white-county-in - Meadow Lake Wind Farm - Wolcott, Indiana, USA - October 7, 2023 | Giorgio Galeotti | CC BY-SA 4.0 (4642x2092, anchor 0.79)
+  '18181': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/white-county-in.jpg', focus: '50% 89%' },
+  //   whitley-county-in - Columbia City, IN 46725, USA - panoramio (6) | Evan Nichols (Virtua… | CC BY 3.0 (2439x1739, anchor 0.56)
+  '18183': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/whitley-county-in.jpg', focus: '50% 31%' },
 };
 
 // Curated wide panoramic state banners (skyline where iconic, natural landscape

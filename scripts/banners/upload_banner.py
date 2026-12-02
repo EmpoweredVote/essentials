@@ -59,15 +59,25 @@ BUCKET_BASE = 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/objec
 BUCKET_PUBLIC_BASE = 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public'
 BUCKET_NAME = 'politician_photos'
 
-# The four tiers buildingImages.js actually reads. A banner uploaded anywhere
-# else - the bucket root above all, which is where a dashboard upload lands if
-# you forget to open the folder first - is a different key and will never be
-# found by the app.
+# The tiers buildingImages.js actually reads. A banner uploaded anywhere else -
+# the bucket root above all, which is where a dashboard upload lands if you
+# forget to open the folder first - is a different key and will never be found
+# by the app.
+#
+# `counties/` was MISSING here until 2026-12-01, and it was never a fifth tier:
+# counties/palm-beach-fl.jpg has shipped since the county tier began, and
+# gen-banners-json.mjs has always classified a counties/ path as kind 'county'.
+# Only this validator did not know, so the one script that exists to stop a
+# banner landing at an unreadable key was itself refusing a readable one - and
+# the way round that is to put the county in cities/, which is how six of the
+# seven existing county banners ended up there. Indiana's 92 are the first set
+# large enough for that to matter, so the prefix is fixed rather than dodged.
 DEST_PATTERN = re.compile(
     r'^(states/[A-Z]{2}'
     r'|national/[a-z0-9-]+'
     r'|la_county/building_photos/[0-9]+'
-    r'|cities/[a-z0-9-]+)\.jpg$'
+    r'|cities/[a-z0-9-]+'
+    r'|counties/[a-z0-9-]+)\.jpg$'
 )
 
 
