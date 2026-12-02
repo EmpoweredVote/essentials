@@ -1,27 +1,28 @@
 /**
  * The county tier of the registry, read the way its CONSUMERS read it.
  *
- * 🔴 THE TRAP THESE TESTS EXIST FOR: `focus` CAN MAKE A COUNTY INVISIBLE TO CIVIC SPACES,
- * AND NOTHING GOES RED.
- *
  * Civic Spaces does not import this module. `scripts/generate-banners.mjs` over there reads
- * the CURATED_COUNTY literal as TEXT, with:
+ * the CURATED_COUNTY literal as TEXT and copies each entry's `focus` into its own table,
+ * which HeroBanner.tsx applies as `object-position`. Verified end to end 2026-12-02 by
+ * running that generator against this registry: all 92 Indiana counties arrive with their
+ * focus intact.
+ *
+ * ⚠ ITS PARSER USED TO DEPEND ON FIELD ORDER, AND FAILED SILENTLY WHEN IT DID. Until that
+ * repo's PR #185 (merged 2026-11-28) the expression was
  *
  *     /'(\d{5})':\s*\{\s*state:\s*'([A-Z]{2})',\s*src:\s*'([^']+)'/g
  *
- * which requires `src` to follow `state` IMMEDIATELY. Any key written
- * `{ state, focus, src }` is skipped. Measured 2026-12-01 against the registry as it then
- * stood: 13 of its 14 county keys matched, and the one that did not was Santa Cruz
- * (06087) — the only entry carrying a focus. It still reaches Civic Spaces, but only
- * because it also has a coverage.json row; a county without one simply vanishes there,
- * with nothing failing on either side.
+ * which required `src` to follow `state` immediately, so any entry carrying a `focus` fell
+ * out of the map with nothing red on either side. Santa Cruz (06087) was the only one, and
+ * it survived only because it also has a coverage.json row. These 92 have no coverage rows.
  *
- * Indiana's 92 counties all carry a focus and none has a coverage row, so the whole state
- * would have disappeared from that product on the strength of a field order. Writing `src`
- * before `focus` costs nothing — this module reads the object, not its text — so the fix is
- * a convention, and a convention needs a test or it is a comment.
+ * The order is still asserted below. Not because Civic Spaces needs it — it does not any
+ * more — but because this registry is read as text by more than one consumer, the shape that
+ * broke is cheap to keep working, and a convention with no test is a comment. What the test
+ * must NOT do is claim a reason that is no longer true, which is why this header says who
+ * fixed it and when.
  *
- * ⚠ These read the FILE, not the module, because the defect is textual. A test that only
+ * ⚠ These read the FILE, not the module, because the property is textual. A test that only
  * called getBuildingImages() would pass with the fields in either order and prove nothing.
  */
 import { describe, it, expect } from 'vitest';
@@ -47,12 +48,12 @@ describe('CURATED_COUNTY', () => {
     expect(new Set(indianaKeys).size).toBe(92);
   });
 
-  it('writes src before focus, so Civic Spaces can read every Indiana county', () => {
+  it('writes src before focus, the shape every version of that parser can read', () => {
     const invisible = indianaKeys.filter((k) => !readableKeys.includes(k));
     expect(invisible).toEqual([]);
   });
 
-  it('is a real test of field order, not of the regex being lenient', () => {
+  it('is a real test of field order, not of the old regex being lenient', () => {
     // The positive control. If this expression accepted state/focus/src too, the test
     // above would pass no matter what the registry said.
     const withFocusFirst = "  '99999': { state: 'XX', focus: '50% 30%', src: 'https://example/x.jpg' },";

@@ -2599,20 +2599,22 @@ const CURATED_COUNTY = {
   // using; none ships blank. Four Indiana cities already have banners — Bloomington, Fort
   // Wayne, Gary and Indianapolis — and a city key always wins, so none of them changes.
   //
-  // 🔴 FIELD ORDER IS LOAD BEARING HERE: state, src, focus — `src` BEFORE `focus`.
-  // Civic Spaces reads this map with
-  //     /'(d{5})':s*{s*state:s*'([A-Z]{2})',s*src:s*'([^']+)'/g
-  // which requires `src` to follow `state` immediately. Santa Cruz County (06087) is the only
-  // other entry in this map carrying a focus, it is written state/focus/src, and it is the only
-  // entry that regex cannot read — measured 2026-12-01: 13 of the 14 keys match, 06087 does
-  // not. It still reaches Civic Spaces, but only because it also has a coverage.json row; a
-  // county without one would simply vanish, with nothing red anywhere. Writing src first costs
-  // nothing — this file does not care about order — and keeps all 92 visible to that consumer
-  // while `focus` stays available to the ones that read it.
+  // 🟢 CIVIC SPACES READS `focus`, AND READS IT WHATEVER ORDER THE FIELDS ARE IN.
+  // Its PR #185 (merged 2026-11-28) parses each entry's whole object and applies the value as
+  // `object-position` in HeroBanner.tsx, so an operator's desktop crop survives into that
+  // product. Verified end to end 2026-12-02 by running its generator against this registry:
+  // all 92 Indiana counties come through with their focus, and Bloomington, Fort Wayne, Gary
+  // and Indianapolis keep their own city banners.
   //
-  // ⚠ Civic Spaces DISCARDS `focus` today (HeroBanner.tsx renders object-center, confirmed on
-  // its main branch 2026-12-01), so these crops are honoured in Essentials and centred there
-  // until that fix lands. The decision to make Civic Spaces read `focus` was taken 2026-11-19.
+  // ⚠ THAT WAS NOT TRUE UNTIL FOUR DAYS BEFORE THIS WAVE SHIPPED, and the earlier shape is
+  // worth knowing because it failed SILENTLY. The old parser matched
+  //     /'(\d{5})':\s*\{\s*state:\s*'([A-Z]{2})',\s*src:\s*'([^']+)'/g
+  // which required `src` to follow `state` immediately, so a county entry carrying a focus
+  // simply fell out of the map with nothing red on either side. Santa Cruz (06087) was the
+  // only such entry and it survived only because it also has a coverage.json row. The 92
+  // below are written state/src/focus, which that older pattern also reads — it costs nothing
+  // here, this file reads the object rather than its text, and any consumer still carrying a
+  // copy of the old expression keeps working.
   //
   // Each anchor below cut the 1700x540 asset out of the full source; each focus slides the 6:1
   // desktop band inside that asset. Both were set by the operator on the rendered frames.
