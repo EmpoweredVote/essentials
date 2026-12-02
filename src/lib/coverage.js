@@ -1523,28 +1523,31 @@ export const COVERAGE_COUNTIES = [
   // state shot — recorded, not repaired. See the #250 note on the two-key mechanism.
   { label: 'El Paso County', browseGovernmentList: ['08041'], browseStateAbbrev: 'CO', hasContext: true },
 
-  // ── INDIANA, 86 COUNTIES (2026-12-02) ───────────────────────────────────────────────────
-  // Indiana's county tier was seeded by ev-accounts CC_0537-CC_0550 and now carries a banner
-  // for all 92 counties. These rows make the county governments browsable and put them in
-  // coverage.json, which is what Treasury Tracker reads to decide where it may link back.
+  // ── INDIANA, 89 COUNTIES (2026-12-02) ───────────────────────────────────────────────────
+  // Indiana's county tier was seeded by ev-accounts CC_0537-CC_0550 and CC_0574, and carries a
+  // banner for all 92 counties. These rows make the county governments browsable and put them
+  // in coverage.json, which is what Treasury Tracker reads to decide where it may link back.
   //
-  // 🔴 86, NOT 92, AND EVERY EXCLUSION WAS MEASURED THROUGH THE BROWSE PATH ITSELF.
+  // 🔴 89, NOT 92, AND EVERY EXCLUSION WAS MEASURED THROUGH THE BROWSE PATH ITSELF.
   // A row here claims that browsing this geoid returns THE COUNTY'S OWN officials. All 92
   // were probed against the live public API exactly as Results.jsx calls it
   // (POST /essentials/browse/by-government-list), on 2026-12-02:
   //
-  //     89 counties returned their own officials (16-27 each, 19 typical)
-  //      3 returned none — Elkhart 18039, Starke 18149, Switzerland 18155
-  //      2 of the 89 were already listed here — Allen 18003, Lake 18089
-  //      1 of the 89 is already listed as a CITY — Marion 18097, see below
+  //     92 counties returned their own officials (16-27 each, 19 typical)
+  //      2 of the 92 were already listed here — Allen 18003, Lake 18089
+  //      1 of the 92 is already listed as a CITY — Marion 18097, see below
   //
-  // ⚠ THE ROW COUNT WOULD HAVE HIDDEN THE THREE, AND ELKHART IS THE CASE THAT PROVES IT. Its
-  // browse returns 84 rows — more than most counties on this list — because the statewide and
-  // federal tiers come back on every request and Elkhart County holds several seeded CITIES.
-  // Not one row is a county office: there is no county government for 18039 at all. Counting
-  // what comes back says "well covered"; counting what comes back FROM THIS COUNTY says
-  // "nothing". Those three have banners and no roster, so they are an upstream ask for
-  // ev-accounts, not a line to add here.
+  // ⚠ THE ROW COUNT WOULD HAVE HIDDEN THREE OF THEM, AND ELKHART IS THE CASE THAT PROVED IT.
+  // When this list was first written, Elkhart's browse returned 84 rows — more than most
+  // counties on it — because the statewide and federal tiers come back on every request and
+  // Elkhart County holds several seeded CITIES. Not one row was a county office: there was no
+  // county government for 18039 at all. Counting what comes back said "well covered"; counting
+  // what comes back FROM THIS COUNTY said "nothing". Elkhart 18039, Starke 18149 and
+  // Switzerland 18155 were held back as an upstream ask, and ev-accounts CC_0574 answered it on
+  // 2026-12-02: 19 county offices each, every one held. Re-probed the same way before these
+  // three rows were added — Elkhart now returns 103 rows of which 19 are its own county
+  // offices, Starke 79/19, Switzerland 78/19, against the Hamilton 18057 control's 19.
+  // ▶ Keep measuring county-office rows, not total rows, whenever this list grows.
   //
   // 🔴🔴 MARION COUNTY IS NOT HERE, AND ADDING IT TAKES INDIANAPOLIS'S BANNER AWAY.
   // Indianapolis and Marion County are one consolidated government and share geoid 18097,
@@ -1589,6 +1592,7 @@ export const COVERAGE_COUNTIES = [
   { label: 'DeKalb County', browseGovernmentList: ['18033'], browseStateAbbrev: 'IN' },
   { label: 'Delaware County', browseGovernmentList: ['18035'], browseStateAbbrev: 'IN' },
   { label: 'Dubois County', browseGovernmentList: ['18037'], browseStateAbbrev: 'IN' },
+  { label: 'Elkhart County', browseGovernmentList: ['18039'], browseStateAbbrev: 'IN' },
   { label: 'Fayette County', browseGovernmentList: ['18041'], browseStateAbbrev: 'IN' },
   { label: 'Floyd County', browseGovernmentList: ['18043'], browseStateAbbrev: 'IN' },
   { label: 'Fountain County', browseGovernmentList: ['18045'], browseStateAbbrev: 'IN' },
@@ -1641,8 +1645,10 @@ export const COVERAGE_COUNTIES = [
   { label: 'Scott County', browseGovernmentList: ['18143'], browseStateAbbrev: 'IN' },
   { label: 'Shelby County', browseGovernmentList: ['18145'], browseStateAbbrev: 'IN' },
   { label: 'Spencer County', browseGovernmentList: ['18147'], browseStateAbbrev: 'IN' },
+  { label: 'Starke County', browseGovernmentList: ['18149'], browseStateAbbrev: 'IN' },
   { label: 'Steuben County', browseGovernmentList: ['18151'], browseStateAbbrev: 'IN' },
   { label: 'Sullivan County', browseGovernmentList: ['18153'], browseStateAbbrev: 'IN' },
+  { label: 'Switzerland County', browseGovernmentList: ['18155'], browseStateAbbrev: 'IN' },
   { label: 'Tippecanoe County', browseGovernmentList: ['18157'], browseStateAbbrev: 'IN' },
   { label: 'Tipton County', browseGovernmentList: ['18159'], browseStateAbbrev: 'IN' },
   { label: 'Union County', browseGovernmentList: ['18161'], browseStateAbbrev: 'IN' },
