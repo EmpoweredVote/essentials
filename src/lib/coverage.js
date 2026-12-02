@@ -1522,6 +1522,141 @@ export const COVERAGE_COUNTIES = [
   // fix. The address path inside unincorporated El Paso County therefore still renders the CO
   // state shot — recorded, not repaired. See the #250 note on the two-key mechanism.
   { label: 'El Paso County', browseGovernmentList: ['08041'], browseStateAbbrev: 'CO', hasContext: true },
+
+  // ── INDIANA, 86 COUNTIES (2026-12-02) ───────────────────────────────────────────────────
+  // Indiana's county tier was seeded by ev-accounts CC_0537-CC_0550 and now carries a banner
+  // for all 92 counties. These rows make the county governments browsable and put them in
+  // coverage.json, which is what Treasury Tracker reads to decide where it may link back.
+  //
+  // 🔴 86, NOT 92, AND EVERY EXCLUSION WAS MEASURED THROUGH THE BROWSE PATH ITSELF.
+  // A row here claims that browsing this geoid returns THE COUNTY'S OWN officials. All 92
+  // were probed against the live public API exactly as Results.jsx calls it
+  // (POST /essentials/browse/by-government-list), on 2026-12-02:
+  //
+  //     89 counties returned their own officials (16-27 each, 19 typical)
+  //      3 returned none — Elkhart 18039, Starke 18149, Switzerland 18155
+  //      2 of the 89 were already listed here — Allen 18003, Lake 18089
+  //      1 of the 89 is already listed as a CITY — Marion 18097, see below
+  //
+  // ⚠ THE ROW COUNT WOULD HAVE HIDDEN THE THREE, AND ELKHART IS THE CASE THAT PROVES IT. Its
+  // browse returns 84 rows — more than most counties on this list — because the statewide and
+  // federal tiers come back on every request and Elkhart County holds several seeded CITIES.
+  // Not one row is a county office: there is no county government for 18039 at all. Counting
+  // what comes back says "well covered"; counting what comes back FROM THIS COUNTY says
+  // "nothing". Those three have banners and no roster, so they are an upstream ask for
+  // ev-accounts, not a line to add here.
+  //
+  // 🔴🔴 MARION COUNTY IS NOT HERE, AND ADDING IT TAKES INDIANAPOLIS'S BANNER AWAY.
+  // Indianapolis and Marion County are one consolidated government and share geoid 18097,
+  // which the Indianapolis CITY row above already claims (63 seated officials — the
+  // consolidated roster), so a county row would be a second claim on the same geoid rather
+  // than new coverage. It would also be destructive downstream: Civic Spaces' banner
+  // generator walks coverage.json's cities and THEN its counties, writing into one map keyed
+  // by geoid, so the later loop silently overwrites the earlier one. Measured on 2026-12-02
+  // with the row briefly in place: geoid 18097 went from cities/indianapolis.jpg to
+  // counties/marion-county-in.jpg. Essentials' own rule is that a city banner always wins,
+  // and getBuildingImages honours it by matching the city key first — but over there only the
+  // geoid survives, so the rule has to be kept HERE, by not duplicating the geoid.
+  // ▶ The same trap waits for any other consolidated city-county that is modelled on the
+  // county's geoid. Check the city rows before adding a county one.
+  //
+  // Labels follow this file's existing convention: the plain county name, with ", IN" only
+  // where it would collide with a row already here — Clark (NV), Greene (MO) and Washington
+  // (UT) each already hold the unsuffixed form. Allen County and Lake County, IN are left
+  // exactly as they were.
+  //
+  // hasContext measured against inform.politician_answers for SITTING officials, counting
+  // only non-zero values (a 0 is a deliberate blank, not a position):
+  //     Monroe 18105  — 2 of 27 seated, 20 stances (David G Henry 9+1, Trent Deckard 10)
+  //     Porter 18127  — 1 of 19 seated, 1 stance (Barb Regnitz)
+  // Every other county is false because it is zero. Porter's is thin and is recorded as what
+  // it is: one commissioner, one answer. It is true, not impressive.
+  { label: 'Adams County', browseGovernmentList: ['18001'], browseStateAbbrev: 'IN' },
+  { label: 'Bartholomew County', browseGovernmentList: ['18005'], browseStateAbbrev: 'IN' },
+  { label: 'Benton County', browseGovernmentList: ['18007'], browseStateAbbrev: 'IN' },
+  { label: 'Blackford County', browseGovernmentList: ['18009'], browseStateAbbrev: 'IN' },
+  { label: 'Boone County', browseGovernmentList: ['18011'], browseStateAbbrev: 'IN' },
+  { label: 'Brown County', browseGovernmentList: ['18013'], browseStateAbbrev: 'IN' },
+  { label: 'Carroll County', browseGovernmentList: ['18015'], browseStateAbbrev: 'IN' },
+  { label: 'Cass County', browseGovernmentList: ['18017'], browseStateAbbrev: 'IN' },
+  { label: 'Clark County, IN', browseGovernmentList: ['18019'], browseStateAbbrev: 'IN' },
+  { label: 'Clay County', browseGovernmentList: ['18021'], browseStateAbbrev: 'IN' },
+  { label: 'Clinton County', browseGovernmentList: ['18023'], browseStateAbbrev: 'IN' },
+  { label: 'Crawford County', browseGovernmentList: ['18025'], browseStateAbbrev: 'IN' },
+  { label: 'Daviess County', browseGovernmentList: ['18027'], browseStateAbbrev: 'IN' },
+  { label: 'Dearborn County', browseGovernmentList: ['18029'], browseStateAbbrev: 'IN' },
+  { label: 'Decatur County', browseGovernmentList: ['18031'], browseStateAbbrev: 'IN' },
+  { label: 'DeKalb County', browseGovernmentList: ['18033'], browseStateAbbrev: 'IN' },
+  { label: 'Delaware County', browseGovernmentList: ['18035'], browseStateAbbrev: 'IN' },
+  { label: 'Dubois County', browseGovernmentList: ['18037'], browseStateAbbrev: 'IN' },
+  { label: 'Fayette County', browseGovernmentList: ['18041'], browseStateAbbrev: 'IN' },
+  { label: 'Floyd County', browseGovernmentList: ['18043'], browseStateAbbrev: 'IN' },
+  { label: 'Fountain County', browseGovernmentList: ['18045'], browseStateAbbrev: 'IN' },
+  { label: 'Franklin County', browseGovernmentList: ['18047'], browseStateAbbrev: 'IN' },
+  { label: 'Fulton County', browseGovernmentList: ['18049'], browseStateAbbrev: 'IN' },
+  { label: 'Gibson County', browseGovernmentList: ['18051'], browseStateAbbrev: 'IN' },
+  { label: 'Grant County', browseGovernmentList: ['18053'], browseStateAbbrev: 'IN' },
+  { label: 'Greene County, IN', browseGovernmentList: ['18055'], browseStateAbbrev: 'IN' },
+  { label: 'Hamilton County', browseGovernmentList: ['18057'], browseStateAbbrev: 'IN' },
+  { label: 'Hancock County', browseGovernmentList: ['18059'], browseStateAbbrev: 'IN' },
+  { label: 'Harrison County', browseGovernmentList: ['18061'], browseStateAbbrev: 'IN' },
+  { label: 'Hendricks County', browseGovernmentList: ['18063'], browseStateAbbrev: 'IN' },
+  { label: 'Henry County', browseGovernmentList: ['18065'], browseStateAbbrev: 'IN' },
+  { label: 'Howard County', browseGovernmentList: ['18067'], browseStateAbbrev: 'IN' },
+  { label: 'Huntington County', browseGovernmentList: ['18069'], browseStateAbbrev: 'IN' },
+  { label: 'Jackson County', browseGovernmentList: ['18071'], browseStateAbbrev: 'IN' },
+  { label: 'Jasper County', browseGovernmentList: ['18073'], browseStateAbbrev: 'IN' },
+  { label: 'Jay County', browseGovernmentList: ['18075'], browseStateAbbrev: 'IN' },
+  { label: 'Jefferson County', browseGovernmentList: ['18077'], browseStateAbbrev: 'IN' },
+  { label: 'Jennings County', browseGovernmentList: ['18079'], browseStateAbbrev: 'IN' },
+  { label: 'Johnson County', browseGovernmentList: ['18081'], browseStateAbbrev: 'IN' },
+  { label: 'Knox County', browseGovernmentList: ['18083'], browseStateAbbrev: 'IN' },
+  { label: 'Kosciusko County', browseGovernmentList: ['18085'], browseStateAbbrev: 'IN' },
+  { label: 'LaGrange County', browseGovernmentList: ['18087'], browseStateAbbrev: 'IN' },
+  { label: 'LaPorte County', browseGovernmentList: ['18091'], browseStateAbbrev: 'IN' },
+  { label: 'Lawrence County', browseGovernmentList: ['18093'], browseStateAbbrev: 'IN' },
+  { label: 'Madison County', browseGovernmentList: ['18095'], browseStateAbbrev: 'IN' },
+  { label: 'Marshall County', browseGovernmentList: ['18099'], browseStateAbbrev: 'IN' },
+  { label: 'Martin County', browseGovernmentList: ['18101'], browseStateAbbrev: 'IN' },
+  { label: 'Miami County', browseGovernmentList: ['18103'], browseStateAbbrev: 'IN' },
+  { label: 'Monroe County', browseGovernmentList: ['18105'], browseStateAbbrev: 'IN', hasContext: true },
+  { label: 'Montgomery County', browseGovernmentList: ['18107'], browseStateAbbrev: 'IN' },
+  { label: 'Morgan County', browseGovernmentList: ['18109'], browseStateAbbrev: 'IN' },
+  { label: 'Newton County', browseGovernmentList: ['18111'], browseStateAbbrev: 'IN' },
+  { label: 'Noble County', browseGovernmentList: ['18113'], browseStateAbbrev: 'IN' },
+  { label: 'Ohio County', browseGovernmentList: ['18115'], browseStateAbbrev: 'IN' },
+  { label: 'Orange County', browseGovernmentList: ['18117'], browseStateAbbrev: 'IN' },
+  { label: 'Owen County', browseGovernmentList: ['18119'], browseStateAbbrev: 'IN' },
+  { label: 'Parke County', browseGovernmentList: ['18121'], browseStateAbbrev: 'IN' },
+  { label: 'Perry County', browseGovernmentList: ['18123'], browseStateAbbrev: 'IN' },
+  { label: 'Pike County', browseGovernmentList: ['18125'], browseStateAbbrev: 'IN' },
+  { label: 'Porter County', browseGovernmentList: ['18127'], browseStateAbbrev: 'IN', hasContext: true },
+  { label: 'Posey County', browseGovernmentList: ['18129'], browseStateAbbrev: 'IN' },
+  { label: 'Pulaski County', browseGovernmentList: ['18131'], browseStateAbbrev: 'IN' },
+  { label: 'Putnam County', browseGovernmentList: ['18133'], browseStateAbbrev: 'IN' },
+  { label: 'Randolph County', browseGovernmentList: ['18135'], browseStateAbbrev: 'IN' },
+  { label: 'Ripley County', browseGovernmentList: ['18137'], browseStateAbbrev: 'IN' },
+  { label: 'Rush County', browseGovernmentList: ['18139'], browseStateAbbrev: 'IN' },
+  { label: 'St. Joseph County', browseGovernmentList: ['18141'], browseStateAbbrev: 'IN' },
+  { label: 'Scott County', browseGovernmentList: ['18143'], browseStateAbbrev: 'IN' },
+  { label: 'Shelby County', browseGovernmentList: ['18145'], browseStateAbbrev: 'IN' },
+  { label: 'Spencer County', browseGovernmentList: ['18147'], browseStateAbbrev: 'IN' },
+  { label: 'Steuben County', browseGovernmentList: ['18151'], browseStateAbbrev: 'IN' },
+  { label: 'Sullivan County', browseGovernmentList: ['18153'], browseStateAbbrev: 'IN' },
+  { label: 'Tippecanoe County', browseGovernmentList: ['18157'], browseStateAbbrev: 'IN' },
+  { label: 'Tipton County', browseGovernmentList: ['18159'], browseStateAbbrev: 'IN' },
+  { label: 'Union County', browseGovernmentList: ['18161'], browseStateAbbrev: 'IN' },
+  { label: 'Vanderburgh County', browseGovernmentList: ['18163'], browseStateAbbrev: 'IN' },
+  { label: 'Vermillion County', browseGovernmentList: ['18165'], browseStateAbbrev: 'IN' },
+  { label: 'Vigo County', browseGovernmentList: ['18167'], browseStateAbbrev: 'IN' },
+  { label: 'Wabash County', browseGovernmentList: ['18169'], browseStateAbbrev: 'IN' },
+  { label: 'Warren County', browseGovernmentList: ['18171'], browseStateAbbrev: 'IN' },
+  { label: 'Warrick County', browseGovernmentList: ['18173'], browseStateAbbrev: 'IN' },
+  { label: 'Washington County, IN', browseGovernmentList: ['18175'], browseStateAbbrev: 'IN' },
+  { label: 'Wayne County', browseGovernmentList: ['18177'], browseStateAbbrev: 'IN' },
+  { label: 'Wells County', browseGovernmentList: ['18179'], browseStateAbbrev: 'IN' },
+  { label: 'White County', browseGovernmentList: ['18181'], browseStateAbbrev: 'IN' },
+  { label: 'Whitley County', browseGovernmentList: ['18183'], browseStateAbbrev: 'IN' },
 ];
 
 // Covered school districts (school-board deep-seeds). Search-only (not shown on
