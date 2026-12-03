@@ -2063,34 +2063,34 @@ const CURATED_LOCAL = {
   // Proof sheet: https://claude.ai/artifact/7Kxbyd7u8SPoCes9SW11iF
   //
   // 🔴 THREE CITIES WERE REFUSED and are recorded so nobody re-finds them:
-  //   Hammond   -- its best Commons candidate is captioned East Chicago, Indiana. Wrong city.
-  //   Greenwood -- only a 2800x400 strip exists; upscales 1.35x to blurred shopfronts.
-  //   Lafayette -- the usable candidates are a photograph of an Amtrak locomotive.
+  //   ⚠ Hammond: its best Commons candidate is captioned East Chicago, Indiana. Wrong city.
+  //   ⚠ Greenwood: only a 2800x400 strip exists; upscales 1.35x to blurred shopfronts.
+  //   ⚠ Lafayette: the usable candidates are a photograph of an Amtrak locomotive.
   // Those three need a city-published photo with a licence read by hand, not a Commons sweep.
   //
   // ⚠ match:'exact' means these do NOT resolve in BROWSE mode, where the label carries its
   // state ("Evansville, IN"). That affects all 39 exact keys, not just these; it is a known
   // defect with its own fix, not something these entries introduced.
-  //   EvansvilleSkyline.jpg | Vasiliymeshko | CC BY-SA 4.0 (2200x1020, anchor 0.52)
-  //   The skyline across the Ohio, full width. An operator-rejected LoC panorama from c.1910 read
+  //   evansville - Evansville skyline across the Ohio | Vasiliymeshko | CC BY-SA 4.0
+  //   ⚠ 2200x1020, anchor 0.52. A c.1910 Library of Congress panorama was rejected: sepia, beside modern photos.
   evansville: { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/evansville.jpg', focus: '50% 40%' },
-  //   South Bend Seitz Park.jpg | Prof AWC | CC BY-SA 4.0 (4000x1800, anchor 0.03)
-  //   The river across the full width with downtown behind it. Strongest of the seven.
+  //   south bend - Seitz Park and the St. Joseph River | Prof AWC | CC BY-SA 4.0
+  //   ⚠ 4000x1800, anchor 0.03. The river across the full width, downtown behind it. Strongest of the seven.
   'south bend': { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/south-bend.jpg', focus: '50% 50%' },
-  //   Kokomo, Indiana skyline.png | JJIndiana | CC0 (2556x1179, anchor 0.79)
-  //   Downtown rooftops and storefronts.
+  //   kokomo - Kokomo skyline | JJIndiana | CC0
+  //   ⚠ 2556x1179, anchor 0.79. Downtown rooftops and storefronts.
   kokomo: { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/kokomo.jpg', focus: '50% 74%' },
-  //   Twelve Points Historic District.jpg | Nyttend | Public domain (2816x1584, anchor 0.74)
-  //   A brick corner with a painted Coca-Cola ghost sign. Not a wide view, but specific.
+  //   terre haute - Twelve Points Historic District | Nyttend | Public Domain
+  //   ⚠ 2816x1584, anchor 0.74. A brick corner with a painted Coca-Cola ghost sign. Not a wide view, but specific.
   'terre haute': { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/terre-haute.jpg', focus: '50% 75%' },
-  //   Noblesville-indiana-downtown.jpg | Public domain (2500x1206, anchor 0.30)
-  //   Main street storefronts, awnings, traffic signal.
+  //   noblesville - Downtown Noblesville | Unknown | Public Domain
+  //   ⚠ 2500x1206, anchor 0.30. Main street storefronts, awnings, traffic signal.
   noblesville: { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/noblesville.jpg', focus: '50% 89%' },
-  //   MuncieIN banner.jpg | David Wilson | CC BY 2.0 (2918x417, anchor inert)
-  //   A downtown street. UPSCALED 1.29x from a 417px-tall strip, so it is softer than the rest.
+  //   muncie - Downtown Muncie | David Wilson | CC BY 2.0
+  //   ⚠ 2918x417, anchor inert. UPSCALED 1.29x from a 417px-tall strip, so softer than the rest. Shipped knowingly.
   muncie: { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/muncie.jpg', focus: '50% 92%' },
-  //   Carmel Plaza (4774343718).jpg | Serge Melki | CC BY 2.0 (2806x1863, anchor 0.78)
-  //   An out-of-focus crowd and a flowerbed, with no landmark. KEPT ON THE OPERATOR'S OWN JUDGMENT
+  //   carmel - Carmel Plaza | Serge Melki | CC BY 2.0
+  //   ⚠ 2806x1863, anchor 0.78. The band is an out-of-focus crowd and a flowerbed, with no landmark. KEPT ON THE OPERATOR’S OWN JUDGMENT, made while looking at the rendered band.
   carmel: { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/carmel.jpg', focus: '50% 77%' },
   // Indianapolis -- added 2026-09-29 (operator-certified), alongside the CC_0185 consolidation that
   // put the city on geo_id 18097. Composed to 1700x540 FIRST and certified in the 6/1 DESKTOP BAND.
