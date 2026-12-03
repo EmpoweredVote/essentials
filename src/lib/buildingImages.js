@@ -3144,8 +3144,29 @@ const STATE_PANORAMA_FILES = {
  * @returns {{ Local: string, State: string, Federal: string }}
  */
 export function getBuildingImages(representingCity, stateAbbrev, countyGeoId) {
-  const city = (representingCity || '').toLowerCase();
   const abbrev = (stateAbbrev || '').toUpperCase();
+  // 🔴 BROWSE HANDS US "Evansville, IN"; ADDRESS HANDS US "Evansville"; match:'exact' COMPARES
+  // THE WHOLE STRING. browseAreaRoute() builds browse_label as the clean place name plus ", ST"
+  // and strips only the " · {area_type}" display suffix, so EVERY exact-match key — 39 of them,
+  // Atlanta, Philadelphia, Miami, Nashville, St. Louis, Anchorage, Indianapolis, Gary,
+  // Fort Wayne — lost its banner the moment a reader BROWSED to a city instead of searching an
+  // address. Measured 2026-12-03:
+  //
+  //   address "Indianapolis"      -> cities/indianapolis.jpg
+  //   browse  "Indianapolis, IN"  -> counties/marion-county-in.jpg   the county, not the city
+  //
+  // A loose key hid it — a substring test ignores the suffix — which is why Bloomington worked
+  // and Gary did not, and why the pattern read as random.
+  //
+  // ⚠ STRIPPED HERE, NOT IN browse_label, which is the heading a voter reads on the results
+  // page. Changing that would rewrite page copy to fix a picture.
+  //
+  // ⚠ ONLY THE CALLER'S OWN STATE IS REMOVED, never any two letters. An absent or unknown
+  // abbrev strips nothing at all, so a caller that passes no state behaves exactly as before.
+  const rawCity = (representingCity || '').toLowerCase();
+  const city = abbrev
+    ? rawCity.replace(new RegExp(',' + '\\s*' + abbrev.toLowerCase() + '$'), '').trim()
+    : rawCity;
 
   // Local: check curated cities, scoped by state to avoid same-named-city
   // collisions across states (WR-03 FIX, 181-REVIEW — e.g. Sherwood, OR vs.
