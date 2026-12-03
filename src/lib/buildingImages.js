@@ -2057,6 +2057,41 @@ const CURATED_LOCAL = {
   // ⚠ match:'exact' is load-bearing for the usual reason.
   'fort wayne': { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/fort-wayne.jpg' },
   gary: { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/gary.jpg' },
+
+  // --- Indiana, seven cities -- added 2026-12-03. Each crop was set by the operator in the
+  // adjustable-crop tool and certified IN THE 6/1 DESKTOP BAND, never on the full frame.
+  // Proof sheet: https://claude.ai/artifact/7Kxbyd7u8SPoCes9SW11iF
+  //
+  // 🔴 THREE CITIES WERE REFUSED and are recorded so nobody re-finds them:
+  //   ⚠ Hammond: its best Commons candidate is captioned East Chicago, Indiana. Wrong city.
+  //   ⚠ Greenwood: only a 2800x400 strip exists; upscales 1.35x to blurred shopfronts.
+  //   ⚠ Lafayette: the usable candidates are a photograph of an Amtrak locomotive.
+  // Those three need a city-published photo with a licence read by hand, not a Commons sweep.
+  //
+  // ⚠ match:'exact' means these do NOT resolve in BROWSE mode, where the label carries its
+  // state ("Evansville, IN"). That affects all 39 exact keys, not just these; it is a known
+  // defect with its own fix, not something these entries introduced.
+  //   evansville - Evansville skyline across the Ohio | Vasiliymeshko | CC BY-SA 4.0
+  //   ⚠ 2200x1020, anchor 0.52. A c.1910 Library of Congress panorama was rejected: sepia, beside modern photos.
+  evansville: { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/evansville.jpg', focus: '50% 40%' },
+  //   south bend - Seitz Park and the St. Joseph River | Prof AWC | CC BY-SA 4.0
+  //   ⚠ 4000x1800, anchor 0.03. The river across the full width, downtown behind it. Strongest of the seven.
+  'south bend': { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/south-bend.jpg', focus: '50% 50%' },
+  //   kokomo - Kokomo skyline | JJIndiana | CC0
+  //   ⚠ 2556x1179, anchor 0.79. Downtown rooftops and storefronts.
+  kokomo: { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/kokomo.jpg', focus: '50% 74%' },
+  //   terre haute - Twelve Points Historic District | Nyttend | Public Domain
+  //   ⚠ 2816x1584, anchor 0.74. A brick corner with a painted Coca-Cola ghost sign. Not a wide view, but specific.
+  'terre haute': { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/terre-haute.jpg', focus: '50% 75%' },
+  //   noblesville - Downtown Noblesville | Unknown | Public Domain
+  //   ⚠ 2500x1206, anchor 0.30. Main street storefronts, awnings, traffic signal.
+  noblesville: { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/noblesville.jpg', focus: '50% 89%' },
+  //   muncie - Downtown Muncie | David Wilson | CC BY 2.0
+  //   ⚠ 2918x417, anchor inert. UPSCALED 1.29x from a 417px-tall strip, so softer than the rest. Shipped knowingly.
+  muncie: { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/muncie.jpg', focus: '50% 92%' },
+  //   carmel - Carmel Plaza | Serge Melki | CC BY 2.0
+  //   ⚠ 2806x1863, anchor 0.78. The band is an out-of-focus crowd and a flowerbed, with no landmark. KEPT ON THE OPERATOR’S OWN JUDGMENT, made while looking at the rendered band.
+  carmel: { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/carmel.jpg', focus: '50% 77%' },
   // Indianapolis -- added 2026-09-29 (operator-certified), alongside the CC_0185 consolidation that
   // put the city on geo_id 18097. Composed to 1700x540 FIRST and certified in the 6/1 DESKTOP BAND.
   // Certification sheet: https://claude.ai/artifact/52MfcTDAxwpay4yecQUQHu
@@ -3109,8 +3144,29 @@ const STATE_PANORAMA_FILES = {
  * @returns {{ Local: string, State: string, Federal: string }}
  */
 export function getBuildingImages(representingCity, stateAbbrev, countyGeoId) {
-  const city = (representingCity || '').toLowerCase();
   const abbrev = (stateAbbrev || '').toUpperCase();
+  // 🔴 BROWSE HANDS US "Evansville, IN"; ADDRESS HANDS US "Evansville"; match:'exact' COMPARES
+  // THE WHOLE STRING. browseAreaRoute() builds browse_label as the clean place name plus ", ST"
+  // and strips only the " · {area_type}" display suffix, so EVERY exact-match key — 39 of them,
+  // Atlanta, Philadelphia, Miami, Nashville, St. Louis, Anchorage, Indianapolis, Gary,
+  // Fort Wayne — lost its banner the moment a reader BROWSED to a city instead of searching an
+  // address. Measured 2026-12-03:
+  //
+  //   address "Indianapolis"      -> cities/indianapolis.jpg
+  //   browse  "Indianapolis, IN"  -> counties/marion-county-in.jpg   the county, not the city
+  //
+  // A loose key hid it — a substring test ignores the suffix — which is why Bloomington worked
+  // and Gary did not, and why the pattern read as random.
+  //
+  // ⚠ STRIPPED HERE, NOT IN browse_label, which is the heading a voter reads on the results
+  // page. Changing that would rewrite page copy to fix a picture.
+  //
+  // ⚠ ONLY THE CALLER'S OWN STATE IS REMOVED, never any two letters. An absent or unknown
+  // abbrev strips nothing at all, so a caller that passes no state behaves exactly as before.
+  const rawCity = (representingCity || '').toLowerCase();
+  const city = abbrev
+    ? rawCity.replace(new RegExp(',' + '\\s*' + abbrev.toLowerCase() + '$'), '').trim()
+    : rawCity;
 
   // Local: check curated cities, scoped by state to avoid same-named-city
   // collisions across states (WR-03 FIX, 181-REVIEW — e.g. Sherwood, OR vs.
