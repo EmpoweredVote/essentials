@@ -407,12 +407,11 @@ export function CompassProvider({ children }) {
           if (!cancelled) {
             setIsLoggedIn(true);
             setUserName(authedUser.display_name ?? null);
-            if (authedUser.id) {
-              setUserId(authedUser.id);
-              // Stitch this person across every EV app via the Connected
-              // Account UUID (see @empoweredvote/analytics identity model).
-              identify(authedUser.id);
-            }
+            if (authedUser.id) setUserId(authedUser.id);
+            // Stitch this person across every EV app with analytics_id: an HMAC
+            // of the account id made by the accounts API. Never the account id
+            // itself (ev-cto P10-02). No analytics_id = no identify.
+            if (authedUser.analytics_id) identify(authedUser.analytics_id);
             setUserJurisdiction(authedUser.jurisdiction ?? null);
             setAuthChecked(true);
           }
