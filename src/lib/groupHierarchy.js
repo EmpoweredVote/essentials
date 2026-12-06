@@ -6,6 +6,8 @@
  * and district_type — not keyword-based classification.
  */
 
+import { isEducationBoard } from './classify.js';
+
 // ── Tier assignment ──────────────────────────────────────────────
 
 function getTier(pol) {
@@ -34,16 +36,19 @@ function getStateAccordionKey(pol, stateName) {
   const ch = (pol.chamber_name_formal || pol.chamber_name || '').toLowerCase();
   const title = (pol.office_title || '').toLowerCase();
 
-  // SCHEMA-02 (Phase 133 D-09): route STATE_BOARD to dedicated accordion BEFORE
-  // legislature/dept/etc. keyword checks. getTier() already routes STATE_BOARD to
+  // SCHEMA-02 (Phase 133 D-09): route an education board to its dedicated accordion BEFORE
+  // legislature/dept/etc. keyword checks. getTier() already routes STATE_BOARD* to
   // 'State' via the dt.startsWith('STATE') clause — do NOT touch getTier (Pitfall 6).
+  // A STATE_BOARD that is not an education body (CA Board of Equalization, utility
+  // commissions, NH Executive Council) goes to Departments & Commissions, even with no chamber.
   if (
-    pol.district_type === 'STATE_BOARD' ||
+    isEducationBoard(pol) ||
     ch.includes('board of education') ||
     title.includes('state board of education')
   ) {
     return `${stateName} State Board of Education`;
   }
+  if (pol.district_type === 'STATE_BOARD') return `${stateName} Departments & Commissions`;
 
   if (STATE_LEGISLATURE_KW.some(kw => ch.includes(kw)))
     return `${stateName} General Assembly`;

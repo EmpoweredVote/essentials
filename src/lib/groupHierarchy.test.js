@@ -702,3 +702,27 @@ describe('COUNTY sub-groups split by chamber when government_body_name is empty'
     ]);
   });
 });
+
+// STATE_BOARD holds bodies of every kind; only an education body opens the "State Board of
+// Education" accordion. Live row shapes, 2026-12-06.
+describe('state boards — accordion by what the body does', () => {
+  const board = (district_type, office_title, chamber_name, chamber_name_formal, government_name) =>
+    ({ district_type, office_title, chamber_name, chamber_name_formal, government_name, full_name: 'X' });
+  const keyOf = (pol) => groupIntoHierarchy([pol]).find((t) => t.tier === 'State').bodies[0].key;
+
+  it.each([
+    ['LA Public Service Commission', board('STATE_BOARD', 'Public Service Commissioner, District 1', 'Public Service Commission', 'Louisiana Public Service Commission', 'State of Louisiana')],
+    ['NH Executive Council', board('STATE_BOARD', 'Executive Councilor, District 1', 'Executive Council', 'New Hampshire Executive Council', 'State of New Hampshire')],
+    ['CA Board of Equalization (no chamber)', board('STATE_BOARD', 'Board of Equalization District 1')],
+  ])('%s goes to Departments & Commissions', (_n, pol) => {
+    expect(keyOf(pol)).toMatch(/Departments & Commissions$/);
+  });
+
+  it.each([
+    ['CU Regent', board('STATE_BOARD', 'University of Colorado Regent, District 1', 'Board of Regents', 'University of Colorado Board of Regents', 'State of Colorado')],
+    ['NM Public Education Commission', board('STATE_BOARD_EDUCATION', 'Public Education Commissioner, District 1', 'Public Education Commission', 'New Mexico Public Education Commission', 'State of New Mexico')],
+    ['DC State Board of Education (no chamber)', board('STATE_BOARD_EDUCATION', 'SBOE Member (Ward 1)')],
+  ])('%s goes to State Board of Education', (_n, pol) => {
+    expect(keyOf(pol)).toMatch(/State Board of Education$/);
+  });
+});
