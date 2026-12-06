@@ -128,7 +128,8 @@ describe('classifyBucket', () => {
     ['JUDICIAL', 'judge'],
     ['NATIONAL_JUDICIAL', 'judge'],
     ['SCHOOL', 'educator'],
-    ['STATE_BOARD', 'educator'],
+    ['STATE_BOARD', 'representative'], // a board that is not about education (see 'state boards' below)
+    ['STATE_BOARD_EDUCATION', 'educator'],
     ['SCHOOL_BOARD', 'educator'],
     ['LOCAL', 'representative'],
     ['STATE_LOWER', 'representative'],
@@ -667,5 +668,41 @@ describe('tab pipeline — who each tab shows', () => {
     const names = visible([sheriff, cabinetSecretary], 'representatives');
     expect(names).not.toContain('Cole-Tindall');
     expect(names).not.toContain('Rubio');
+  });
+});
+
+// State boards elected by district. STATE_BOARD holds bodies of every kind (tax board, utility
+// commissions, the NH Executive Council, university regents); STATE_BOARD_EDUCATION holds the
+// state boards of education. Only education bodies belong on the Educators tab. Every fixture
+// below is the shape of a live row (title, chamber, formal chamber name), measured 2026-12-06.
+describe('state boards — Educators only when the body is about education', () => {
+  const board = (district_type, office_title, chamber_name, chamber_name_formal) =>
+    ({ district_type, office_title, chamber_name, chamber_name_formal });
+
+  const CA_BOE = board('STATE_BOARD', 'Board of Equalization District 1'); // no chamber on the row
+  const LA_PSC = board('STATE_BOARD', 'Public Service Commissioner, District 1', 'Public Service Commission', 'Louisiana Public Service Commission');
+  const NH_EXEC = board('STATE_BOARD', 'Executive Councilor, District 1', 'Executive Council', 'New Hampshire Executive Council');
+  const CU_REGENT = board('STATE_BOARD', 'University of Colorado Regent, District 1', 'Board of Regents', 'University of Colorado Board of Regents');
+  const TX_SBOE = board('STATE_BOARD_EDUCATION', 'State Board of Education Member, District 1', 'State Board of Education', 'Texas State Board of Education');
+  const NM_PEC = board('STATE_BOARD_EDUCATION', 'Public Education Commissioner, District 1', 'Public Education Commission', 'New Mexico Public Education Commission');
+  const DC_SBOE = board('STATE_BOARD_EDUCATION', 'SBOE Member (Ward 1)'); // no chamber, no "education" in the title
+
+  it.each([
+    ['CA Board of Equalization', CA_BOE],
+    ['LA Public Service Commission', LA_PSC],
+    ['NH Executive Council', NH_EXEC],
+  ])('%s is a representative in State › Departments, Boards & Commissions', (_n, pol) => {
+    expect(classifyBucket(pol)).toBe('representative');
+    expect(classifyCategory(pol)).toEqual({ tier: 'State', group: 'Departments, Boards & Commissions' });
+  });
+
+  it.each([
+    ['CU Regent', CU_REGENT],
+    ['TX State Board of Education', TX_SBOE],
+    ['NM Public Education Commission', NM_PEC],
+    ['DC State Board of Education', DC_SBOE],
+  ])('%s is an educator in State › State Board of Education', (_n, pol) => {
+    expect(classifyBucket(pol)).toBe('educator');
+    expect(classifyCategory(pol)).toEqual({ tier: 'State', group: 'State Board of Education' });
   });
 });
