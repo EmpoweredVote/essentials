@@ -24,6 +24,16 @@ describe('putSpokeOrientation', () => {
     expect(bodyOf()).toEqual({ items: [{ topic_id: 't1', inverted: true }] });
   });
 
+  it('survives the hard navigation to Compass', async () => {
+    // Results.jsx sends the person to Compass with window.location.assign. apiFetch is
+    // async, so the PUT is still in flight when the document unloads, and without
+    // keepalive the browser may abort it — losing the flip on the exact cross-app
+    // journey this feature exists to make consistent. Nothing would log.
+    apiFetch.mockResolvedValue({ ok: true, json: async () => [] });
+    await putSpokeOrientation([{ topicId: 't1', inverted: true }]);
+    expect(apiFetch.mock.calls[0][1]).toEqual(expect.objectContaining({ keepalive: true }));
+  });
+
   it('sends an explicit false rather than omitting the topic', async () => {
     // Absence means "the seed decides", and the seed may say true. An un-flip
     // has to be a real stored false or it reverts on the next load.

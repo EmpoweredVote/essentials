@@ -130,6 +130,12 @@ export async function putSpokeOrientation(items) {
   try {
     const res = await apiFetch('/compass/orientation', {
       method: 'PUT',
+      // The PUT must outlive the page. Results.jsx sends the person to Compass with a
+      // hard window.location.assign, and apiFetch is async, so a flip made a moment
+      // earlier is still in flight when the document unloads. Without this the browser
+      // may abort it and the flip is lost silently — on the one journey this feature
+      // exists to make consistent. CompassV2 sets it on the same PUT.
+      keepalive: true,
       body: JSON.stringify({
         items: items.map(({ topicId, inverted }) => ({ topic_id: topicId, inverted: !!inverted })),
       }),
