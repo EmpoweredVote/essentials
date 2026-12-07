@@ -101,8 +101,8 @@ export async function fetchUserAnswers() {
 
 // The caller's stored hand-flips: [{ topic_id, inverted }, ...]
 // Returns [] when signed out (a null body), on a failed request, or on any network
-// error, so a failed read leaves the seeded orientation alone. Essentials never
-// writes orientation; flipping a spoke is a Compass affordance.
+// error, so a failed read leaves the seeded orientation alone. The write half is
+// putSpokeOrientation below.
 export async function fetchSpokeOrientation() {
   try {
     const res = await apiFetch('/compass/orientation');
@@ -113,6 +113,32 @@ export async function fetchSpokeOrientation() {
   } catch (err) {
     console.error("fetchSpokeOrientation error:", err);
     return [];
+  }
+}
+
+// Store the caller's hand-flips. `items` is camelCase `{ topicId, inverted }` — the
+// writer's shape — and this is the ONE place it becomes the API's snake_case. Note the
+// asymmetry: the request is WRAPPED in `{ items: [...] }` while the response is a bare
+// array (EV-Accounts #1933).
+//
+// Never throws. A flip is fire-and-forget and the batch paths carry ~60 spokes, so a
+// failure is silent to the person and loud only in the console: surfacing it would mean
+// up to sixty messages for one gesture. An explicit `false` is sent as a real `false`,
+// because absence means "the seed decides" and the seed may say `true`.
+export async function putSpokeOrientation(items) {
+  if (!Array.isArray(items) || items.length === 0) return;
+  try {
+    const res = await apiFetch('/compass/orientation', {
+      method: 'PUT',
+      body: JSON.stringify({
+        items: items.map(({ topicId, inverted }) => ({ topic_id: topicId, inverted: !!inverted })),
+      }),
+    });
+    // null is apiFetch's 401 path, which has already redirected.
+    if (!res) { console.error('putSpokeOrientation: no response (signed out?)'); return; }
+    if (!res.ok) console.error('putSpokeOrientation failed:', res.status);
+  } catch (err) {
+    console.error('putSpokeOrientation error:', err);
   }
 }
 
