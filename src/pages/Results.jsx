@@ -485,7 +485,7 @@ export default function Results() {
   useEffect(() => { fetchTriviaCollections().then(setTriviaCollections); }, []);
 
   // Compass integration — context provides politician IDs with stances + user data
-  const { isLoggedIn, userId, politicianIdsWithStances, allTopics, userAnswers: rawUserAnswers, selectedTopics, userJurisdiction, myRepresentatives, myRepresentativesAddress, compassLoading, suggestedSaveAddress, dismissSuggestedSaveAddress, invertedSpokes, batchInvertSpokes, activeLensKey, setActiveLens, lenses, isLensCalibrated, enableCompass } = useCompass();
+  const { isLoggedIn, userId, politicianIdsWithStances, allTopics, userAnswers: rawUserAnswers, selectedTopics, userJurisdiction, myRepresentatives, myRepresentativesAddress, compassLoading, suggestedSaveAddress, dismissSuggestedSaveAddress, invertedSpokes, batchInvertSpokes, batchInvertSpokesPersisted, activeLensKey, setActiveLens, lenses, isLensCalibrated, enableCompass } = useCompass();
 
   // Per-tab compass-lens memory (Req CMP-02, D-02): in-memory only, never
   // localStorage-persisted, never seeded with defaults — resolveTabLens falls
@@ -572,14 +572,14 @@ export default function Results() {
     if (!rawUserAnswers || !allTopics) return;
     track('essentials_stance_alignment_set', { alignment: 'max' });
     const newMap = computeStanceSpokes('max', rawUserAnswers, allTopics, invertedSpokes || {});
-    batchInvertSpokes(newMap);
+    batchInvertSpokesPersisted(newMap);
   };
 
   const handleStanceMin = () => {
     if (!rawUserAnswers || !allTopics) return;
     track('essentials_stance_alignment_set', { alignment: 'min' });
     const newMap = computeStanceSpokes('min', rawUserAnswers, allTopics, invertedSpokes || {});
-    batchInvertSpokes(newMap);
+    batchInvertSpokesPersisted(newMap);
   };
 
   // 260426-mw6 — guest → authed promotion. Two banners:

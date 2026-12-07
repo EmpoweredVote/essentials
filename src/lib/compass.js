@@ -101,8 +101,8 @@ export async function fetchUserAnswers() {
 
 // The caller's stored hand-flips: [{ topic_id, inverted }, ...]
 // Returns [] when signed out (a null body), on a failed request, or on any network
-// error, so a failed read leaves the seeded orientation alone. Essentials never
-// writes orientation; flipping a spoke is a Compass affordance.
+// error, so a failed read leaves the seeded orientation alone. The write half is
+// putSpokeOrientation below.
 export async function fetchSpokeOrientation() {
   try {
     const res = await apiFetch('/compass/orientation');
@@ -114,6 +114,74 @@ export async function fetchSpokeOrientation() {
     console.error("fetchSpokeOrientation error:", err);
     return [];
   }
+}
+
+// Store the caller's hand-flips. `items` is camelCase `{ topicId, inverted }` — the
+// writer's shape — and this is the ONE place it becomes the API's snake_case. Note the
+// asymmetry: the request is WRAPPED in `{ items: [...] }` while the response is a bare
+// array (EV-Accounts #1933).
+//
+// Never throws. A flip is fire-and-forget and the batch paths carry ~60 spokes, so a
+// failure is silent to the person and loud only in the console: surfacing it would mean
+// up to sixty messages for one gesture. An explicit `false` is sent as a real `false`,
+// because absence means "the seed decides" and the seed may say `true`.
+export async function putSpokeOrientation(items) {
+  if (!Array.isArray(items) || items.length === 0) return;
+  try {
+    const res = await apiFetch('/compass/orientation', {
+      method: 'PUT',
+      // The PUT must outlive the page. Results.jsx sends the person to Compass with a
+      // hard window.location.assign, and apiFetch is async, so a flip made a moment
+      // earlier is still in flight when the document unloads. Without this the browser
+      // may abort it and the flip is lost silently — on the one journey this feature
+      // exists to make consistent. CompassV2 sets it on the same PUT.
+      keepalive: true,
+      body: JSON.stringify({
+        items: items.map(({ topicId, inverted }) => ({ topic_id: topicId, inverted: !!inverted })),
+      }),
+    });
+    // null is apiFetch's 401 path, which has already redirected.
+    if (!res) { console.error('putSpokeOrientation: no response (signed out?)'); return; }
+    if (!res.ok) console.error('putSpokeOrientation failed:', res.status);
+  } catch (err) {
+    console.error('putSpokeOrientation error:', err);
+  }
+}
+
+// The spokes a gesture actually changed, as the writer's camelCase items.
+//
+// Both maps are keyed on `short_title`, where ABSENCE means "not flipped" — so an
+// undone flip must come back as an explicit `inverted: false`, never as an omission:
+// the server falls back to the seed for a topic with no row, and the seed may say
+// `true`. A stored `false` and an absent key mean the same thing, hence the `!!`.
+//
+// Only changed topics are returned, so a write names nothing the person did not touch —
+// that is what stops a gesture here reverting a flip made in another tab or in Compass.
+// A `short_title` with no topic in `allTopics` (retired, or not promoted this season) is
+// skipped rather than sent as `topic_id: undefined`.
+export function orientationItemsForChange(prevMap, nextMap, allTopics) {
+  const prev = prevMap || {};
+  const next = nextMap || {};
+  const idByTitle = new Map((allTopics || []).map((t) => [t.short_title, t.id]));
+  const items = [];
+  for (const title of new Set([...Object.keys(prev), ...Object.keys(next)])) {
+    if (!!prev[title] === !!next[title]) continue;
+    const topicId = idByTitle.get(title);
+    if (!topicId) continue;
+    items.push({ topicId, inverted: !!next[title] });
+  }
+  return items;
+}
+
+// What a gesture should send, or nothing at all when signed out.
+//
+// Guests have no server rows, so a guest flip is session-only — the SAME known gap
+// Compass has today. Closing it means persisting overrides to localStorage in BOTH apps,
+// which is its own change. Until then a signed-out gesture makes NO request: the route
+// would answer 200 null, but asking at all would be noise on every flip.
+export function orientationWriteFor({ isLoggedIn, prevMap, nextMap, allTopics }) {
+  if (!isLoggedIn) return [];
+  return orientationItemsForChange(prevMap, nextMap, allTopics);
 }
 
 // Orientation for a signed-in user: the seed for EVERY topic in `allTopics`, with the
