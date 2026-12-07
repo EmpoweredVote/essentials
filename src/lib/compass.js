@@ -425,6 +425,35 @@ export function shouldApplyClear(compass, appliedClearedAt) {
 export function buildCompassPayload(prior, owned) {
   return { ...(prior && typeof prior === "object" ? prior : {}), ...owned };
 }
+/**
+ * The spoke orientation an authed hydrate should use.
+ *
+ * 🔴 THE API CANNOT ANSWER THIS. `inform.compass_responses.inverted` exists, but
+ * the Compass app only ever writes it on the guest-promotion path, so for an
+ * ordinary answer every row reads false. Orientation's only live record is the
+ * shared ev-context slice Compass publishes (`compass.i`) and this app's own
+ * guest cache.
+ *
+ * The branch that finds API answers therefore has to carry orientation forward
+ * rather than start from {}. Starting from {} did two things: it drew every
+ * spoke upright, and — because that same empty map was written straight back to
+ * both broker slices — it ERASED the orientation for every app on the browser.
+ * Opening Essentials was enough to re-orient a compass.
+ *
+ * `a` and `i` are read independently: a slice can hold orientation for a
+ * compass whose answers this app already has from the API.
+ */
+export function carryInversion(sharedCompass, guestCache) {
+  const fromSlice = sharedCompass && typeof sharedCompass === "object" ? sharedCompass.i : null;
+  if (fromSlice && typeof fromSlice === "object" && Object.keys(fromSlice).length > 0) {
+    return fromSlice;
+  }
+  const fromCache = guestCache && typeof guestCache === "object" ? guestCache.invertedSpokes : null;
+  if (fromCache && typeof fromCache === "object" && Object.keys(fromCache).length > 0) {
+    return fromCache;
+  }
+  return {};
+}
 
 /** The ways a compass can reach this app, in the order the hydrate tries them. */
 export const HYDRATION_SOURCES = ["api", "ev-context", "storage", "fragment", "empty"];

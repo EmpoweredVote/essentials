@@ -38,6 +38,7 @@ import {
   TAB_DEFAULTS,
   normalizeUserLens,
   mergeLenses,
+  carryInversion,
   pruneLensTopics,
   USER_LENS_COLOR,
   applySharedAnswers,
@@ -775,5 +776,45 @@ describe('buildHydrationEvent truncation reporting', () => {
   it('ignores a non-numeric count rather than trusting it', () => {
     const props = buildHydrationEvent({ ...base, shared: { a: { econ: 1 }, n: 'lots' } });
     expect('shared_truncated' in props).toBe(false);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Spoke orientation on the authed hydrate
+// ---------------------------------------------------------------------------
+//
+// Orientation is not part of an API answer row: the server's `inverted` column
+// is written by nothing the Compass app does for an ordinary answer, so every
+// row reads false. The only live record of which spokes a person has flipped
+// is the shared ev-context slice that Compass publishes, and this app's own
+// guest cache. The authed branch that FINDS API answers therefore has to carry
+// that orientation forward — it used to leave the map empty, which flattened
+// every spoke on screen and then wrote the empty map back over the real one.
+describe('carryInversion', () => {
+  it('keeps the orientation Compass published in shared context', () => {
+    const shared = { a: { Housing: 2 }, i: { Housing: true, Taxes: true } };
+    expect(carryInversion(shared, null)).toEqual({ Housing: true, Taxes: true });
+  });
+
+  it('keeps shared orientation even when the slice carries no answers', () => {
+    // `a` and `i` are independent: a slice can hold orientation for a compass
+    // whose answers this app already has from the API.
+    expect(carryInversion({ i: { Taxes: true } }, null)).toEqual({ Taxes: true });
+  });
+
+  it('falls back to the guest cache when shared context holds no orientation', () => {
+    const cache = { answers: {}, selectedTopics: [], invertedSpokes: { Abortion: true } };
+    expect(carryInversion({ a: { Housing: 2 }, i: {} }, cache)).toEqual({ Abortion: true });
+    expect(carryInversion(null, cache)).toEqual({ Abortion: true });
+  });
+
+  it('answers an empty map when neither source has one', () => {
+    expect(carryInversion(null, null)).toEqual({});
+    expect(carryInversion({ i: {} }, { invertedSpokes: {} })).toEqual({});
+  });
+
+  it('ignores a malformed slice or cache rather than throwing', () => {
+    expect(carryInversion('nonsense', undefined)).toEqual({});
+    expect(carryInversion({ i: 'nonsense' }, { invertedSpokes: 7 })).toEqual({});
   });
 });

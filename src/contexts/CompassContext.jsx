@@ -12,6 +12,7 @@ import {
   applySharedAnswers,
   saveGuestCompass,
   loadGuestCompass,
+  carryInversion,
   clearGuestCompass,
   getAppliedClearedAt,
   setAppliedClearedAt,
@@ -260,6 +261,13 @@ export function CompassProvider({ children }) {
         } else {
           hydration = { source: 'api', reason: 'authed-api' };
           [answers, selected] = [answersResult, selectedResult];
+          // Orientation is not in an API answer row, so this branch has to take
+          // it from wherever it is still recorded — shared context first, then
+          // the guest cache, read BEFORE that cache is cleared. It used to be
+          // left at {}, which drew every spoke upright and then wrote the empty
+          // map back over the real one in both broker slices, re-orienting the
+          // compass for every app on this browser.
+          inverted = carryInversion(sharedSeen, loadGuestCompass());
           clearGuestCompass();
           const aMap = {};
           for (const row of answersResult) {
@@ -288,7 +296,12 @@ export function CompassProvider({ children }) {
               evContext.set(next).catch(() => {});
             }).catch(() => {});
             if (authedUser?.id) {
-              evContext.setAuthedSlice(authedUser.id, { compass: { a: selectedAMap, i: inverted } }).catch(() => {});
+              // Same rule as the guest slice above: setAuthedSlice replaces the
+              // whole compass object, so a payload built from scratch deletes
+              // every key this app does not author — write-ins among them.
+              evContext.setAuthedSlice(authedUser.id, {
+                compass: buildCompassPayload(sharedSeen, { a: selectedAMap, i: inverted }),
+              }).catch(() => {});
             }
           }
         }
