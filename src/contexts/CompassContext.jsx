@@ -4,6 +4,8 @@ import {
   sharedLenses,
   fetchMyLenses,
   fetchUserAnswers,
+  fetchSpokeOrientation,
+  authedOrientation,
   fetchSelectedTopics,
   sharedPoliticiansWithStances,
   fetchUserVerdicts,
@@ -12,7 +14,6 @@ import {
   applySharedAnswers,
   saveGuestCompass,
   loadGuestCompass,
-  carryInversion,
   clearGuestCompass,
   getAppliedClearedAt,
   setAppliedClearedAt,
@@ -234,9 +235,10 @@ export function CompassProvider({ children }) {
           }
         } catch { sharedSeen = null; /* broker offline */ }
 
-        const [answersResult, selectedResult] = await Promise.all([
+        const [answersResult, selectedResult, orientationRows] = await Promise.all([
           fetchUserAnswers(),
           fetchSelectedTopics(),
+          fetchSpokeOrientation(),
         ]);
 
         if (answersResult.length === 0) {
@@ -261,13 +263,16 @@ export function CompassProvider({ children }) {
         } else {
           hydration = { source: 'api', reason: 'authed-api' };
           [answers, selected] = [answersResult, selectedResult];
-          // Orientation is not in an API answer row, so this branch has to take
-          // it from wherever it is still recorded — shared context first, then
-          // the guest cache, read BEFORE that cache is cleared. It used to be
-          // left at {}, which drew every spoke upright and then wrote the empty
-          // map back over the real one in both broker slices, re-orienting the
-          // compass for every app on this browser.
-          inverted = carryInversion(sharedSeen, loadGuestCompass());
+          // Orientation is not in an API answer row. It is computed here: the
+          // seed for the user's id over the FULL topic list (`topics`, from
+          // sharedTopics(), never the selected set or a lens, because a
+          // comparison draws whatever the official answered), with the
+          // user's stored hand-flips laid over it. The broker slice is a cache
+          // now, not the source. This also fixes what phase 2 did not set out
+          // to: an authed user whose browser has no broker data (new device,
+          // cleared cache) used to get {} here and see every spoke drawn the
+          // same way round. A failed orientation fetch leaves the seed alone.
+          inverted = authedOrientation(authedUser.id, topics, orientationRows);
           clearGuestCompass();
           const aMap = {};
           for (const row of answersResult) {

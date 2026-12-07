@@ -14,7 +14,14 @@
  * curated topics overlap, the caller renders "not enough shared topics".
  */
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { FROZEN_FLIP_VECTORS } from './spokeOrientation.vectors';
+
+vi.mock('./auth', async (importOriginal) => ({
+  ...(await importOriginal()),
+  apiFetch: vi.fn(),
+}));
+import { apiFetch } from './auth';
 import {
   computeDisplaySpokes,
   LOCAL_LENS_TOPICS,
@@ -43,6 +50,8 @@ import {
   USER_LENS_COLOR,
   applySharedAnswers,
   buildHydrationEvent,
+  fetchSpokeOrientation,
+  authedOrientation,
 } from './compass.js';
 
 const topic = (id, short_title) => ({ id, short_title });
@@ -816,5 +825,43 @@ describe('carryInversion', () => {
   it('ignores a malformed slice or cache rather than throwing', () => {
     expect(carryInversion('nonsense', undefined)).toEqual({});
     expect(carryInversion({ i: 'nonsense' }, { invertedSpokes: 7 })).toEqual({});
+  });
+});
+
+describe('fetchSpokeOrientation', () => {
+  it('returns the rows on 200', async () => {
+    const rows = [{ topic_id: 't1', inverted: true }];
+    apiFetch.mockResolvedValueOnce({ ok: true, json: async () => rows });
+    expect(await fetchSpokeOrientation()).toEqual(rows);
+  });
+
+  it('returns [] on a failed request, a null body, or a thrown error', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    apiFetch.mockResolvedValueOnce({ ok: false, status: 500 });
+    expect(await fetchSpokeOrientation()).toEqual([]);
+    apiFetch.mockResolvedValueOnce({ ok: true, json: async () => null });
+    expect(await fetchSpokeOrientation()).toEqual([]);
+    apiFetch.mockRejectedValueOnce(new Error('network'));
+    expect(await fetchSpokeOrientation()).toEqual([]);
+    quiet.mockRestore();
+  });
+});
+
+describe('authedOrientation', () => {
+  const topicIds = [...new Set(FROZEN_FLIP_VECTORS.map(([, t]) => t))];
+  const allTopics = topicIds.map((id) => ({ id, short_title: `title-${id}` }));
+
+  it('orients topics the user never selected from the seed, matching the frozen vectors', () => {
+    for (const [userId, topicId, flipped] of FROZEN_FLIP_VECTORS) {
+      const map = authedOrientation(userId, allTopics, []);
+      expect(map[`title-${topicId}`] === true).toBe(flipped);
+    }
+  });
+
+  it('lays stored flips over the seed, by absence rather than a stored false', () => {
+    const [userId, topicId, flipped] = FROZEN_FLIP_VECTORS[0];
+    const map = authedOrientation(userId, allTopics, [{ topic_id: topicId, inverted: !flipped }]);
+    expect(map[`title-${topicId}`] === true).toBe(!flipped);
+    expect(Object.values(map).every((v) => v === true)).toBe(true);
   });
 });
