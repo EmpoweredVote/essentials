@@ -588,7 +588,6 @@ export default function Results() {
   // Hook decides shouldPrompt; we just render the banner when true.
   const compassPromoteWriter = async (compassPayload) => {
     const ans = (compassPayload && (compassPayload.answers || compassPayload.a)) || {};
-    const inv = (compassPayload && (compassPayload.invertedSpokes || compassPayload.i)) || {};
     const writeIns = (compassPayload && (compassPayload.writeIns || compassPayload.w)) || {};
     const titleToId = new Map((allTopics || []).map((t) => [t.short_title, t.id]));
     for (const [shortTitle, value] of Object.entries(ans)) {
@@ -596,7 +595,7 @@ export default function Results() {
       if (!topic_id) continue;
       const numeric = typeof value === 'number' ? value : Number(value);
       if (!Number.isFinite(numeric) || numeric <= 0) continue;
-      const body = { topic_id, value: numeric, inverted: !!inv[shortTitle] };
+      const body = { topic_id, value: numeric };
       if (typeof writeIns[shortTitle] === 'string' && writeIns[shortTitle].length > 0) {
         body.write_in_text = writeIns[shortTitle];
       }
