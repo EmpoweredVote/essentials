@@ -142,6 +142,31 @@ export async function putSpokeOrientation(items) {
   }
 }
 
+// The spokes a gesture actually changed, as the writer's camelCase items.
+//
+// Both maps are keyed on `short_title`, where ABSENCE means "not flipped" — so an
+// undone flip must come back as an explicit `inverted: false`, never as an omission:
+// the server falls back to the seed for a topic with no row, and the seed may say
+// `true`. A stored `false` and an absent key mean the same thing, hence the `!!`.
+//
+// Only changed topics are returned, so a write names nothing the person did not touch —
+// that is what stops a gesture here reverting a flip made in another tab or in Compass.
+// A `short_title` with no topic in `allTopics` (retired, or not promoted this season) is
+// skipped rather than sent as `topic_id: undefined`.
+export function orientationItemsForChange(prevMap, nextMap, allTopics) {
+  const prev = prevMap || {};
+  const next = nextMap || {};
+  const idByTitle = new Map((allTopics || []).map((t) => [t.short_title, t.id]));
+  const items = [];
+  for (const title of new Set([...Object.keys(prev), ...Object.keys(next)])) {
+    if (!!prev[title] === !!next[title]) continue;
+    const topicId = idByTitle.get(title);
+    if (!topicId) continue;
+    items.push({ topicId, inverted: !!next[title] });
+  }
+  return items;
+}
+
 // Orientation for a signed-in user: the seed for EVERY topic in `allTopics`, with the
 // user's stored hand-flips (`rows` from fetchSpokeOrientation) laid over it.
 // `allTopics` must be the FULL topic list, never the selected set or a lens: a
