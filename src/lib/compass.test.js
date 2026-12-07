@@ -14,7 +14,18 @@
  * curated topics overlap, the caller renders "not enough shared topics".
  */
 
-import { describe, it, expect, beforeEach } from 'vitest';
+import { describe, it, expect, beforeEach, vi } from 'vitest';
+import { FROZEN_FLIP_VECTORS } from './spokeOrientation.vectors';
+
+vi.mock('./auth', async (importOriginal) => ({
+  ...(await importOriginal()),
+  apiFetch: vi.fn(),
+}));
+import { apiFetch } from './auth';
+
+beforeEach(() => {
+  apiFetch.mockReset();
+});
 import {
   computeDisplaySpokes,
   LOCAL_LENS_TOPICS,
@@ -38,11 +49,12 @@ import {
   TAB_DEFAULTS,
   normalizeUserLens,
   mergeLenses,
-  carryInversion,
   pruneLensTopics,
   USER_LENS_COLOR,
   applySharedAnswers,
   buildHydrationEvent,
+  fetchSpokeOrientation,
+  authedOrientation,
 } from './compass.js';
 
 const topic = (id, short_title) => ({ id, short_title });
@@ -783,38 +795,70 @@ describe('buildHydrationEvent truncation reporting', () => {
 // Spoke orientation on the authed hydrate
 // ---------------------------------------------------------------------------
 //
-// Orientation is not part of an API answer row: the server's `inverted` column
-// is written by nothing the Compass app does for an ordinary answer, so every
-// row reads false. The only live record of which spokes a person has flipped
-// is the shared ev-context slice that Compass publishes, and this app's own
-// guest cache. The authed branch that FINDS API answers therefore has to carry
-// that orientation forward — it used to leave the map empty, which flattened
-// every spoke on screen and then wrote the empty map back over the real one.
-describe('carryInversion', () => {
-  it('keeps the orientation Compass published in shared context', () => {
-    const shared = { a: { Housing: 2 }, i: { Housing: true, Taxes: true } };
-    expect(carryInversion(shared, null)).toEqual({ Housing: true, Taxes: true });
+describe('fetchSpokeOrientation', () => {
+  it('returns the rows on 200', async () => {
+    const rows = [{ topic_id: 't1', inverted: true }];
+    apiFetch.mockResolvedValueOnce({ ok: true, json: async () => rows });
+    expect(await fetchSpokeOrientation()).toEqual(rows);
   });
 
-  it('keeps shared orientation even when the slice carries no answers', () => {
-    // `a` and `i` are independent: a slice can hold orientation for a compass
-    // whose answers this app already has from the API.
-    expect(carryInversion({ i: { Taxes: true } }, null)).toEqual({ Taxes: true });
+  it('returns [] on a failed request, a null body, or a thrown error', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    apiFetch.mockResolvedValueOnce({ ok: false, status: 500 });
+    expect(await fetchSpokeOrientation()).toEqual([]);
+    apiFetch.mockResolvedValueOnce({ ok: true, json: async () => null });
+    expect(await fetchSpokeOrientation()).toEqual([]);
+    apiFetch.mockRejectedValueOnce(new Error('network'));
+    expect(await fetchSpokeOrientation()).toEqual([]);
+    quiet.mockRestore();
   });
 
-  it('falls back to the guest cache when shared context holds no orientation', () => {
-    const cache = { answers: {}, selectedTopics: [], invertedSpokes: { Abortion: true } };
-    expect(carryInversion({ a: { Housing: 2 }, i: {} }, cache)).toEqual({ Abortion: true });
-    expect(carryInversion(null, cache)).toEqual({ Abortion: true });
+  it('logs a non-ok read so a server outage is visible, still returning []', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    apiFetch.mockResolvedValueOnce({ ok: false, status: 500 });
+    expect(await fetchSpokeOrientation()).toEqual([]);
+    expect(quiet).toHaveBeenCalledWith('fetchSpokeOrientation failed:', 500);
+    quiet.mockRestore();
   });
 
-  it('answers an empty map when neither source has one', () => {
-    expect(carryInversion(null, null)).toEqual({});
-    expect(carryInversion({ i: {} }, { invertedSpokes: {} })).toEqual({});
+  it('stays silent on a null response (signed out)', async () => {
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {});
+    apiFetch.mockResolvedValueOnce(null);
+    expect(await fetchSpokeOrientation()).toEqual([]);
+    expect(quiet).not.toHaveBeenCalled();
+    quiet.mockRestore();
+  });
+});
+
+describe('authedOrientation', () => {
+  const topicIds = [...new Set(FROZEN_FLIP_VECTORS.map(([, t]) => t))];
+  const allTopics = topicIds.map((id) => ({ id, short_title: `title-${id}` }));
+
+  it('orients topics the user never selected from the seed, matching the frozen vectors', () => {
+    for (const [userId, topicId, flipped] of FROZEN_FLIP_VECTORS) {
+      const map = authedOrientation(userId, allTopics, []);
+      expect(map[`title-${topicId}`] === true).toBe(flipped);
+    }
   });
 
-  it('ignores a malformed slice or cache rather than throwing', () => {
-    expect(carryInversion('nonsense', undefined)).toEqual({});
-    expect(carryInversion({ i: 'nonsense' }, { invertedSpokes: 7 })).toEqual({});
+  it('lays stored flips over the seed, by absence rather than a stored false', () => {
+    const [userId, topicId, flipped] = FROZEN_FLIP_VECTORS[0];
+    const map = authedOrientation(userId, allTopics, [{ topic_id: topicId, inverted: !flipped }]);
+    expect(map[`title-${topicId}`] === true).toBe(!flipped);
+    expect(Object.values(map).every((v) => v === true)).toBe(true);
+  });
+
+  it('a stored false over a seeded true leaves the key absent (flipped back upright stays upright)', () => {
+    const [userId, topicId] = FROZEN_FLIP_VECTORS.find(([, , f]) => f === true);
+    const map = authedOrientation(userId, allTopics, [{ topic_id: topicId, inverted: false }]);
+    expect(`title-${topicId}` in map).toBe(false);
+  });
+
+  it('a topic outside the allTopics it is handed comes back absent (seed from the FULL list, never a subset)', () => {
+    const [userId, topicId] = FROZEN_FLIP_VECTORS.find(([, , f]) => f === true);
+    const subset = allTopics.filter((t) => t.id !== topicId);
+    const map = authedOrientation(userId, subset, []);
+    expect(`title-${topicId}` in map).toBe(false);
+    expect(`title-${topicId}` in authedOrientation(userId, allTopics, [])).toBe(true);
   });
 });
