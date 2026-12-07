@@ -247,7 +247,9 @@ export function CompassProvider({ children }) {
             hydration = { source: 'ev-context', reason: 'authed-empty-api' };
             answers = evCachedAnswers.answers;
             selected = evCachedAnswers.selected;
-            inverted = evCachedAnswers.inverted;
+            inverted = Object.keys(evCachedAnswers.inverted).length
+              ? evCachedAnswers.inverted
+              : authedOrientation(authedUser.id, topics, orientationRows);
           } else {
             const guestCache = loadGuestCompass();
             if (guestCache) {
