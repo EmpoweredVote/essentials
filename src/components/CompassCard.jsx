@@ -64,7 +64,7 @@ export default function CompassCard({ politicianId, politicianName, politicianTi
     allTopics,
     invertedSpokes,
     toggleInversion,
-    batchInvertSpokes,
+    batchInvertSpokesPersisted,
     verdicts,
     initialTopicId,
     stancesIndexLoading,
@@ -415,7 +415,7 @@ export default function CompassCard({ politicianId, politicianName, politicianTi
         else delete next[topic.short_title];
       }
     }
-    batchInvertSpokes(next);
+    batchInvertSpokesPersisted(next);
   }
 
   function handleStanceMin() {
@@ -431,7 +431,7 @@ export default function CompassCard({ politicianId, politicianName, politicianTi
         else delete next[topic.short_title];
       }
     }
-    batchInvertSpokes(next);
+    batchInvertSpokesPersisted(next);
   }
 
   // Legend pairs "You" with the politician. Use their name only — the title is
