@@ -167,6 +167,17 @@ export function orientationItemsForChange(prevMap, nextMap, allTopics) {
   return items;
 }
 
+// What a gesture should send, or nothing at all when signed out.
+//
+// Guests have no server rows, so a guest flip is session-only — the SAME known gap
+// Compass has today. Closing it means persisting overrides to localStorage in BOTH apps,
+// which is its own change. Until then a signed-out gesture makes NO request: the route
+// would answer 200 null, but asking at all would be noise on every flip.
+export function orientationWriteFor({ isLoggedIn, prevMap, nextMap, allTopics }) {
+  if (!isLoggedIn) return [];
+  return orientationItemsForChange(prevMap, nextMap, allTopics);
+}
+
 // Orientation for a signed-in user: the seed for EVERY topic in `allTopics`, with the
 // user's stored hand-flips (`rows` from fetchSpokeOrientation) laid over it.
 // `allTopics` must be the FULL topic list, never the selected set or a lens: a
