@@ -41,6 +41,29 @@ const CIVIC_SPACES_RE = /'(\d{5})':\s*\{\s*state:\s*'([A-Z]{2})',\s*src:\s*'([^'
 const readableKeys = [...countyBody.matchAll(CIVIC_SPACES_RE)].map((m) => m[1]);
 
 const indianaKeys = allKeys.filter((k) => k.startsWith('18'));
+const nebraskaKeys = allKeys.filter((k) => k.startsWith('31'));
+
+/**
+ * The thirteen Nebraska counties that ship blank, recorded `exhausted` in ev-accounts by
+ * CC_0602 and CC_0603. Listed here so the registry's gap is a stated set and not an
+ * accident of counting: a fourteenth absence would fail the length check below, and a
+ * missing one of these would fail the membership check.
+ */
+const NE_EXHAUSTED = [
+  '31005', // Arthur    — only candidate was an orbital frame
+  '31009', // Blaine    — aerial
+  '31013', // Box Butte — an indoor press visit, and two posed portraits of private people
+  '31051', // Dixon     — a car show; all five are red/cyan anaglyph 3D
+  '31063', // Frontier  — aerials
+  '31073', // Gosper    — aerial, and its title names FURNAS County
+  '31077', // Greeley   — aerials; two name Ord, which is in VALLEY County
+  '31093', // Howard    — five photographs of LICENCE PLATES
+  '31113', // Logan     — only candidate was an orbital frame
+  '31115', // Loup      — the sweep found no candidate
+  '31133', // Pawnee    — the photograph is of COLORADO; see the registry note
+  '31139', // Pierce    — all five were orbital frames
+  '31167', // Stanton   — the sweep found no candidate
+];
 
 describe('CURATED_COUNTY', () => {
   it('holds all 92 Indiana counties', () => {
@@ -95,5 +118,59 @@ describe('CURATED_COUNTY', () => {
     // The geoid carries the state, but the entry's own `state` is the gate getBuildingImages
     // applies — a caller passing a mismatched abbreviation must get nothing, not Indiana.
     expect(getBuildingImages('', 'OH', '18003').Local).toBeNull();
+  });
+});
+
+describe('CURATED_COUNTY — Nebraska', () => {
+  it('holds 80 of Nebraska\'s 93 counties', () => {
+    expect(nebraskaKeys).toHaveLength(80);
+    expect(new Set(nebraskaKeys).size).toBe(80);
+  });
+
+  it('leaves out exactly the thirteen that have nothing, by name', () => {
+    // 🔴 A COUNT IS NOT A CLAIM ABOUT WHICH ROWS. 80 + 13 = 93 would still hold if the
+    // registry carried Pawnee and dropped York instead, so assert the membership.
+    const present = NE_EXHAUSTED.filter((g) => nebraskaKeys.includes(g));
+    expect(present).toEqual([]);
+    expect(nebraskaKeys.length + NE_EXHAUSTED.length).toBe(93);
+  });
+
+  it('keeps Pawnee County out, because its photograph is of Colorado', () => {
+    // The single most important absence in this file. `File:Pawnee Butte Nebraska.jpg` is
+    // the Pawnee Buttes in Weld County, COLORADO — the only one of the 81 reviewed keeps
+    // placed by its caption rather than by coordinate.
+    expect(nebraskaKeys).not.toContain('31133');
+    expect(getBuildingImages('', 'NE', '31133').Local).toBeNull();
+  });
+
+  it('writes src before focus for every Nebraska entry too', () => {
+    const invisible = nebraskaKeys.filter((k) => !readableKeys.includes(k));
+    expect(invisible).toEqual([]);
+  });
+
+  it('gives every Nebraska county a two-axis focus', () => {
+    const bad = [];
+    for (const geoid of nebraskaKeys) {
+      const { focus } = getBuildingImages('', 'NE', geoid);
+      if (!/^\d{1,3}(\.\d+)?% \d{1,3}(\.\d+)?%$/.test(focus.Local ?? '')) bad.push(`${geoid}: ${focus.Local}`);
+    }
+    expect(bad).toEqual([]);
+  });
+
+  it('serves every Nebraska county a distinct banner under counties/', () => {
+    const urls = [];
+    const bad = [];
+    for (const geoid of nebraskaKeys) {
+      const { Local } = getBuildingImages('', 'NE', geoid);
+      if (!Local || !/\/politician_photos\/counties\/[a-z-]+-ne\.jpg$/.test(Local)) bad.push(`${geoid}: ${Local}`);
+      else urls.push(Local);
+    }
+    expect(bad).toEqual([]);
+    // 80 counties, 80 different photographs — a copied line would show up here.
+    expect(new Set(urls).size).toBe(80);
+  });
+
+  it('does not answer a Nebraska county banner to another state', () => {
+    expect(getBuildingImages('', 'IA', '31109').Local).toBeNull();
   });
 });
