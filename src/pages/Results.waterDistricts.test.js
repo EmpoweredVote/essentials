@@ -12,8 +12,12 @@ import { readFileSync } from 'node:fs';
 const results = readFileSync(new URL('./Results.jsx', import.meta.url), 'utf8');
 
 describe('Results.jsx hides water boards from every lane', () => {
-  it('imports the filter', () => {
-    expect(results).toMatch(/import \{ withoutWaterDistricts \} from '\.\.\/lib\/officeVisibility'/);
+  it('imports both filters', () => {
+    const line = results.match(/^import \{([^}]*)\} from '\.\.\/lib\/officeVisibility';$/m);
+    expect(line, 'the officeVisibility import should still exist').not.toBeNull();
+    const named = line[1].split(',').map((x) => x.trim());
+    expect(named).toContain('withoutWaterDistricts');
+    expect(named).toContain('withoutWaterRaces');
   });
 
   it('filters the browse channel, which every browse/ZIP/coordinate lane writes to', () => {
@@ -29,6 +33,19 @@ describe('Results.jsx hides water boards from every lane', () => {
   it('feeds splitByShare the FILTERED list, so hidden rows cannot reappear in the ZIP sliver disclosure', () => {
     expect(results).toMatch(/splitByShare\(visibleBrowseResults \|\| \[\]\)/);
     expect(results).not.toMatch(/splitByShare\(browseResults/);
+  });
+
+  it('filters the Elections tab on the one value that feeds it', () => {
+    expect(results).toMatch(/mergeUpcomingBallot\(withoutWaterRaces\(electionsData\)\)/);
+  });
+
+  it('leaves the election DATE memos on the raw data — a date is not a race list', () => {
+    for (const name of ['electionsLabelSuffix', 'electionsDaysAway']) {
+      const start = results.indexOf(`const ${name} = useMemo`);
+      expect(start, `${name} should still exist`).toBeGreaterThan(-1);
+      const block = results.slice(start, start + 900);
+      expect(block, `${name} must not filter`).not.toMatch(/withoutWaterRaces/);
+    }
   });
 
   it('derives `list` only from the filtered channels', () => {

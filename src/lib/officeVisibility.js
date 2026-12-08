@@ -58,3 +58,51 @@ export function withoutWaterDistricts(list) {
   const kept = list.filter((pol) => !isWaterDistrictOfficial(pol));
   return kept.length === list.length ? list : kept;
 }
+
+/**
+ * The same rule on the Elections tab (operator decision 2026-12-07, extending
+ * the list rule above).
+ *
+ * A race row has no `government_name` — it carries `position_name`
+ * ("Crescenta Valley Water District Board", "Santa Clarita Valley Water Agency
+ * Board - Division 1", "La Cañada Irrigation District Board - Division 4") and
+ * a `district_type`. WATER_BODY_RE reads a position name unchanged: all 22
+ * water and irrigation races the live API returns for the LA County general
+ * carry both the water word and the body word, and no school or city race does.
+ *
+ * The LOCAL gate still applies: school races arrive as district_type SCHOOL.
+ */
+export function isWaterDistrictRace(race) {
+  if (!race) return false;
+  const dt = race.district_type || '';
+  if (dt !== 'LOCAL' && dt !== 'LOCAL_EXEC') return false;
+  return WATER_BODY_RE.test(race.position_name || '');
+}
+
+/**
+ * `elections` with every water and irrigation race removed, and any election
+ * left with no races at all dropped — an election heading above nothing is not
+ * a ballot.
+ *
+ * ⚠ THE ELECTION DATE LABELS DELIBERATELY DO NOT USE THIS. "Elections · Nov 3"
+ * and the days-away count are facts about an election, not about which of its
+ * races we choose to list; computing them from the filtered set would delete a
+ * genuine "your election is in 5 days" notice for an area where only water
+ * races happen to be seeded.
+ *
+ * Returns the SAME array when nothing matched, so a downstream memo does not churn.
+ */
+export function withoutWaterRaces(elections) {
+  if (!Array.isArray(elections)) return elections;
+  let changed = false;
+  const out = [];
+  for (const election of elections) {
+    const races = Array.isArray(election?.races) ? election.races : null;
+    if (!races) { out.push(election); continue; }
+    const kept = races.filter((r) => !isWaterDistrictRace(r));
+    if (kept.length === races.length) { out.push(election); continue; }
+    changed = true;
+    if (kept.length > 0) out.push({ ...election, races: kept });
+  }
+  return changed ? out : elections;
+}
