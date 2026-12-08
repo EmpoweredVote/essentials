@@ -2838,6 +2838,212 @@ const CURATED_COUNTY = {
   '18181': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/white-county-in.jpg', focus: '50% 89%' },
   //   whitley-county-in - Columbia City, IN 46725, USA - panoramio (6) | Evan Nichols (Virtua… | CC BY 3.0 (2439x1739, anchor 0.56)
   '18183': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/whitley-county-in.jpg', focus: '50% 31%' },
+
+  // ══ NEBRASKA — 80 OF ITS 93 COUNTIES ═══════════════════════════════════════════════════
+  // ev-accounts #1945 (assets) and the review decisions recorded on the admin page
+  // 2026-12-06/07. Same pipeline as Indiana above: sourced from Wikimedia Commons, located by
+  // COORDINATE inside our own county polygon, reviewed one county at a time by the operator,
+  // who chose the photograph and set both crop levers. Every asset was re-downloaded from its
+  // public URL after upload and compared byte for byte; all 80 are distinct.
+  //
+  // 🔴 80, NOT 93, AND THE SHORTFALL IS HONEST. Thirteen Nebraska counties have nothing worth
+  // showing and are recorded as `exhausted` in ev-accounts (CC_0602, CC_0603): five where the
+  // sweep found no candidate or only orbital frames, and eight whose whole shortlist is
+  // aerials, licence plates, anaglyph 3D, or portraits of identifiable private people. They
+  // ship blank rather than badly, and nobody needs to look at them again.
+  //
+  // ⚠ PAWNEE COUNTY (31133) IS THE ONE WORTH KNOWING ABOUT. Its chosen photograph,
+  // `File:Pawnee Butte Nebraska.jpg`, is the Pawnee Buttes in WELD COUNTY, COLORADO. It was
+  // the only one of the 81 placed by its caption instead of by coordinate — the file carries
+  // no coordinates at all — and the "independent confirming source" that cleared it is the
+  // Flickr original, whose own title reads "northeastern colorado, closer to nebraska". The
+  // check asked whether a second source MENTIONS Nebraska, not whether it PLACES the
+  // photograph there. Caught at the crop step by looking at the picture; never uploaded.
+  //
+  // 🔴🔴 NO COVERAGE ROWS ACCOMPANY THIS WAVE, AND THAT IS DELIBERATE. Indiana shipped 92
+  // banners AND 89 coverage.js rows because Indiana has county governments to browse.
+  // NEBRASKA HAS NONE. Measured on prod 2026-12-07, with Indiana as the control:
+  //
+  //     essentials.governments   NE -> 1 row, type STATE      IN -> 91 County, 29 City
+  //     essentials.offices       NE -> 0 local offices of 33  IN -> 310 local of 2,520
+  //     browse by-government-list 31109 (Lancaster) -> 49 rows, NOT ONE of them the county's
+  //
+  // A coverage row claims that browsing this geoid returns the county's OWN officials. For
+  // every Nebraska county that claim would be false — the Elkhart case from #284, at the scale
+  // of a whole state. ▶ So these 80 entries publish the photographs and their credits, and
+  // nothing more, until Nebraska's county governments are seeded upstream.
+  //
+  // ⚠ THE PRACTICAL CONSEQUENCE, SAID PLAINLY: this wave changes nothing a reader sees in
+  // Essentials today. With no local officials there is no Local tier on a Nebraska results
+  // page, so SectionBanner is never asked for a Local image. It also means Civic Spaces cannot
+  // show these yet — its generator walks coverage.json's counties[] for the geoid, and there
+  // is no row to walk. Treasury Tracker is the exception, and the reason this lands now: its
+  // entities come from treasury.municipalities, which holds all 93 Nebraska counties with
+  // their FIPS geoids, so it can join straight to the geoid keys below.
+  //
+  // Each anchor cut the 1700x540 asset out of the full source; each focus slides the 6:1
+  // desktop band inside that asset. Both were set by the operator on the rendered frames.
+
+  //   adams-county-ne - Showboat Blvd N of Hackberry St, Pauline, Nebraska | Ammodramus | CC0 (2558x999, anchor 0.50)
+  '31001': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/adams-county-ne.jpg', focus: '50% 50%' },
+  //   antelope-county-ne - Elgin, Nebraska 2nd from Cedar 1 | Ammodramus | CC0 (2373x883, anchor 0.13)
+  '31003': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/antelope-county-ne.jpg', focus: '50% 82%' },
+  //   banner-county-ne - Banner County N buttes 3 | Ammodramus | Public domain (2560x1305, anchor 0.42)
+  '31007': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/banner-county-ne.jpg', focus: '50% 44%' },
+  //   boone-county-ne - Cedar River at Nebraska Hwy 56 crossing US | Ammodramus | CC0 (2434x1561, anchor 0.24)
+  '31011': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/boone-county-ne.jpg', focus: '50% 0%' },
+  //   boyd-county-ne - Ponca Creek bridge, 505 Ave, Boyd Co, Nebraska, from NW 1 | Ammodramus | CC0 (2392x1155, anchor 0.07)
+  '31015': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/boyd-county-ne.jpg', focus: '50% 50%' },
+  //   brown-county-ne - Niobrara River under Norden Bridge | Ammodramus | Public domain (2560x1920, anchor 0.28)
+  '31017': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/brown-county-ne.jpg', focus: '50% 36%' },
+  //   buffalo-county-ne - Elm Creek, Nebraska down US30 1 | Ammodramus | Public domain (2560x1041, anchor 0.41)
+  '31019': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/buffalo-county-ne.jpg', focus: '50% 50%' },
+  //   burt-county-ne - Logan Creek site historical marker (Burt County, Nebraska) 1 | Ammodramus | CC0 (2476x1278, anchor 0.32)
+  '31021': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/burt-county-ne.jpg', focus: '50% 17%' },
+  //   butler-county-ne - Butler County, NE Oak Creek descent ruts overview 1 | Ammodramus | CC0 (2560x1401, anchor 0.10)
+  '31023': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/butler-county-ne.jpg', focus: '50% 25%' },
+  //   cass-county-ne - Nehawka Public Library from W 1 | Ammodramus | CC0 (1956x1073, anchor 0.48)
+  '31025': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/cass-county-ne.jpg', focus: '50% 1%' },
+  //   cedar-county-ne - Magnet, Nebraska Main from Park 1 | Ammodramus | Public domain (2307x871, anchor 1.00)
+  '31027': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/cedar-county-ne.jpg', focus: '50% 18%' },
+  //   chase-county-ne - 2022 06 07 Lamar NE-8533 | NOAA NSSL | CC BY 2.0 (6000x4000, anchor 0.71)
+  '31029': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/chase-county-ne.jpg', focus: '50% 65%' },
+  //   cherry-county-ne - County Line Bridge Cherry Co NE looking west wide view | SharonPapierdreams | CC BY-SA 4.0 (4388x2925, anchor 0.50)
+  '31031': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/cherry-county-ne.jpg', focus: '50% 50%' },
+  //   cheyenne-county-ne - Brownson, Nebraska from SW | Ammodramus | Public domain (2371x980, anchor 0.50)
+  '31033': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/cheyenne-county-ne.jpg', focus: '50% 50%' },
+  //   clay-county-ne - Harvard Carnegie Library Clay Co NE east facade | SharonPapierdreams | CC BY-SA 4.0 (5075x3383, anchor 0.53)
+  '31035': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/clay-county-ne.jpg', focus: '50% 86%' },
+  //   colfax-county-ne - Schuyler Downtown Historic District Colfax Co NE 1123 A St | SharonPapierdreams | CC BY-SA 4.0 (2201x1467, anchor 0.99)
+  '31037': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/colfax-county-ne.jpg', focus: '50% 60%' },
+  //   cuming-county-ne - Elkhorn River bridge at Beemer 1 | Ammodramus | Public domain (2420x1258, anchor 0.03)
+  '31039': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/cuming-county-ne.jpg', focus: '50% 58.0%' },
+  //   custer-county-ne - Middle Loup River below Arcadia Dam | Ammodramus | Public domain (2466x1048, anchor 0.00)
+  '31041': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/custer-county-ne.jpg', focus: '50% 50%' },
+  //   dakota-county-ne - Dakota County Courthouse (Nebraska) 3 center | Ammodramus | Public domain (2473x1102, anchor 0.36)
+  '31043': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/dakota-county-ne.jpg', focus: '50% 20%' },
+  //   dawes-county-ne - Crawford, Nebraska 2nd St from Main | Ammodramus | Public domain (2494x1256, anchor 0.87)
+  '31045': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/dawes-county-ne.jpg', focus: '50% 50%' },
+  //   dawson-county-ne - Gothenburg Sod House Museum plow | Ammodramus | CC0 (2340x1372, anchor 0.26)
+  '31047': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/dawson-county-ne.jpg', focus: '50% 50%' },
+  //   deuel-county-ne - Sudman Neuman Hs NE | Smallbones | CC0 (2395x1596, anchor 0.82)
+  '31049': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/deuel-county-ne.jpg', focus: '50% 50%' },
+  //   dodge-county-ne - North Bend, Nebraska Main Street 1 | Ammodramus | Public domain (2368x1255, anchor 1.00)
+  '31053': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/dodge-county-ne.jpg', focus: '50% 50%' },
+  //   douglas-county-ne - Millard Airport entrance | Declan M Martin | Public domain (3669x1410, anchor 0.50)
+  '31055': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/douglas-county-ne.jpg', focus: '50% 50%' },
+  //   dundy-county-ne - ArikareeBreaks | SamuelNelsonGISP | CC0 (4032x3024, anchor 0.50)
+  '31057': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/dundy-county-ne.jpg', focus: '50% 82%' },
+  //   fillmore-county-ne - Fillmore County, NE T8N R1W S8 NW quarter pan from W b | Ammodramus | CC0 (2465x1147, anchor 0.50)
+  '31059': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/fillmore-county-ne.jpg', focus: '50% 50%' },
+  //   franklin-county-ne - NebraskaHWY44 | SamuelNelsonGISP | CC0 (4032x3024, anchor 0.42)
+  '31061': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/franklin-county-ne.jpg', focus: '50% 50%' },
+  //   furnas-county-ne - Arapahoe, Nebraska downtown 3.1 | Ammodramus | Public domain (2450x1030, anchor 0.98)
+  '31065': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/furnas-county-ne.jpg', focus: '50% 72%' },
+  //   gage-county-ne - Big Indian Creek Bridge 2 | SharonPapierdreams | CC BY-SA 4.0 (1800x1197, anchor 0.18)
+  '31067': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/gage-county-ne.jpg', focus: '50% 50%' },
+  //   garden-county-ne - Windlass Hill ravine DS 1 | Ammodramus | CC0 (2560x1788, anchor 0.00)
+  '31069': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/garden-county-ne.jpg', focus: '50% 25%' },
+  //   garfield-county-ne - Calamus River at NE96 DS | Ammodramus | Public domain (2484x1704, anchor 0.23)
+  '31071': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/garfield-county-ne.jpg', focus: '50% 50%' },
+  //   grant-county-ne - Wolfenberger Lakes, Nebraska 01 | Z3lvs | CC0 (8064x4536, anchor 0.09)
+  '31075': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/grant-county-ne.jpg', focus: '50% 50%' },
+  //   hall-county-ne - Lake 2 Mormon Island SRA Nebraska 2024 | Larry D. Moore | CC BY 4.0 (3556x2000, anchor 0.05)
+  '31079': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/hall-county-ne.jpg', focus: '50% 50%' },
+  //   hamilton-county-ne - Aurora, Nebraska | Quintin Soloviev | CC BY 4.0 (7488x5349, anchor 0.35)
+  '31081': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/hamilton-county-ne.jpg', focus: '50% 52%' },
+  //   harlan-county-ne - Prairie Dog Creek Bridge 6 | Ammodramus | Public domain (2354x1520, anchor 0.41)
+  '31083': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/harlan-county-ne.jpg', focus: '50% 34%' },
+  //   hayes-county-ne - Hayes Center, Nebraska Tate Street 2 | Ammodramus | Public domain (2089x960, anchor 0.52)
+  '31085': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/hayes-county-ne.jpg', focus: '50% 70%' },
+  //   hitchcock-county-ne - Massacre Canyon monument from SW 1 | Ammodramus | Public domain (2378x1271, anchor 0.00)
+  '31087': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/hitchcock-county-ne.jpg', focus: '50% 42%' },
+  //   holt-county-ne - Spencer Dam (Nebraska) 2 | Ammodramus | Public domain (2468x1193, anchor 0.10)
+  '31089': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/holt-county-ne.jpg', focus: '50% 50%' },
+  //   hooker-county-ne - Chiappa 60622-3 TryonNE | NOAA NSSL | CC BY 2.0 (4032x3024, anchor 0.85)
+  '31091': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/hooker-county-ne.jpg', focus: '50% 50%' },
+  //   jefferson-county-ne - FOLLOW THE LEADER - panoramio | TEDBARTH | CC BY-SA 3.0 (5959x3946, anchor 0.56)
+  '31095': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/jefferson-county-ne.jpg', focus: '50% 50%' },
+  //   johnson-county-ne - Tecumseh Historic District Johnson Co NE Johnson County Courthouse 351 Broadway St looking southeast | SharonPapierdreams | CC BY-SA 4.0 (5393x3595, anchor 0.97)
+  '31097': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/johnson-county-ne.jpg', focus: '50% 88%' },
+  //   kearney-county-ne - Minden, Nebraska Thorne bldg block | Ammodramus | Public domain (2133x959, anchor 0.99)
+  '31099': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/kearney-county-ne.jpg', focus: '50% 73%' },
+  //   keith-county-ne - "Main Street" Roscoe, Nebraska 7-24-13l (10784219684) | inkknife_2000 (7.5 million views +) | CC BY-SA 2.0 (1836x1090, anchor 0.53)
+  '31101': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/keith-county-ne.jpg', focus: '50% 50%' },
+  //   keya-paha-county-ne - Keya Paha River from above Lewis Bridge 2 | Ammodramus | CC0 (2482x1677, anchor 0.00)
+  '31103': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/keya-paha-county-ne.jpg', focus: '50% 50%' },
+  //   kimball-county-ne - Kimball, Nebraska Chestnut from RR overpass | Ammodramus | Public domain (2560x1117, anchor 0.70)
+  '31105': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/kimball-county-ne.jpg', focus: '50% 50%' },
+  //   knox-county-ne - Standing Bear Bridge 3 | Ammodramus | Public domain (2560x1604, anchor 0.00)
+  '31107': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/knox-county-ne.jpg', focus: '50% 50%' },
+  //   lancaster-county-ne - Lincoln, Nebraska Haymarket 8th and P NW corner 1 | Ammodramus | CC0 (2560x1262, anchor 1.00)
+  '31109': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/lancaster-county-ne.jpg', focus: '50% 79%' },
+  //   lincoln-county-ne - Fort Site 2016-07-12 183 | Chris Light | CC BY-SA 4.0 (3264x1832, anchor 0.50)
+  '31111': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/lincoln-county-ne.jpg', focus: '50% 50%' },
+  //   mcpherson-county-ne - 2022 June06 TORUS McPherson County Nebraska-8335 | NOAA NSSL | CC BY 2.0 (6000x4000, anchor 0.50)
+  '31117': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/mcpherson-county-ne.jpg', focus: '50% 50%' },
+  //   madison-county-ne - Cowboy Trail E of Broken Bridge Rd | Ammodramus | Public domain (2560x1160, anchor 0.50)
+  '31119': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/madison-county-ne.jpg', focus: '50% 50%' },
+  //   merrick-county-ne - Businesses-Central City, NE | Myotus | CC0 (3783x1882, anchor 1.00)
+  '31121': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/merrick-county-ne.jpg', focus: '50% 87%' },
+  //   morrill-county-ne - Camp Clarke bridge site view from N | Ammodramus | CC0 (2560x1190, anchor 0.00)
+  '31123': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/morrill-county-ne.jpg', focus: '50% 50%' },
+  //   nance-county-ne - Cedar River S of Belgrade, Nebraska US | Ammodramus | CC0 (2433x1774, anchor 0.12)
+  '31125': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/nance-county-ne.jpg', focus: '50% 50%' },
+  //   nemaha-county-ne - Indian Cave State Park DSC 0435 (5585918789) | Dick Clark | CC BY 2.0 (2896x1944, anchor 0.59)
+  '31127': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/nemaha-county-ne.jpg', focus: '50% 50%' },
+  //   nuckolls-county-ne - NebraskaHWY14 | SamuelNelsonGISP | CC0 (3742x2808, anchor 0.52)
+  '31129': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/nuckolls-county-ne.jpg', focus: '50% 50%' },
+  //   otoe-county-ne - Nebraska City, N side 1st Corso, E from 9th Street | Ammodramus | CC0 (2552x1001, anchor 1.00)
+  '31131': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/otoe-county-ne.jpg', focus: '50% 69%' },
+  //   perkins-county-ne - Venango Public School Perkins Co Nebraska north and west facade | SharonPapierdreams | CC BY-SA 4.0 (2036x1357, anchor 0.75)
+  '31135': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/perkins-county-ne.jpg', focus: '50% 71%' },
+  //   phelps-county-ne - Hist Platte Valley (US 183) nr I-80 exit 257 2016-07-12 1343 Pony Express Monument | Chris Light | CC BY-SA 4.0 (4394x2792, anchor 0.50)
+  '31137': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/phelps-county-ne.jpg', focus: '50% 50%' },
+  //   platte-county-ne - Duncan, Nebraska 02-Business area | Myotus | CC0 (4023x2313, anchor 1.00)
+  '31141': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/platte-county-ne.jpg', focus: '50% 65%' },
+  //   polk-county-ne - Clarks site (Polk Co NE) pan 3 of 9 | Ammodramus | CC0 (2560x1920, anchor 0.23)
+  '31143': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/polk-county-ne.jpg', focus: '50% 50%' },
+  //   red-willow-county-ne - McCook AFB S buildings 1 | Ammodramus | Public domain (2560x1071, anchor 0.50)
+  '31145': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/red-willow-county-ne.jpg', focus: '50% 50%' },
+  //   richardson-county-ne - Flooding in Rulo, Neb. (5846530366) | Kansas City District U.S. Army Corps of Engineers | Public domain (3657x2370, anchor 0.50)
+  '31147': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/richardson-county-ne.jpg', focus: '50% 50%' },
+  //   rock-county-ne - Niobrara River at NE7 US | Ammodramus | Public domain (2560x1399, anchor 0.18)
+  '31149': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/rock-county-ne.jpg', focus: '50% 50%' },
+  //   saline-county-ne - Downtown Wilber, Nebraska | Ammodramus | Public domain (2560x1154, anchor 0.80)
+  '31151': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/saline-county-ne.jpg', focus: '50% 87%' },
+  //   sarpy-county-ne - Bellevue Medical center 2014 (cropped) | midnightcomm | CC BY 2.0 (2560x1264, anchor 0.44)
+  '31153': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sarpy-county-ne.jpg', focus: '50% 50%' },
+  //   saunders-county-ne - Colon, Nebraska Spruce Street | Ammodramus | Public domain (2594x958, anchor 1.00)
+  '31155': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/saunders-county-ne.jpg', focus: '50% 80%' },
+  //   scotts-bluff-county-ne - Marquis Opera House (Scottsbluff) from SW 1 | Ammodramus | Public domain (2536x1325, anchor 0.86)
+  '31157': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/scotts-bluff-county-ne.jpg', focus: '50% 81%' },
+  //   seward-county-ne - Tamora, Nebraska from NE | Ammodramus | Public domain (2156x823, anchor 0.50)
+  '31159': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/seward-county-ne.jpg', focus: '50% 50%' },
+  //   sheridan-county-ne - Cowboy Trail near Rushville, NE | Xsramo | CC BY-SA 4.0 (4032x1960, anchor 0.00)
+  '31161': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sheridan-county-ne.jpg', focus: '50% 50%' },
+  //   sherman-county-ne - Sweetwater archaeological site (Nebraska) (6) | Ammodramus | CC0 (2560x1362, anchor 0.04)
+  '31163': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sherman-county-ne.jpg', focus: '50% 50%' },
+  //   sioux-county-ne - Orella, Nebraska, USA | Hanyou23 | CC BY-SA 4.0 (4320x2880, anchor 0.57)
+  '31165': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sioux-county-ne.jpg', focus: '50% 50%' },
+  //   thayer-county-ne - USHWY81inNebraska | SamuelNelsonGISP | CC0 (3816x2817, anchor 0.50)
+  '31169': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/thayer-county-ne.jpg', focus: '50% 50%' },
+  //   thomas-county-ne - Sand Hills Grassland Near Seneca, Nebraska 06 | Z3lvs | CC0 (4032x2268, anchor 0.00)
+  '31171': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/thomas-county-ne.jpg', focus: '50% 50%' },
+  //   thurston-county-ne - Pender, Nebraska Logan Creek bridge 2 | Ammodramus | Public domain (2464x1265, anchor 0.94)
+  '31173': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/thurston-county-ne.jpg', focus: '50% 50%' },
+  //   valley-county-ne - North Loup River near Elyria DS | Ammodramus | Public domain (2519x1470, anchor 0.00)
+  '31175': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/valley-county-ne.jpg', focus: '50% 50%' },
+  //   washington-county-ne - George A Marshall House Arlington NE front | SharonPapierdreams | CC BY-SA 4.0 (2823x1882, anchor 0.90)
+  '31177': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/washington-county-ne.jpg', focus: '50% 50%' },
+  //   wayne-county-ne - Hoskins, Nebraska downtown 1 | Ammodramus | Public domain (2560x1031, anchor 1.00)
+  '31179': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/wayne-county-ne.jpg', focus: '50% 50%' },
+  //   webster-county-ne - Guide Rock, Nebraska downtown 4 | Ammodramus | Public domain (2560x1222, anchor 0.91)
+  '31181': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/webster-county-ne.jpg', focus: '50% 50%' },
+  //   wheeler-county-ne - Ericson, Nebraska downtown 2 | Ammodramus | Public domain (2386x1036, anchor 0.97)
+  '31183': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/wheeler-county-ne.jpg', focus: '50% 50%' },
+  //   york-county-ne - Crossing the Plains York Co NE looking north northeast | SharonPapierdreams | CC BY-SA 4.0 (5282x3521, anchor 0.57)
+  '31185': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/york-county-ne.jpg', focus: '50% 50%' },
 };
 
 // Curated wide panoramic state banners (skyline where iconic, natural landscape
