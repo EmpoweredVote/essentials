@@ -3061,6 +3061,146 @@ const CURATED_COUNTY = {
   '31183': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/wheeler-county-ne.jpg', focus: '50% 50%' },
   //   york-county-ne - Crossing the Plains York Co NE looking north northeast | SharonPapierdreams | CC BY-SA 4.0 (5282x3521, anchor 0.57)
   '31185': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/york-county-ne.jpg', focus: '50% 50%' },
+  // ══ CALIFORNIA — 52 OF ITS 58 COUNTIES ═════════════════════════════════════════════════
+  // Reviewed one county at a time by the operator on 2026-12-06/07 and recorded in
+  // essentials.county_banner_review; cropped and uploaded 2026-12-09. Same pipeline as
+  // Indiana and Nebraska: sourced from Wikimedia Commons, located by COORDINATE inside our
+  // own county polygon, the photograph and both crop levers chosen by a person. Every asset
+  // was re-downloaded from its public URL and compared byte for byte; all 55 are distinct.
+  //
+  // 🔴 52, NOT 58, AND THE SIX ABSENCES ARE EACH FOR A DIFFERENT REASON.
+  //   06037 Los Angeles · 06041 Marin · 06065 Riverside · 06087 Santa Cruz — already here,
+  //     above, on cities/ paths from earlier one-off work. They were never re-reviewed and
+  //     are deliberately left alone.
+  //   06031 Kings — HELD. Its chosen photograph, "Hanford Viaduct 2024", is an AERIAL: it
+  //     looks down on farmland and a viaduct from altitude. An aerial is not a banner, and
+  //     none of Nebraska's 81 keeps was one. Caught at the crop step by looking at it.
+  //   06071 San Bernardino — HELD. Its chosen photograph carries a BRIGHT YELLOW BORDER
+  //     baked into the source, which survives the crop and would ship as a coloured frame
+  //     around the banner. Also caught by looking at it, not by any measurement.
+  //
+  // ⚠ Both held counties still read `keep` in county_banner_review with their original
+  // choice. Neither is `exhausted`: each has other candidates in the sweep, so this is a
+  // re-decision on the review page, not a dead end.
+
+  //   alameda-county-ca - Missionpeak (cropped) | Jeffrey Kam | CC0 (3264x1204, anchor 0.00)
+  '06001': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/alameda-county-ca.jpg', focus: '50% 50%' },
+  //   alpine-county-ca - Round Top | Jonathan Fox | CC BY-SA 2.0 (2434x1014, anchor 0.27)
+  '06003': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/alpine-county-ca.jpg', focus: '50% 50%' },
+  //   amador-county-ca - Lower Bear River Reservoir (cropped) | Spencerdrennan | CC BY-SA 4.0 (2592x1204, anchor 0.00)
+  '06005': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/amador-county-ca.jpg', focus: '50% 50%' },
+  //   butte-county-ca - Feather Falls 2013 (8665912245) | Ray Bouknight from Sacramento, CA, USA | CC BY 2.0 (5632x2484, anchor 0.19)
+  '06007': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/butte-county-ca.jpg', focus: '50% 50%' },
+  //   calaveras-county-ca - Valley Springs, California | Jeffrey Beall | CC BY 3.0 (5184x2514, anchor 0.81)
+  '06009': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/calaveras-county-ca.jpg', focus: '50% 50%' },
+  //   colusa-county-ca - Sites Graveyard (2026)-DJI 20260724120417 0025 | Frank Schulenburg | CC BY-SA 4.0 (7310x4112, anchor 0.00)
+  '06011': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/colusa-county-ca.jpg', focus: '50% 10%' },
+  //   contra-costa-county-ca - Mount Diablo - panoramio | Alexander Gude | CC BY-SA 3.0 (2048x782, anchor 0.91)
+  '06013': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/contra-costa-county-ca.jpg', focus: '50% 50%' },
+  //   del-norte-county-ca - Hiouchi, California May 2023 (cropped) | Ckoerner | CC BY-SA 4.0 (15349x5801, anchor 0.00)
+  '06015': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/del-norte-county-ca.jpg', focus: '50% 31%' },
+  //   el-dorado-county-ca - Golden Hour at Emerald Bay | Frank Schulenburg | CC BY-SA 3.0 (7414x2794, anchor 0.00)
+  '06017': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/el-dorado-county-ca.jpg', focus: '50% 0%' },
+  //   fresno-county-ca - Glacier Divide, Desolation Lake | Jesse Wagstaff | CC BY 2.0 (3433x1397, anchor 0.27)
+  '06019': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/fresno-county-ca.jpg', focus: '50% 50%' },
+  //   glenn-county-ca - Orland City Hall and Police-L1001531 | Frank Schulenburg | CC BY-SA 4.0 (8836x4970, anchor 0.69)
+  '06021': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/glenn-county-ca.jpg', focus: '50% 54%' },
+  //   humboldt-county-ca - Butte Creek (29209897373) | blmcalifornia | Public domain (8138x3098, anchor 0.00)
+  '06023': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/humboldt-county-ca.jpg', focus: '50% 50%' },
+  //   imperial-county-ca - Each yer agua - panoramio | Scott Thompson | CC BY 3.0 (4098x1682, anchor 0.00)
+  '06025': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/imperial-county-ca.jpg', focus: '50% 17%' },
+  //   inyo-county-ca - Sunrise over Owens Valley Mammoth Lakes Ski Tour 2022 | mjhbower | CC BY-SA 2.0 (1920x709, anchor 1.00)
+  '06027': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/inyo-county-ca.jpg', focus: '50% 66%' },
+  //   kern-county-ca - CONTEST WINNER- Owens Peak Wilderness (29722880792) | blmcalifornia | Public domain (8250x2980, anchor 0.00)
+  '06029': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/kern-county-ca.jpg', focus: '50% 35%' },
+  //   lake-county-ca - South Cow Mountain Snow (51751088751) | blmcalifornia | Public domain (4032x2268, anchor 0.56)
+  '06033': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/lake-county-ca.jpg', focus: '50% 50%' },
+  //   lassen-county-ca - Old Barn - panoramio (6) | Annette Teng | CC BY 3.0 (2596x1160, anchor 0.85)
+  '06035': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/lassen-county-ca.jpg', focus: '50% 50%' },
+  //   madera-county-ca - Mammoth Mtn down San Joaquin valley pm | DavetheMage | CC BY-SA 3.0 (3504x1500, anchor 0.00)
+  '06039': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/madera-county-ca.jpg', focus: '50% 0%' },
+  //   mariposa-county-ca - Tenaya Lake from Olmsted Point, Yosemite NP 10-9-18 (44641345374) | Don Graham from Redlands, CA, USA - God bless it! | CC BY-SA 2.0 (3480x1263, anchor 0.00)
+  '06043': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/mariposa-county-ca.jpg', focus: '50% 5%' },
+  //   mendocino-county-ca - 2021 Mendocino | tbo47 | CC BY-SA 4.0 (3653x1404, anchor 0.50)
+  '06045': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/mendocino-county-ca.jpg', focus: '50% 50%' },
+  //   merced-county-ca - UC Merced Scholars Lane 2 | Qymekkam | CC BY-SA 3.0 (3264x1386, anchor 0.00)
+  '06047': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/merced-county-ca.jpg', focus: '50% 54%' },
+  //   modoc-county-ca - Goose Lake (6024169313) (cropped) | Miguel Vieira from Redwood City, CA, USA | CC BY 2.0 (2272x1238, anchor 0.29)
+  '06049': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/modoc-county-ca.jpg', focus: '50% 50%' },
+  //   mono-county-ca - Abandoned House, June Lake Junction | mjhbower | CC BY-SA 2.0 (1920x709, anchor 0.00)
+  '06051': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/mono-county-ca.jpg', focus: '50% 41%' },
+  //   monterey-county-ca - Along California State Route 1 in Monterey County - panoramio | Todd Dwyer | CC BY-SA 3.0 (4912x1920, anchor 0.00)
+  '06053': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/monterey-county-ca.jpg', focus: '50% 32%' },
+  //   napa-county-ca - Napa flood risk reduction efforts (6189503645) | U.S. Army Corps of Engineers Sacramento District | Public domain (4928x1789, anchor 0.11)
+  '06055': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/napa-county-ca.jpg', focus: '50% 50%' },
+  //   nevada-county-ca - Donner Creek entering Donner Lake | Dicklyon | CC BY-SA 4.0 (4076x1638, anchor 0.00)
+  '06057': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/nevada-county-ca.jpg', focus: '50% 50%' },
+  //   orange-county-ca - Orange County (25676189384) | Sergei Gussev | CC BY 2.0 (6846x2506, anchor 0.50)
+  '06059': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/orange-county-ca.jpg', focus: '50% 50%' },
+  //   placer-county-ca - Donner Pass Panorama - panoramio | Michael Gordon | CC BY 3.0 (2588x936, anchor 0.00)
+  '06061': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/placer-county-ca.jpg', focus: '50% 11%' },
+  //   plumas-county-ca - General, Eagle Lake Field Office (50166878466) | blmcalifornia | Public domain (7756x3908, anchor 0.09)
+  '06063': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/plumas-county-ca.jpg', focus: '50% 50%' },
+  //   sacramento-county-ca - RanchoSecoDockShore2010 | Gabe Guss | CC BY-SA 3.0 (8312x3590, anchor 0.50)
+  '06067': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sacramento-county-ca.jpg', focus: '50% 50%' },
+  //   san-benito-county-ca - Rock formations at Pinnacles National Park | Brocken Inaglory | CC BY-SA 3.0 (7000x2783, anchor 0.00)
+  '06069': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/san-benito-county-ca.jpg', focus: '50% 14.0%' },
+  //   san-diego-county-ca - San Diego (30920860470) | Sergei Gussev | CC BY 2.0 (6864x2490, anchor 0.50)
+  '06073': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/san-diego-county-ca.jpg', focus: '50% 50%' },
+  //   san-francisco-county-ca - Lloyd Lake (27260p) | Rhododendrites | CC BY-SA 4.0 (7885x3098, anchor 0.00)
+  '06075': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/san-francisco-county-ca.jpg', focus: '50% 50%' },
+  //   san-joaquin-county-ca - El Dorado Elementary School - Stockton, CA | Michael Aivaliotis | CC BY-SA 3.0 (4465x1697, anchor 0.91)
+  '06077': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/san-joaquin-county-ca.jpg', focus: '50% 75%' },
+  //   san-luis-obispo-county-ca - Avila Beach, CA, USA - panoramio - Sergei Gussev (55) | Sergei Gussev | CC BY 3.0 (6606x2422, anchor 0.14)
+  '06079': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/san-luis-obispo-county-ca.jpg', focus: '50% 50%' },
+  //   san-mateo-county-ca - Half Moon Bay, CA USA (San Matteo Coast) - panoramio (3) | MARELBU | CC BY 3.0 (4302x1594, anchor 0.45)
+  '06081': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/san-mateo-county-ca.jpg', focus: '50% 33%' },
+  //   santa-barbara-county-ca - Scherpa Fire (27196730313) | Glenn Beltz from Goleta, CA, USA | CC BY 2.0 (10466x3810, anchor 0.50)
+  '06083': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/santa-barbara-county-ca.jpg', focus: '50% 50%' },
+  //   santa-clara-county-ca - Foothills Park 35 | Leijurv | CC BY-SA 4.0 (4624x1673, anchor 0.09)
+  '06085': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/santa-clara-county-ca.jpg', focus: '50% 50%' },
+  //   shasta-county-ca - The Lassen Volcanic National Park Highway Historic District or California State Route 89, winds its way through Lassen Volcanic National Park in northern California, U.S.A. (2025) | Stch2022 | CC BY-SA 4.0 (9770x3780, anchor 0.05)
+  '06089': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/shasta-county-ca.jpg', focus: '50% 50%' },
+  //   sierra-county-ca - Dog Valley (cropped) | Dziban303 | CC BY-SA 3.0 (2896x1176, anchor 0.00)
+  '06091': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sierra-county-ca.jpg', focus: '50% 16%' },
+  //   siskiyou-county-ca - Mt. Shasta 3 - panoramio | On^ste82 | CC BY 3.0 (2462x896, anchor 1.00)
+  '06093': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/siskiyou-county-ca.jpg', focus: '50% 50%' },
+  //   solano-county-ca - Benicia, CA USA - panoramio (13) (cropped) | MARELBU | CC BY 3.0 (2504x986, anchor 0.37)
+  '06095': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/solano-county-ca.jpg', focus: '50% 50%' },
+  //   sonoma-county-ca - Bodega bay | Grandmaster Huon | CC0 (10510x3884, anchor 0.91)
+  '06097': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sonoma-county-ca.jpg', focus: '50% 50%' },
+  //   stanislaus-county-ca - Riverbank Carnegie Library | NewmanHouse2004 | CC BY-SA 3.0 (2769x1434, anchor 0.56)
+  '06099': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/stanislaus-county-ca.jpg', focus: '50% 61%' },
+  //   sutter-county-ca - Butte Creek - panoramio | Jjgross | CC BY-SA 3.0 (3264x1836, anchor 0.31)
+  '06101': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sutter-county-ca.jpg', focus: '50% 50%' },
+  //   tehama-county-ca - Lassen Volcanic National Park - 52920270535 | SlapTheWorld | CC0 (9276x3882, anchor 0.00)
+  '06103': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/tehama-county-ca.jpg', focus: '50% 50%' },
+  //   trinity-county-ca - The Temple among the Forest beneath the Clouds, Weaverville (2025)-L1007085 | Frank Schulenburg | CC BY-SA 4.0 (8384x5568, anchor 0.55)
+  '06105': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/trinity-county-ca.jpg', focus: '50% 80%' },
+  //   tulare-county-ca - 2013-09-20 11 49 10 Panorama from Generals Highway in Sequoia National Park north of Amphitheater Point | Famartin | CC BY-SA 3.0 (6320x2510, anchor 0.00)
+  '06107': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/tulare-county-ca.jpg', focus: '50% 33%' },
+  //   tuolumne-county-ca - Lower Young Lake Panorama, Yosemite National Park | au_ears | CC BY-SA 2.0 (5349x2048, anchor 0.00)
+  '06109': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/tuolumne-county-ca.jpg', focus: '50% 50%' },
+  //   ventura-county-ca - Ventura County (29088702381) | Sergei Gussev | CC BY 2.0 (6866x2536, anchor 0.50)
+  '06111': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/ventura-county-ca.jpg', focus: '50% 50%' },
+  //   yolo-county-ca - Downtown Sacramento from Interstate 80, West Sacramento, California (26034571082) | Ken Lund from Reno, Nevada, USA | CC BY-SA 2.0 (4000x1601, anchor 0.00)
+  '06113': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/yolo-county-ca.jpg', focus: '50% 50%' },
+  //   yuba-county-ca - River Oaks Blvd | CommanderCold | CC BY-SA 4.0 (4032x2047, anchor 0.69)
+  '06115': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/yuba-county-ca.jpg', focus: '50% 50%' },
+
+  // ══ DELAWARE — ALL 3 COUNTIES ══════════════════════════════════════════════════════════
+  // The first state finished completely in one pass. Reviewed 2026-12-06, shipped 2026-12-09.
+  // ⚠ Delaware had NO local sweep records on the machine that shipped it — no DE folder at
+  // all — so the licence, author and dimensions below were read LIVE from Commons rather
+  // than copied from a saved sweep. For California the two were diffed and agreed exactly.
+
+  //   kent-county-de - Bombay Hook Nwr Delaware (29839847) | Charles Skip Martin | CC BY 3.0 (2000x847, anchor 0.82)
+  '10001': { state: 'DE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/kent-county-de.jpg', focus: '50% 30%' },
+  //   new-castle-county-de - Wilmington DE IMG 2347 Brandywine Creek | Bjoertvedt | CC BY-SA 4.0 (4032x1981, anchor 0.05)
+  '10003': { state: 'DE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/new-castle-county-de.jpg', focus: '50% 50%' },
+  //   sussex-county-de - Prime Hook boardwalk (36028p) | Rhododendrites | CC BY-SA 4.0 (6664x3693, anchor 0.50)
+  '10005': { state: 'DE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sussex-county-de.jpg', focus: '50% 50%' },
+
 };
 
 // Curated wide panoramic state banners (skyline where iconic, natural landscape
