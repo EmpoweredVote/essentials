@@ -235,6 +235,47 @@ export const COVERAGE_STATES = [
       // collides today because only Indiana is seeded, but Bloomington MN and Bloomington IL
       // both exist — if either is ever seeded, that key needs match:'exact' FIRST.
       { label: 'Bloomington', browseGovernmentList: ['1805860'], browseStateAbbrev: 'IN', hasContext: true },
+      // ── SEVEN INDIANA CITIES, 2026-12-08 ───────────────────────────────────────────────
+      // Every one was already seeded, already banner-backed and already reachable by ADDRESS.
+      // None was in this file, so none appeared in the browse grid or the name typeahead —
+      // and, because Civic Spaces resolves a CITY banner by joining this file's label to the
+      // registry key, none of the seven banners rendered there either. They are exactly the
+      // Fort Wayne / Gary shape from slice 4, found the same way: by asking which published
+      // banners nothing references (civic-spaces banners.manifest.json `unusedAssets`, 3 -> 10).
+      //
+      // 🔴 A COVERAGE ROW CLAIMS THAT BROWSING THIS GEOID RETURNS THIS PLACE'S OWN OFFICIALS,
+      // so each was measured through the LIVE browse API, not from row counts. The total is
+      // meaningless — federal, state and county tiers come back on every request — so what is
+      // recorded here is the count of rows whose government_name is the city's own:
+      //
+      //     Carmel        1810342   90 rows back, 11 ITS OWN, 11 named
+      //     Evansville    1822000   92 rows back, 11 ITS OWN, 11 named
+      //     Kokomo        1840392   89 rows back, 11 ITS OWN, 11 named
+      //     Muncie        1851876   89 rows back, 10 ITS OWN, 10 named
+      //     Noblesville   1854180   90 rows back, 12 ITS OWN, 12 named
+      //     South Bend    1871000   91 rows back, 11 ITS OWN, 11 named
+      //     Terre Haute   1875428   88 rows back, 11 ITS OWN, 11 named
+      //
+      // ⚠ The probe ran two positive controls (Fort Wayne 11, Gary 12 — rows that already
+      // ship) and one NEGATIVE control: place code 1836003, "Indianapolis", which names no
+      // district in the database, returns 173 rows and ZERO of its own. That is the shape a
+      // false coverage row would have, and the probe can see it.
+      //
+      // ⚠ MUNCIE RETURNS 10, NOT 11, AND THAT IS CORRECT. It has 11 offices and one is flagged
+      // vacant; browse does not surface the empty seat. A vacancy is a true fact about the
+      // city, not a gap in coverage — Muncie ships with ten, the way Fort Wayne shipped.
+      //
+      // hasContext is FALSE on all seven, measured against inform.politician_answers joined
+      // through office_current_holder. Six have ZERO answers. Evansville has EIGHT rows across
+      // seven topics, all from ONE official (Mary Allen, Council Member At Large) of eleven
+      // seated. 🔴 One in eleven is not city coverage — the same call as Beverly Hills (1 of 6)
+      // and Miami. Do not flip it on the row count; flip it when the council is covered.
+      //
+      // All seven CURATED_LOCAL keys are already `state: 'IN', match: 'exact'`, so no label
+      // added here can be reached by substring from another, and adding them moves no other
+      // label's banner resolution. Verified by running the matcher over every coverage label
+      // before and after — the Ellettsville check.
+      { label: 'Carmel', browseGovernmentList: ['1810342'], browseStateAbbrev: 'IN', hasContext: false },
       // Ellettsville and Stinesville, 2026-10-06. ev-accounts CC_0189 gave both towns a geo_id;
       // until now nothing surfaced them -- seeded and reachable by address, but absent from the
       // grid and from the name typeahead.
@@ -247,6 +288,7 @@ export const COVERAGE_STATES = [
       // and no other label's resolution moves. Unlike the LA County 55, no CURATED_LOCAL key is
       // reachable by substring from either name.
       { label: 'Ellettsville', browseGovernmentList: ['1820800'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'Evansville', browseGovernmentList: ['1822000'], browseStateAbbrev: 'IN', hasContext: false },
       // Knight program slice 4 (2026-09-10/11). Seeded and banner-backed, and absent from this
       // list until now -- an address search reached them, but the name typeahead did not.
       // No hasContext on either: measured 2026-09-11, no sitting official in Fort Wayne (11) or
@@ -264,7 +306,12 @@ export const COVERAGE_STATES = [
       // ▶ Chip-reachable only. No council-district polygons exist, so an address cannot route to a
       // council district; Nashville has the same property and ships fine.
       { label: 'Indianapolis', browseGovernmentList: ['18097'], browseStateAbbrev: 'IN' },
+      { label: 'Kokomo', browseGovernmentList: ['1840392'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'Muncie', browseGovernmentList: ['1851876'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'Noblesville', browseGovernmentList: ['1854180'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'South Bend', browseGovernmentList: ['1871000'], browseStateAbbrev: 'IN', hasContext: false },
       { label: 'Stinesville', browseGovernmentList: ['1873232'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'Terre Haute', browseGovernmentList: ['1875428'], browseStateAbbrev: 'IN', hasContext: false },
     ],
   },
   {
