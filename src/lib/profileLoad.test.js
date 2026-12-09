@@ -2,7 +2,7 @@
  * Tests for the profile's one-shot loader: which requests it sends for which office, and that one failed
  * part never sinks the rest.
  */
-import { describe, it, expect, vi, beforeEach } from 'vitest';
+import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 
 const api = vi.hoisted(() => ({
   fetchJudicialRecord: vi.fn(),
@@ -24,7 +24,7 @@ vi.mock('./compass', () => compass);
 vi.mock('./councilVotes', () => councilVotes);
 vi.mock('../components/CampaignFinance/hooks/useCampaignFinance', () => finance);
 
-import { isLegalOffice, compassKind, loadProfileCore, loadProfileSections } from './profileLoad';
+import { isLegalOffice, compassKind, loadProfileCore, loadProfileSections, RECORD_DEADLINE_MS } from './profileLoad';
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -72,6 +72,58 @@ describe('loadProfileCore', () => {
 
   it('rejects when the person cannot be loaded', async () => {
     await expect(loadProfileCore('p1', Promise.reject(new Error('404')))).rejects.toThrow('404');
+  });
+
+  // 🔴 THE BLANK-PAGE BUG. Profile.jsx shows a bare spinner until loadProfileCore resolves, and
+  // `fetchFullRecord` fans out to six calls including the paginated council record. Measured on
+  // essentials CI 2026-12-09: council-record took 15,413 ms while every other call on the same
+  // profile answered in 28-300 ms, so the whole page was still a spinner at the 15 s limit.
+  // A request that never settles is the only thing that can do this -- a rejection already falls
+  // back to null above -- so the fix is a deadline, not another catch.
+  describe('when the record stalls', () => {
+    beforeEach(() => { vi.useFakeTimers(); });
+    afterEach(() => { vi.useRealTimers(); });
+
+    it('shows the page without the record instead of hanging on it', async () => {
+      api.fetchFullRecord.mockReturnValue(new Promise(() => {})); // never settles
+      const core = loadProfileCore('p1', Promise.resolve({}));
+      await vi.advanceTimersByTimeAsync(RECORD_DEADLINE_MS);
+      const out = await core;
+      expect(out.id).toBe('p1');
+      expect(out.record).toBeNull();
+    });
+
+    // Giving up on the wait must not mean giving up on the record: it arrives in place.
+    it('hands back the still-running request so the record can arrive late', async () => {
+      let land;
+      api.fetchFullRecord.mockReturnValue(new Promise((resolve) => { land = resolve; }));
+      const core = loadProfileCore('p1', Promise.resolve({}));
+      await vi.advanceTimersByTimeAsync(RECORD_DEADLINE_MS);
+      const out = await core;
+      expect(out.lateRecord).toBeInstanceOf(Promise);
+      land({ bills: ['HB1'] });
+      await expect(out.lateRecord).resolves.toEqual({ bills: ['HB1'] });
+    });
+
+    // The deadline must not fire on a record that is merely slow. A profile opened right after a
+    // results page measured 4-7 s on production (see e2e/support.js), so a tight budget would
+    // start dropping records that were going to load fine.
+    it('waits out a slow record rather than dropping it', async () => {
+      api.fetchFullRecord.mockReturnValue(
+        new Promise((resolve) => { setTimeout(() => resolve({ bills: ['slow'] }), 7_000); }),
+      );
+      const core = loadProfileCore('p1', Promise.resolve({}));
+      await vi.advanceTimersByTimeAsync(7_000);
+      const out = await core;
+      expect(out.record).toEqual({ bills: ['slow'] });
+      expect(out.lateRecord).toBeNull();
+    });
+  });
+
+  it('leaves lateRecord null when the record arrives on time', async () => {
+    const out = await loadProfileCore('p1', Promise.resolve({}));
+    expect(out.record).toEqual({ bills: [] });
+    expect(out.lateRecord).toBeNull();
   });
 });
 

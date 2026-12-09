@@ -54,7 +54,7 @@ function Profile() {
     loadProfileCore(id, politician)
       .catch((err) => {
         console.error(err);
-        return { id, pol: {}, activeElection: null, judicialRecord: null, isLegal: false, record: null };
+        return { id, pol: {}, activeElection: null, judicialRecord: null, isLegal: false, record: null, lateRecord: null };
       })
       .then((c) => { if (live) setCore(c); });
     loadProfileSections(id, politician, { warmQuotes: () => fetchPoliticianQuotes(id, API_ORIGIN) })
@@ -68,6 +68,22 @@ function Profile() {
     const timer = setTimeout(() => setWaitedOut(id), SECTIONS_WAIT_MS);
     return () => clearTimeout(timer);
   }, [coreReady, id]);
+
+  // 🔴 WITHOUT THIS THE DEADLINE WOULD BE A NEW WAY TO LOSE THE RECORD, NOT A FIX.
+  // loadProfileCore stops waiting on a stalled record (RECORD_DEADLINE_MS) so the page can appear
+  // at all, and hands the still-running request back as `lateRecord`. Dropping it on the floor here
+  // would trade a blank page for a profile that silently has no record in office. It lands in place,
+  // which is the same bargain SECTIONS_WAIT_MS already makes for the sections below.
+  const lateRecord = coreReady ? core.lateRecord : null;
+  useEffect(() => {
+    if (!lateRecord) return undefined;
+    let live = true;
+    lateRecord.then((record) => {
+      // Match on the promise, not the id: a second visit to the same person must not be overwritten.
+      if (live) setCore((c) => (c && c.lateRecord === lateRecord ? { ...c, record, lateRecord: null } : c));
+    });
+    return () => { live = false; };
+  }, [lateRecord]);
 
   // The compass card also reads the shared compass state: which people have stances, and the visitor's own compass.
   const compassReady = !stancesIndexLoading && authChecked && compassDataLoaded;
