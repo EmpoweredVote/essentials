@@ -53,13 +53,20 @@ const delawareKeys = allKeys.filter((k) => k.startsWith('10'));
 const CA_PRE_EXISTING = ['06037', '06041', '06065', '06087'];
 
 /**
- * The two California counties HELD BACK on 2026-12-09, each for a reason a measurement could
- * not have found. Listed so the gap is a stated set rather than an accident of counting.
+ * The two California counties held back on 2026-12-09 and RESOLVED the same day. Both are in
+ * the registry now, so the held set is empty — kept as a named constant, rather than deleted,
+ * because the two assertions below are what stop either defect coming back.
  */
-const CA_HELD = [
-  '06031', // Kings — "Hanford Viaduct 2024" is an AERIAL, looking down from altitude
-  '06071', // San Bernardino — a bright yellow border is baked into the source photograph
-];
+const CA_HELD = [];
+
+/**
+ * The two that were held, and what each now ships. Kings needed a different photograph; San
+ * Bernardino needed the same one with its frame cropped off.
+ */
+const CA_RESOLVED = {
+  '06031': 'kings-county-ca', // was an aerial; now a Hanford street, from a CATEGORY sweep
+  '06071': 'san-bernardino-county-ca', // same photograph, 10px yellow frame cropped away
+};
 
 /**
  * The thirteen Nebraska counties that ship blank, recorded `exhausted` in ev-accounts by
@@ -194,31 +201,48 @@ describe('CURATED_COUNTY — Nebraska', () => {
 });
 
 describe('CURATED_COUNTY — California', () => {
-  it('holds 56 California counties: 52 from the wave and the 4 that were already here', () => {
-    expect(californiaKeys).toHaveLength(56);
-    expect(new Set(californiaKeys).size).toBe(56);
+  it('holds all 58 California counties: 54 from the wave and the 4 that were already here', () => {
+    expect(californiaKeys).toHaveLength(58);
+    expect(new Set(californiaKeys).size).toBe(58);
     for (const k of CA_PRE_EXISTING) expect(californiaKeys).toContain(k);
-    expect(californiaKeys.filter((k) => !CA_PRE_EXISTING.includes(k))).toHaveLength(52);
+    expect(californiaKeys.filter((k) => !CA_PRE_EXISTING.includes(k))).toHaveLength(54);
   });
 
-  it('leaves out exactly the two that were held, by name', () => {
-    // 🔴 A COUNT IS NOT A CLAIM ABOUT WHICH ROWS. 56 + 2 = 58 would still hold if the registry
-    // carried Kings and dropped Yuba instead, so assert the membership.
-    const present = CA_HELD.filter((g) => californiaKeys.includes(g));
-    expect(present).toEqual([]);
+  it('leaves none of California held back', () => {
+    // 🔴 A COUNT IS NOT A CLAIM ABOUT WHICH ROWS. 58 would still hold if the registry carried
+    // Kings twice and dropped Yuba, so assert the membership too.
+    expect(CA_HELD.filter((g) => californiaKeys.includes(g))).toEqual([]);
     expect(californiaKeys.length + CA_HELD.length).toBe(58);
   });
 
-  it('keeps Kings County out, because its photograph is an aerial', () => {
-    // An aerial is not a banner — none of Nebraska's 81 keeps was one, and this was caught at
-    // the crop step by looking at the picture rather than by any measurement.
-    expect(californiaKeys).not.toContain('06031');
-    expect(getBuildingImages('', 'CA', '06031').Local).toBeNull();
+  it('serves Kings County a photograph that is not one of its five aerials', () => {
+    // Kings was held because "Hanford Viaduct 2024" is an aerial. The repair is a DIFFERENT
+    // photograph — a Hanford street — because all five of its geometry candidates failed and
+    // two of the others are aerials as well. So pin the asset, not just the presence: putting
+    // any of the rejected frames back under this geoid must fail here.
+    expect(californiaKeys).toContain('06031');
+    const src = getBuildingImages('', 'CA', '06031').Local;
+    expect(src).toContain('counties/kings-county-ca.jpg');
+    for (const rejected of ['viaduct', 'hsr', 'bollworm', 'chevron', 'kettleman']) {
+      expect(src.toLowerCase()).not.toContain(rejected);
+    }
   });
 
-  it('keeps San Bernardino out, because a yellow border is baked into the source', () => {
-    expect(californiaKeys).not.toContain('06071');
-    expect(getBuildingImages('', 'CA', '06071').Local).toBeNull();
+  it('serves San Bernardino the same photograph, on the counties/ path, with its frame gone', () => {
+    // 🔑 The hold was about the FILE, not the picture: a flat chartreuse frame, RGB
+    // (207, 219, 21), baked into the Commons original. The repair crops it off, so this county
+    // keeps the operator's own choice — which is why the test pins the county path rather than
+    // a new title, and pins the focus that was re-set from 100% to 90%.
+    expect(californiaKeys).toContain('06071');
+    const src = getBuildingImages('', 'CA', '06071').Local;
+    expect(src).toContain('counties/san-bernardino-county-ca.jpg');
+    expect(countyBody).toMatch(/'06071':[^}]*focus: '50% 90%'/);
+  });
+
+  it('names the asset each resolved county ships', () => {
+    for (const [geoid, slug] of Object.entries(CA_RESOLVED)) {
+      expect(getBuildingImages('', 'CA', geoid).Local).toContain(`counties/${slug}.jpg`);
+    }
   });
 
   it('writes src before focus for every entry of the wave', () => {
@@ -253,8 +277,9 @@ describe('CURATED_COUNTY — California', () => {
       else urls.push(Local);
     }
     expect(bad).toEqual([]);
-    // 52 counties, 52 different photographs — a copied line would show up here.
-    expect(new Set(urls).size).toBe(52);
+    // 54 counties, 54 different photographs — a copied line would show up here. This is also
+    // what proves the two repaired counties did not reuse a neighbour's picture.
+    expect(new Set(urls).size).toBe(54);
   });
 
   it('does not answer a California county banner to another state', () => {
