@@ -16,6 +16,7 @@ import { usePoliticianData } from '../hooks/usePoliticianData';
 import { groupIntoHierarchy } from '../lib/groupHierarchy';
 import { mergeUpcomingBallot } from '../lib/ballot';
 import { getBuildingImages, parseStateFromAddress, stateAbbrevFromGeoId, resolveRepresentingCity } from '../lib/buildingImages';
+import { withoutWaterDistricts, withoutWaterRaces } from '../lib/officeVisibility';
 import { fetchElectionsByAddress, fetchElectionsByArea, fetchElectionsByGovernmentList, fetchMyElections, saveMyLocation, browseByArea, browseByGovernmentList, browseByState, browseFederalOfficials, fetchVoterInfo, lookupCoordinate, fetchOfficialsByZip } from '../lib/api';
 import { saveUserAddress, loadUserAddressFromContext } from '../lib/compass';
 import { apiFetch } from '../lib/auth';
@@ -450,14 +451,31 @@ export default function Results() {
   // NOTHING is discarded: sub-2% slivers move to a disclosure below the results
   // instead of competing with the districts that actually cover the ZIP (ZIP
   // 46360 touches 7 places and only 1 is real). null outside ZIP mode.
+  // Water and irrigation boards are dropped before anything else reads the
+  // list (operator decision 2026-12-07, see src/lib/officeVisibility.js). It
+  // happens HERE, at the one point every lane funnels through — browse, the
+  // government-list and ZIP shortcuts, coordinate lookup, the address hook and
+  // the sessionStorage cache — rather than in each fetch handler, so a lane
+  // added later cannot quietly skip it. Applied BEFORE splitByShare so the
+  // hidden rows cannot reappear in the ZIP sliver disclosure underneath.
+  const visibleBrowseResults = useMemo(
+    () => withoutWaterDistricts(browseResults),
+    [browseResults],
+  );
+
   const zipSplit = useMemo(
-    () => (zipInfo ? splitByShare(browseResults || []) : null),
-    [zipInfo, browseResults],
+    () => (zipInfo ? splitByShare(visibleBrowseResults || []) : null),
+    [zipInfo, visibleBrowseResults],
+  );
+
+  const addressList = useMemo(
+    () => withoutWaterDistricts(cachedResult ? cachedResult.list : hookData),
+    [cachedResult, hookData],
   );
 
   const list = (searchMode === 'browse' || searchMode === 'coordinate')
-    ? (zipSplit ? zipSplit.primary : (browseResults || []))
-    : (cachedResult ? cachedResult.list : hookData);
+    ? (zipSplit ? zipSplit.primary : (visibleBrowseResults || []))
+    : addressList;
   const phase = (searchMode === 'browse' || searchMode === 'coordinate')
     ? (browseLoading ? 'loading' : (browseResults ? 'fresh' : 'idle'))
     : (cachedResult ? 'fresh' : hookPhase);
@@ -1321,7 +1339,16 @@ export default function Results() {
   // Surface the FULL ballot for the address by merging every upcoming election
   // (city, county, state, federal) into one list. See lib/ballot.js for the rules;
   // keeping only one election record used to drop entire levels for a voter.
-  const ballotElections = useMemo(() => mergeUpcomingBallot(electionsData), [electionsData]);
+  // Water and irrigation races are dropped here, on the one value that feeds
+  // the Elections tab, so all four fetch lanes above are covered at once
+  // (src/lib/officeVisibility.js). The electionsLabelSuffix and
+  // electionsDaysAway memos below deliberately keep reading the RAW
+  // electionsData: the date of an election is a fact about the election, not
+  // about which of its races we list.
+  const ballotElections = useMemo(
+    () => mergeUpcomingBallot(withoutWaterRaces(electionsData)),
+    [electionsData],
+  );
 
   const electionsLabelSuffix = useMemo(() => {
     if (!electionsData || electionsData.length === 0) return null;
