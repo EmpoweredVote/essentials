@@ -3068,20 +3068,36 @@ const CURATED_COUNTY = {
   // own county polygon, the photograph and both crop levers chosen by a person. Every asset
   // was re-downloaded from its public URL and compared byte for byte; all 55 are distinct.
   //
-  // 🔴 52, NOT 58, AND THE SIX ABSENCES ARE EACH FOR A DIFFERENT REASON.
+  // 🔴 54, NOT 58, AND THE FOUR ABSENCES ARE EACH FOR THE SAME REASON.
   //   06037 Los Angeles · 06041 Marin · 06065 Riverside · 06087 Santa Cruz — already here,
   //     above, on cities/ paths from earlier one-off work. They were never re-reviewed and
   //     are deliberately left alone.
-  //   06031 Kings — HELD. Its chosen photograph, "Hanford Viaduct 2024", is an AERIAL: it
-  //     looks down on farmland and a viaduct from altitude. An aerial is not a banner, and
-  //     none of Nebraska's 81 keeps was one. Caught at the crop step by looking at it.
-  //   06071 San Bernardino — HELD. Its chosen photograph carries a BRIGHT YELLOW BORDER
-  //     baked into the source, which survives the crop and would ship as a coloured frame
-  //     around the banner. Also caught by looking at it, not by any measurement.
   //
-  // ⚠ Both held counties still read `keep` in county_banner_review with their original
-  // choice. Neither is `exhausted`: each has other candidates in the sweep, so this is a
-  // re-decision on the review page, not a dead end.
+  // ✅ THE TWO COUNTIES HELD ON 2026-12-09 ARE RESOLVED, and the two resolutions are
+  // different in kind — worth reading before the next wave.
+  //   06071 San Bernardino — the SAME PHOTOGRAPH the operator chose. The bright yellow
+  //     border was never part of the picture: it is a flat chartreuse frame, measured at
+  //     RGB (207, 219, 21), 10px on three edges and 18px on the bottom of the Commons file,
+  //     with the centre clean. Cropping 2070x778 → 2046x746 removes it entirely (0 pixels
+  //     of that colour survive anywhere, against 7,284 before) and costs nothing of the
+  //     view. The operator's own `anchor 1.0` stood; focus moved 100% → 90% to keep a
+  //     guardrail out of the bottom edge.
+  //     🔑 A BORDER IS NOT A COMPOSITION DEFECT. Check whether the flaw is in the
+  //     photograph or in the file before re-opening a decision someone already made.
+  //   06031 Kings — a NEW photograph, because the aerial was not the only bad candidate:
+  //     ALL FIVE of its geometry candidates fail. Two more are aerials (the HSR Old Kings
+  //     River and Dutch John Cut bridges), one is a cotton pile under a canopy, one is a
+  //     Chevron forecourt with the brand sign across it, and the Kettleman City frame is
+  //     nine-tenths empty sky. The coordinate sweep found 424 files in the whole county
+  //     and that was all of them.
+  //     🔴 SO THE COORDINATE SWEEP CAN EXHAUST A COUNTY WITHOUT SAYING SO. What fixed it
+  //     was a CATEGORY sweep of Hanford, the county seat, by commons_sweep.mjs's own
+  //     documented route (search → categories-of → category). That channel is not the one
+  //     county_banner_candidates was filled from, and it found twelve files the geometry
+  //     pass never saw.
+  //     ⚠ Commons still has no usable photograph of the 1896 Kings County Courthouse —
+  //     three hits, none ≥1700px. The obvious right image for this county does not exist
+  //     under a licence we can use.
 
   //   alameda-county-ca - Missionpeak (cropped) | Jeffrey Kam | CC0 (3264x1204, anchor 0.00)
   '06001': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/alameda-county-ca.jpg', focus: '50% 50%' },
@@ -3113,6 +3129,8 @@ const CURATED_COUNTY = {
   '06027': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/inyo-county-ca.jpg', focus: '50% 66%' },
   //   kern-county-ca - CONTEST WINNER- Owens Peak Wilderness (29722880792) | blmcalifornia | Public domain (8250x2980, anchor 0.00)
   '06029': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/kern-county-ca.jpg', focus: '50% 35%' },
+  //   kings-county-ca - Sunny Morning in Downtown Hanford (15541298548) | David Prasad from Fresno, CA., United States | CC BY-SA 2.0 (4928x3264, anchor 0.75)
+  '06031': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/kings-county-ca.jpg', focus: '50% 50%' },
   //   lake-county-ca - South Cow Mountain Snow (51751088751) | blmcalifornia | Public domain (4032x2268, anchor 0.56)
   '06033': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/lake-county-ca.jpg', focus: '50% 50%' },
   //   lassen-county-ca - Old Barn - panoramio (6) | Annette Teng | CC BY 3.0 (2596x1160, anchor 0.85)
@@ -3145,6 +3163,8 @@ const CURATED_COUNTY = {
   '06067': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sacramento-county-ca.jpg', focus: '50% 50%' },
   //   san-benito-county-ca - Rock formations at Pinnacles National Park | Brocken Inaglory | CC BY-SA 3.0 (7000x2783, anchor 0.00)
   '06069': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/san-benito-county-ca.jpg', focus: '50% 14.0%' },
+  //   san-bernardino-county-ca - Redlands from Panorama Point 3-30-14a (13673085373) | inkknife_2000 (7.5 million views +) | CC BY-SA 2.0 (2046x746, anchor 1.00)
+  '06071': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/san-bernardino-county-ca.jpg', focus: '50% 90%' },
   //   san-diego-county-ca - San Diego (30920860470) | Sergei Gussev | CC BY 2.0 (6864x2490, anchor 0.50)
   '06073': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/san-diego-county-ca.jpg', focus: '50% 50%' },
   //   san-francisco-county-ca - Lloyd Lake (27260p) | Rhododendrites | CC BY-SA 4.0 (7885x3098, anchor 0.00)
