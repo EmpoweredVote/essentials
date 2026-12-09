@@ -2875,11 +2875,28 @@ const CURATED_COUNTY = {
   //
   // ⚠ THE PRACTICAL CONSEQUENCE, SAID PLAINLY: this wave changes nothing a reader sees in
   // Essentials today. With no local officials there is no Local tier on a Nebraska results
-  // page, so SectionBanner is never asked for a Local image. It also means Civic Spaces cannot
-  // show these yet — its generator walks coverage.json's counties[] for the geoid, and there
-  // is no row to walk. Treasury Tracker is the exception, and the reason this lands now: its
-  // entities come from treasury.municipalities, which holds all 93 Nebraska counties with
-  // their FIPS geoids, so it can join straight to the geoid keys below.
+  // page, so SectionBanner is never asked for a Local image. Treasury Tracker is the
+  // exception, and the reason this lands now: its entities come from treasury.municipalities,
+  // which holds all 93 Nebraska counties with their FIPS geoids, so it can join straight to
+  // the geoid keys below.
+  //
+  // 🔴 CORRECTION, 2026-12-08 — THE SENTENCE THAT STOOD HERE WAS WRONG. It read: "It also
+  // means Civic Spaces cannot show these yet — its generator walks coverage.json's counties[]
+  // for the geoid, and there is no row to walk." Civic Spaces CAN show them, and now does
+  // (civic-spaces #199). Its generator runs a THIRD loop after the two coverage loops, over
+  // "counties Essentials curates but does NOT publish in coverage.json" — it walks
+  // CURATED_COUNTY's own geoid map, the path added for Palm Beach. All 80 geoids below arrive
+  // through it. ▶ A COVERAGE ROW IS NOT A PRECONDITION FOR A COUNTY BANNER THERE.
+  //
+  // The claim was written from this file's own reasoning rather than from that generator, and
+  // nothing could contradict it: the wave was correct, the coverage rows really are absent,
+  // and the only thing wrong was a prediction about another repository. It was caught by
+  // regenerating Civic Spaces and counting — PLACE_BANNERS 325 -> 405, every added key 31xxx.
+  // ⚠ The merged commit message of #295 repeats the same wrong sentence and cannot be edited.
+  //
+  // ⚠ THE CITY TIER IS NOT THE SAME. That loop has no registry fallback, so a city with a
+  // published banner and no coverage row does get the generic fallback in Civic Spaces. Seven
+  // Indiana cities are in exactly that state today.
   //
   // Each anchor cut the 1700x540 asset out of the full source; each focus slides the 6:1
   // desktop band inside that asset. Both were set by the operator on the rendered frames.
