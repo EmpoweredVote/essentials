@@ -5,7 +5,9 @@ import { loadProfileCore, loadProfileSections, compassKind } from '../lib/profil
 import { useCompass } from '../contexts/CompassContext';
 import { API_ORIGIN } from '../lib/apiOrigin';
 import { fetchPoliticianQuotes } from '../components/CategorizedStances';
-import { arrivingNote } from '../lib/seatTransition';
+import { arrivingNote, buildSeatTransition, CASES } from '../lib/seatTransition';
+import SeatTransition from '../components/SeatTransition';
+import { shouldRender as transitionShouldRender } from '../components/SeatTransition';
 import { PoliticianProfile } from '@empoweredvote/ev-ui';
 import { Layout } from '../components/Layout';
 import CompassCard from '../components/CompassCard';
@@ -133,6 +135,32 @@ function Profile() {
               // future term and no current seat, so every office field above is null for them
               // and this page rendered as though they were nobody -- while being exactly the
               // page a voter reaches by clicking the incoming name on an address result.
+              // 🔴 THE OPPOSITE QUESTION TO arrivingNote, AND BOTH CAN BE TRUE AT ONCE.
+              // arrivingNote answers "what is this person about to hold"; this answers "who is
+              // about to hold the seat they sit in now". A council member elected mayor has both.
+              //
+              // 🔴 buildSeatTransition, NOT buildTransitionModel. The group model needs sibling
+              // rows to spread a multi-seat race across, and this route returns ONE person --
+              // `seat_group` is null on every person-rooted read (verified live 2026-12-09, and
+              // ev-accounts #2033 leaves it null there on purpose). buildTransitionModel would
+              // fall straight through to NONE; the per-seat builder is the whole of what this
+              // page can answer.
+              const transition = buildSeatTransition(pol);
+              const transitionBlock = transitionShouldRender(transition) ? (
+                <div
+                  style={{
+                    borderLeft: '4px solid #00657c',
+                    backgroundColor: isDark ? '#0a1f24' : '#f2fafb',
+                    borderRadius: '0 8px 8px 0',
+                    padding: '12px 16px',
+                    marginTop: '16px',
+                    fontFamily: "'Manrope', sans-serif",
+                  }}
+                >
+                  <SeatTransition model={transition} inset />
+                </div>
+              ) : null;
+
               const arriving = arrivingNote(pol);
               const arrivingNoteBlock = arriving ? (
                 <div
@@ -171,12 +199,28 @@ function Profile() {
                 </div>
               ) : null;
 
-              const ballotStatus = getSeatBallotStatus(pol.term_end, pol.term_date_precision, pol.next_primary_date, pol.next_general_date);
+              // 🔴 A KNOWN NEXT TERM OUTRANKS THE "ON THE BALLOT" HEURISTIC, WHICH IS A GUESS.
+              // getSeatBallotStatus falls back to "term ends within a year" when the DB carries
+              // no future primary or general date. Karen Bass measured live 2026-12-09: term_end
+              // 2026-12-13, both election dates empty, so the fallback fired and her page read
+              // "This seat is on the ballot - Open seat" while the race was decided and her
+              // successor takes office in five days. Shown together the page contradicts itself.
+              // A dated term in office_next_term is a recorded fact; the fallback is arithmetic
+              // on a term end. The fact wins.
+              // ⚠ Only the DATED cases suppress it. A RESULT_* case is an election result that
+              // may still be reversed in the canvass and carries no term date, so a seat still
+              // genuinely on the ballot must keep saying so.
+              const knowsNextTerm =
+                transition.case === CASES.DATED_HANDOVER || transition.case === CASES.DATED_REELECTION;
+              const ballotStatus = knowsNextTerm
+                ? null
+                : getSeatBallotStatus(pol.term_end, pol.term_date_precision, pol.next_primary_date, pol.next_general_date);
 
               if (ballotStatus) {
                 return (
                   <>
                   {arrivingNoteBlock}
+                  {transitionBlock}
                   {repNote}
                   <div
                     style={{
@@ -205,6 +249,7 @@ function Profile() {
                 return (
                   <>
                   {arrivingNoteBlock}
+                  {transitionBlock}
                   {repNote}
                   <div
                     style={{
@@ -232,6 +277,7 @@ function Profile() {
               return (
                 <>
                   {arrivingNoteBlock}
+                  {transitionBlock}
                   {repNote}
                 </>
               );
