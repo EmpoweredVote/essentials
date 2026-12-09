@@ -155,9 +155,14 @@ export function classifyCategory(pol) {
   if (dt === "STATE_UPPER") return { tier: "State", group: "State Senate" };
   if (dt === "STATE_LOWER")
     return { tier: "State", group: "State House/Assembly" };
-  // SCHEMA-02 (Phase 133 D-09): dedicated State Board of Education group
-  if (dt === "STATE_BOARD")
-    return { tier: "State", group: "State Board of Education" };
+  // SCHEMA-02 (Phase 133 D-09): dedicated State Board of Education group, for education bodies
+  // only. STATE_BOARD also holds the CA Board of Equalization, utility commissions and the NH
+  // Executive Council; those are state boards and commissions (see isEducationBoard).
+  if (dt === "STATE_BOARD" || dt === "STATE_BOARD_EDUCATION") {
+    return isEducationBoard(pol)
+      ? { tier: "State", group: "State Board of Education" }
+      : { tier: "State", group: "Departments, Boards & Commissions" };
+  }
 
   if (dt === "NATIONAL_JUDICIAL") {
     return { tier: "Federal", group: "Federal Judiciary" };
@@ -305,10 +310,30 @@ export function classifyCategory(pol) {
 // judge-vs-court-staff special-casing).
 const JUDGE_DISTRICT_TYPES = new Set(["JUDICIAL", "NATIONAL_JUDICIAL"]);
 
-// D-04: SCHOOL/STATE_BOARD -> educator, plus SCHOOL_BOARD (live-DB
-// correction: DC's 9 elected State Board of Education members use this
-// literal, not STATE_BOARD).
-const EDUCATOR_DISTRICT_TYPES = new Set(["SCHOOL", "STATE_BOARD", "SCHOOL_BOARD"]);
+// D-04: SCHOOL, SCHOOL_BOARD and STATE_BOARD_EDUCATION -> educator. STATE_BOARD is decided per
+// row by isEducationBoard: it holds bodies of every kind (tax board, utility commissions, the NH
+// Executive Council, university regents), and only the education ones are educators.
+const EDUCATOR_DISTRICT_TYPES = new Set(["SCHOOL", "SCHOOL_BOARD", "STATE_BOARD_EDUCATION"]);
+
+// A body whose work is education: a board of education, a public education commission, a
+// school board, or university regents. Read from the chamber names and the title, because a
+// STATE_BOARD row carries no other sign of what the body does.
+const EDUCATION_BODY_RE = /\b(education|educational|regents?|school|schools|university)\b/i;
+
+/**
+ * isEducationBoard(pol) -> boolean, for the state-board district types.
+ * STATE_BOARD_EDUCATION is always an education body (DC's ward seats carry no chamber and a title
+ * of "SBOE Member (Ward N)", so the type has to decide). STATE_BOARD is one only when its chamber
+ * or title says so.
+ */
+export function isEducationBoard(pol) {
+  const dt = pol?.district_type || "";
+  if (dt === "STATE_BOARD_EDUCATION") return true;
+  if (dt !== "STATE_BOARD") return false;
+  return [pol?.chamber_name_formal, pol?.chamber_name, pol?.office_title].some(
+    (t) => t && EDUCATION_BODY_RE.test(t)
+  );
+}
 
 // 208-02 operator punch-list: prosecutors and public defenders (DA / county
 // attorney / state's attorney / public defender) are lawyers in the justice
@@ -359,6 +384,7 @@ export function classifyBucket(pol) {
     return COURT_CLERK_TITLE_RE.test(title) ? "representative" : "judge";
   }
   if (EDUCATOR_DISTRICT_TYPES.has(dt)) return "educator";
+  if (dt === "STATE_BOARD") return isEducationBoard(pol) ? "educator" : "representative";
 
   // Additive overrides (D-07/D-08) — only reachable when the base bucket is
   // still 'representative'.

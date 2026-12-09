@@ -1,9 +1,14 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { makeOrientationWriter } from "../lib/orientationWriter";
 import {
   sharedTopics,
   sharedLenses,
   fetchMyLenses,
   fetchUserAnswers,
+  fetchSpokeOrientation,
+  authedOrientation,
+  putSpokeOrientation,
+  orientationWriteFor,
   fetchSelectedTopics,
   sharedPoliticiansWithStances,
   fetchUserVerdicts,
@@ -78,6 +83,12 @@ export function CompassProvider({ children }) {
   const [authChecked, setAuthChecked] = useState(false);
 
   // Refs so compass load can access auth state without stale closures
+  // One writer for the provider. Per-topic coalescing keeps two quick flips of one spoke
+  // from landing out of order (see lib/orientationWriter.js).
+  const orientationWriterRef = useRef(null);
+  if (orientationWriterRef.current === null) {
+    orientationWriterRef.current = makeOrientationWriter(putSpokeOrientation);
+  }
   const authedUserRef = useRef(null);
   const compassLoadStartedRef = useRef(false);
 
@@ -233,9 +244,10 @@ export function CompassProvider({ children }) {
           }
         } catch { sharedSeen = null; /* broker offline */ }
 
-        const [answersResult, selectedResult] = await Promise.all([
+        const [answersResult, selectedResult, orientationRows] = await Promise.all([
           fetchUserAnswers(),
           fetchSelectedTopics(),
+          fetchSpokeOrientation(),
         ]);
 
         if (answersResult.length === 0) {
@@ -244,7 +256,9 @@ export function CompassProvider({ children }) {
             hydration = { source: 'ev-context', reason: 'authed-empty-api' };
             answers = evCachedAnswers.answers;
             selected = evCachedAnswers.selected;
-            inverted = evCachedAnswers.inverted;
+            inverted = Object.keys(evCachedAnswers.inverted).length
+              ? evCachedAnswers.inverted
+              : authedOrientation(authedUser.id, topics, orientationRows);
           } else {
             const guestCache = loadGuestCompass();
             if (guestCache) {
@@ -260,6 +274,16 @@ export function CompassProvider({ children }) {
         } else {
           hydration = { source: 'api', reason: 'authed-api' };
           [answers, selected] = [answersResult, selectedResult];
+          // Orientation is not in an API answer row. It is computed here: the
+          // seed for the user's id over the FULL topic list (`topics`, from
+          // sharedTopics(), never the selected set or a lens, because a
+          // comparison draws whatever the official answered), with the
+          // user's stored hand-flips laid over it. The broker slice is a cache
+          // now, not the source. This also fixes what phase 2 did not set out
+          // to: an authed user whose browser has no broker data (new device,
+          // cleared cache) used to get {} here and see every spoke drawn the
+          // same way round. A failed orientation fetch leaves the seed alone.
+          inverted = authedOrientation(authedUser.id, topics, orientationRows);
           clearGuestCompass();
           const aMap = {};
           for (const row of answersResult) {
@@ -288,7 +312,12 @@ export function CompassProvider({ children }) {
               evContext.set(next).catch(() => {});
             }).catch(() => {});
             if (authedUser?.id) {
-              evContext.setAuthedSlice(authedUser.id, { compass: { a: selectedAMap, i: inverted } }).catch(() => {});
+              // Same rule as the guest slice above: setAuthedSlice replaces the
+              // whole compass object, so a payload built from scratch deletes
+              // every key this app does not author — write-ins among them.
+              evContext.setAuthedSlice(authedUser.id, {
+                compass: buildCompassPayload(sharedSeen, { a: selectedAMap, i: inverted }),
+              }).catch(() => {});
             }
           }
         }
@@ -554,13 +583,32 @@ export function CompassProvider({ children }) {
     }
   }, [compassDataLoaded, userAnswers, lenses, setActiveLens]);
 
+  // A deliberate flip of one spoke. Its only caller is CompassCard, so every call here is
+  // a gesture and persisting unconditionally is safe — unlike batchInvertSpokes below.
   const toggleInversion = useCallback((shortTitle) => {
-    setInvertedSpokes((prev) => ({ ...prev, [shortTitle]: !prev[shortTitle] }));
-  }, []);
+    const next = { ...invertedSpokes, [shortTitle]: !invertedSpokes[shortTitle] };
+    // Diff against the value in scope, NOT the prev inside the updater: StrictMode may
+    // run the updater twice, and a write in there would go out twice.
+    const items = orientationWriteFor({ isLoggedIn, prevMap: invertedSpokes, nextMap: next, allTopics });
+    if (items.length) orientationWriterRef.current.write(items);
+    setInvertedSpokes(next);
+  }, [invertedSpokes, isLoggedIn, allTopics]);
 
+  // 🔴 LOCAL ONLY — DOES NOT PERSIST, AND MUST NOT.
+  // Results.jsx drives this from a useEffect that auto-applies Stance Max when the answer
+  // count crosses 3. That is not a hand flip, and writing it would push ~60 rows to the
+  // account from something the person never did. Deliberate gestures call
+  // batchInvertSpokesPersisted instead.
   const batchInvertSpokes = useCallback((newMap) => {
     setInvertedSpokes(newMap);
   }, []);
+
+  // The same change, made deliberately: Stance Max / Stance Min from a button.
+  const batchInvertSpokesPersisted = useCallback((newMap) => {
+    const items = orientationWriteFor({ isLoggedIn, prevMap: invertedSpokes, nextMap: newMap, allTopics });
+    if (items.length) orientationWriterRef.current.write(items);
+    setInvertedSpokes(newMap);
+  }, [invertedSpokes, isLoggedIn, allTopics]);
 
   // Grid-level toggle (CompassControlsBar): force lens across the whole visible grid,
   // or return to the per-office auto default. Active styling reflects lensOverride === true.
@@ -588,6 +636,9 @@ export function CompassProvider({ children }) {
     // Custom lenses belong to the account, not the browser — leaving them in
     // state would show the previous user's named lenses to whoever signs in next.
     setUserLenses([]);
+    // A held write belongs to the account that made it; letting it go out after the
+    // session ends is the same bug class as a read landing after sign-out.
+    orientationWriterRef.current.reset();
   }, []);
 
   // Signed out elsewhere on the page: a 401 the accounts cookie could not fix,
@@ -627,6 +678,7 @@ export function CompassProvider({ children }) {
       enableCompass: loadCompassData,
       toggleInversion,
       batchInvertSpokes,
+      batchInvertSpokesPersisted,
       // Global lens state — `localLensActive` reflects an explicit force-on override
       // (used by the grid controls bar styling). Scope-aware consumers should call
       // getEffectiveLens(districtScope) instead of reading localLensActive directly.
@@ -667,6 +719,7 @@ export function CompassProvider({ children }) {
       loadCompassData,
       toggleInversion,
       batchInvertSpokes,
+      batchInvertSpokesPersisted,
       lensOverride,
       lenses,
       getEffectiveLens,

@@ -2838,6 +2838,389 @@ const CURATED_COUNTY = {
   '18181': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/white-county-in.jpg', focus: '50% 89%' },
   //   whitley-county-in - Columbia City, IN 46725, USA - panoramio (6) | Evan Nichols (Virtua… | CC BY 3.0 (2439x1739, anchor 0.56)
   '18183': { state: 'IN', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/whitley-county-in.jpg', focus: '50% 31%' },
+
+  // ══ NEBRASKA — 80 OF ITS 93 COUNTIES ═══════════════════════════════════════════════════
+  // ev-accounts #1945 (assets) and the review decisions recorded on the admin page
+  // 2026-12-06/07. Same pipeline as Indiana above: sourced from Wikimedia Commons, located by
+  // COORDINATE inside our own county polygon, reviewed one county at a time by the operator,
+  // who chose the photograph and set both crop levers. Every asset was re-downloaded from its
+  // public URL after upload and compared byte for byte; all 80 are distinct.
+  //
+  // 🔴 80, NOT 93, AND THE SHORTFALL IS HONEST. Thirteen Nebraska counties have nothing worth
+  // showing and are recorded as `exhausted` in ev-accounts (CC_0602, CC_0603): five where the
+  // sweep found no candidate or only orbital frames, and eight whose whole shortlist is
+  // aerials, licence plates, anaglyph 3D, or portraits of identifiable private people. They
+  // ship blank rather than badly, and nobody needs to look at them again.
+  //
+  // ⚠ PAWNEE COUNTY (31133) IS THE ONE WORTH KNOWING ABOUT. Its chosen photograph,
+  // `File:Pawnee Butte Nebraska.jpg`, is the Pawnee Buttes in WELD COUNTY, COLORADO. It was
+  // the only one of the 81 placed by its caption instead of by coordinate — the file carries
+  // no coordinates at all — and the "independent confirming source" that cleared it is the
+  // Flickr original, whose own title reads "northeastern colorado, closer to nebraska". The
+  // check asked whether a second source MENTIONS Nebraska, not whether it PLACES the
+  // photograph there. Caught at the crop step by looking at the picture; never uploaded.
+  //
+  // 🔴🔴 NO COVERAGE ROWS ACCOMPANY THIS WAVE, AND THAT IS DELIBERATE. Indiana shipped 92
+  // banners AND 89 coverage.js rows because Indiana has county governments to browse.
+  // NEBRASKA HAS NONE. Measured on prod 2026-12-07, with Indiana as the control:
+  //
+  //     essentials.governments   NE -> 1 row, type STATE      IN -> 91 County, 29 City
+  //     essentials.offices       NE -> 0 local offices of 33  IN -> 310 local of 2,520
+  //     browse by-government-list 31109 (Lancaster) -> 49 rows, NOT ONE of them the county's
+  //
+  // A coverage row claims that browsing this geoid returns the county's OWN officials. For
+  // every Nebraska county that claim would be false — the Elkhart case from #284, at the scale
+  // of a whole state. ▶ So these 80 entries publish the photographs and their credits, and
+  // nothing more, until Nebraska's county governments are seeded upstream.
+  //
+  // ⚠ THE PRACTICAL CONSEQUENCE, SAID PLAINLY: this wave changes nothing a reader sees in
+  // Essentials today. With no local officials there is no Local tier on a Nebraska results
+  // page, so SectionBanner is never asked for a Local image. Treasury Tracker is the
+  // exception, and the reason this lands now: its entities come from treasury.municipalities,
+  // which holds all 93 Nebraska counties with their FIPS geoids, so it can join straight to
+  // the geoid keys below.
+  //
+  // 🔴 CORRECTION, 2026-12-08 — THE SENTENCE THAT STOOD HERE WAS WRONG. It read: "It also
+  // means Civic Spaces cannot show these yet — its generator walks coverage.json's counties[]
+  // for the geoid, and there is no row to walk." Civic Spaces CAN show them, and now does
+  // (civic-spaces #199). Its generator runs a THIRD loop after the two coverage loops, over
+  // "counties Essentials curates but does NOT publish in coverage.json" — it walks
+  // CURATED_COUNTY's own geoid map, the path added for Palm Beach. All 80 geoids below arrive
+  // through it. ▶ A COVERAGE ROW IS NOT A PRECONDITION FOR A COUNTY BANNER THERE.
+  //
+  // The claim was written from this file's own reasoning rather than from that generator, and
+  // nothing could contradict it: the wave was correct, the coverage rows really are absent,
+  // and the only thing wrong was a prediction about another repository. It was caught by
+  // regenerating Civic Spaces and counting — PLACE_BANNERS 325 -> 405, every added key 31xxx.
+  // ⚠ The merged commit message of #295 repeats the same wrong sentence and cannot be edited.
+  //
+  // ⚠ THE CITY TIER IS NOT THE SAME. That loop has no registry fallback, so a city with a
+  // published banner and no coverage row does get the generic fallback in Civic Spaces. Seven
+  // Indiana cities are in exactly that state today.
+  //
+  // Each anchor cut the 1700x540 asset out of the full source; each focus slides the 6:1
+  // desktop band inside that asset. Both were set by the operator on the rendered frames.
+
+  //   adams-county-ne - Showboat Blvd N of Hackberry St, Pauline, Nebraska | Ammodramus | CC0 (2558x999, anchor 0.50)
+  '31001': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/adams-county-ne.jpg', focus: '50% 50%' },
+  //   antelope-county-ne - Elgin, Nebraska 2nd from Cedar 1 | Ammodramus | CC0 (2373x883, anchor 0.13)
+  '31003': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/antelope-county-ne.jpg', focus: '50% 82%' },
+  //   banner-county-ne - Banner County N buttes 3 | Ammodramus | Public domain (2560x1305, anchor 0.42)
+  '31007': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/banner-county-ne.jpg', focus: '50% 44%' },
+  //   boone-county-ne - Cedar River at Nebraska Hwy 56 crossing US | Ammodramus | CC0 (2434x1561, anchor 0.24)
+  '31011': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/boone-county-ne.jpg', focus: '50% 0%' },
+  //   boyd-county-ne - Ponca Creek bridge, 505 Ave, Boyd Co, Nebraska, from NW 1 | Ammodramus | CC0 (2392x1155, anchor 0.07)
+  '31015': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/boyd-county-ne.jpg', focus: '50% 50%' },
+  //   brown-county-ne - Niobrara River under Norden Bridge | Ammodramus | Public domain (2560x1920, anchor 0.28)
+  '31017': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/brown-county-ne.jpg', focus: '50% 36%' },
+  //   buffalo-county-ne - Elm Creek, Nebraska down US30 1 | Ammodramus | Public domain (2560x1041, anchor 0.41)
+  '31019': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/buffalo-county-ne.jpg', focus: '50% 50%' },
+  //   burt-county-ne - Logan Creek site historical marker (Burt County, Nebraska) 1 | Ammodramus | CC0 (2476x1278, anchor 0.32)
+  '31021': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/burt-county-ne.jpg', focus: '50% 17%' },
+  //   butler-county-ne - Butler County, NE Oak Creek descent ruts overview 1 | Ammodramus | CC0 (2560x1401, anchor 0.10)
+  '31023': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/butler-county-ne.jpg', focus: '50% 25%' },
+  //   cass-county-ne - Nehawka Public Library from W 1 | Ammodramus | CC0 (1956x1073, anchor 0.48)
+  '31025': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/cass-county-ne.jpg', focus: '50% 1%' },
+  //   cedar-county-ne - Magnet, Nebraska Main from Park 1 | Ammodramus | Public domain (2307x871, anchor 1.00)
+  '31027': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/cedar-county-ne.jpg', focus: '50% 18%' },
+  //   chase-county-ne - 2022 06 07 Lamar NE-8533 | NOAA NSSL | CC BY 2.0 (6000x4000, anchor 0.71)
+  '31029': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/chase-county-ne.jpg', focus: '50% 65%' },
+  //   cherry-county-ne - County Line Bridge Cherry Co NE looking west wide view | SharonPapierdreams | CC BY-SA 4.0 (4388x2925, anchor 0.50)
+  '31031': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/cherry-county-ne.jpg', focus: '50% 50%' },
+  //   cheyenne-county-ne - Brownson, Nebraska from SW | Ammodramus | Public domain (2371x980, anchor 0.50)
+  '31033': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/cheyenne-county-ne.jpg', focus: '50% 50%' },
+  //   clay-county-ne - Harvard Carnegie Library Clay Co NE east facade | SharonPapierdreams | CC BY-SA 4.0 (5075x3383, anchor 0.53)
+  '31035': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/clay-county-ne.jpg', focus: '50% 86%' },
+  //   colfax-county-ne - Schuyler Downtown Historic District Colfax Co NE 1123 A St | SharonPapierdreams | CC BY-SA 4.0 (2201x1467, anchor 0.99)
+  '31037': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/colfax-county-ne.jpg', focus: '50% 60%' },
+  //   cuming-county-ne - Elkhorn River bridge at Beemer 1 | Ammodramus | Public domain (2420x1258, anchor 0.03)
+  '31039': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/cuming-county-ne.jpg', focus: '50% 58.0%' },
+  //   custer-county-ne - Middle Loup River below Arcadia Dam | Ammodramus | Public domain (2466x1048, anchor 0.00)
+  '31041': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/custer-county-ne.jpg', focus: '50% 50%' },
+  //   dakota-county-ne - Dakota County Courthouse (Nebraska) 3 center | Ammodramus | Public domain (2473x1102, anchor 0.36)
+  '31043': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/dakota-county-ne.jpg', focus: '50% 20%' },
+  //   dawes-county-ne - Crawford, Nebraska 2nd St from Main | Ammodramus | Public domain (2494x1256, anchor 0.87)
+  '31045': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/dawes-county-ne.jpg', focus: '50% 50%' },
+  //   dawson-county-ne - Gothenburg Sod House Museum plow | Ammodramus | CC0 (2340x1372, anchor 0.26)
+  '31047': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/dawson-county-ne.jpg', focus: '50% 50%' },
+  //   deuel-county-ne - Sudman Neuman Hs NE | Smallbones | CC0 (2395x1596, anchor 0.82)
+  '31049': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/deuel-county-ne.jpg', focus: '50% 50%' },
+  //   dodge-county-ne - North Bend, Nebraska Main Street 1 | Ammodramus | Public domain (2368x1255, anchor 1.00)
+  '31053': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/dodge-county-ne.jpg', focus: '50% 50%' },
+  //   douglas-county-ne - Millard Airport entrance | Declan M Martin | Public domain (3669x1410, anchor 0.50)
+  '31055': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/douglas-county-ne.jpg', focus: '50% 50%' },
+  //   dundy-county-ne - ArikareeBreaks | SamuelNelsonGISP | CC0 (4032x3024, anchor 0.50)
+  '31057': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/dundy-county-ne.jpg', focus: '50% 82%' },
+  //   fillmore-county-ne - Fillmore County, NE T8N R1W S8 NW quarter pan from W b | Ammodramus | CC0 (2465x1147, anchor 0.50)
+  '31059': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/fillmore-county-ne.jpg', focus: '50% 50%' },
+  //   franklin-county-ne - NebraskaHWY44 | SamuelNelsonGISP | CC0 (4032x3024, anchor 0.42)
+  '31061': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/franklin-county-ne.jpg', focus: '50% 50%' },
+  //   furnas-county-ne - Arapahoe, Nebraska downtown 3.1 | Ammodramus | Public domain (2450x1030, anchor 0.98)
+  '31065': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/furnas-county-ne.jpg', focus: '50% 72%' },
+  //   gage-county-ne - Big Indian Creek Bridge 2 | SharonPapierdreams | CC BY-SA 4.0 (1800x1197, anchor 0.18)
+  '31067': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/gage-county-ne.jpg', focus: '50% 50%' },
+  //   garden-county-ne - Windlass Hill ravine DS 1 | Ammodramus | CC0 (2560x1788, anchor 0.00)
+  '31069': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/garden-county-ne.jpg', focus: '50% 25%' },
+  //   garfield-county-ne - Calamus River at NE96 DS | Ammodramus | Public domain (2484x1704, anchor 0.23)
+  '31071': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/garfield-county-ne.jpg', focus: '50% 50%' },
+  //   grant-county-ne - Wolfenberger Lakes, Nebraska 01 | Z3lvs | CC0 (8064x4536, anchor 0.09)
+  '31075': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/grant-county-ne.jpg', focus: '50% 50%' },
+  //   hall-county-ne - Lake 2 Mormon Island SRA Nebraska 2024 | Larry D. Moore | CC BY 4.0 (3556x2000, anchor 0.05)
+  '31079': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/hall-county-ne.jpg', focus: '50% 50%' },
+  //   hamilton-county-ne - Aurora, Nebraska | Quintin Soloviev | CC BY 4.0 (7488x5349, anchor 0.35)
+  '31081': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/hamilton-county-ne.jpg', focus: '50% 52%' },
+  //   harlan-county-ne - Prairie Dog Creek Bridge 6 | Ammodramus | Public domain (2354x1520, anchor 0.41)
+  '31083': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/harlan-county-ne.jpg', focus: '50% 34%' },
+  //   hayes-county-ne - Hayes Center, Nebraska Tate Street 2 | Ammodramus | Public domain (2089x960, anchor 0.52)
+  '31085': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/hayes-county-ne.jpg', focus: '50% 70%' },
+  //   hitchcock-county-ne - Massacre Canyon monument from SW 1 | Ammodramus | Public domain (2378x1271, anchor 0.00)
+  '31087': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/hitchcock-county-ne.jpg', focus: '50% 42%' },
+  //   holt-county-ne - Spencer Dam (Nebraska) 2 | Ammodramus | Public domain (2468x1193, anchor 0.10)
+  '31089': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/holt-county-ne.jpg', focus: '50% 50%' },
+  //   hooker-county-ne - Chiappa 60622-3 TryonNE | NOAA NSSL | CC BY 2.0 (4032x3024, anchor 0.85)
+  '31091': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/hooker-county-ne.jpg', focus: '50% 50%' },
+  //   jefferson-county-ne - FOLLOW THE LEADER - panoramio | TEDBARTH | CC BY-SA 3.0 (5959x3946, anchor 0.56)
+  '31095': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/jefferson-county-ne.jpg', focus: '50% 50%' },
+  //   johnson-county-ne - Tecumseh Historic District Johnson Co NE Johnson County Courthouse 351 Broadway St looking southeast | SharonPapierdreams | CC BY-SA 4.0 (5393x3595, anchor 0.97)
+  '31097': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/johnson-county-ne.jpg', focus: '50% 88%' },
+  //   kearney-county-ne - Minden, Nebraska Thorne bldg block | Ammodramus | Public domain (2133x959, anchor 0.99)
+  '31099': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/kearney-county-ne.jpg', focus: '50% 73%' },
+  //   keith-county-ne - "Main Street" Roscoe, Nebraska 7-24-13l (10784219684) | inkknife_2000 (7.5 million views +) | CC BY-SA 2.0 (1836x1090, anchor 0.53)
+  '31101': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/keith-county-ne.jpg', focus: '50% 50%' },
+  //   keya-paha-county-ne - Keya Paha River from above Lewis Bridge 2 | Ammodramus | CC0 (2482x1677, anchor 0.00)
+  '31103': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/keya-paha-county-ne.jpg', focus: '50% 50%' },
+  //   kimball-county-ne - Kimball, Nebraska Chestnut from RR overpass | Ammodramus | Public domain (2560x1117, anchor 0.70)
+  '31105': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/kimball-county-ne.jpg', focus: '50% 50%' },
+  //   knox-county-ne - Standing Bear Bridge 3 | Ammodramus | Public domain (2560x1604, anchor 0.00)
+  '31107': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/knox-county-ne.jpg', focus: '50% 50%' },
+  //   lancaster-county-ne - Lincoln, Nebraska Haymarket 8th and P NW corner 1 | Ammodramus | CC0 (2560x1262, anchor 1.00)
+  '31109': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/lancaster-county-ne.jpg', focus: '50% 79%' },
+  //   lincoln-county-ne - Fort Site 2016-07-12 183 | Chris Light | CC BY-SA 4.0 (3264x1832, anchor 0.50)
+  '31111': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/lincoln-county-ne.jpg', focus: '50% 50%' },
+  //   mcpherson-county-ne - 2022 June06 TORUS McPherson County Nebraska-8335 | NOAA NSSL | CC BY 2.0 (6000x4000, anchor 0.50)
+  '31117': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/mcpherson-county-ne.jpg', focus: '50% 50%' },
+  //   madison-county-ne - Cowboy Trail E of Broken Bridge Rd | Ammodramus | Public domain (2560x1160, anchor 0.50)
+  '31119': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/madison-county-ne.jpg', focus: '50% 50%' },
+  //   merrick-county-ne - Businesses-Central City, NE | Myotus | CC0 (3783x1882, anchor 1.00)
+  '31121': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/merrick-county-ne.jpg', focus: '50% 87%' },
+  //   morrill-county-ne - Camp Clarke bridge site view from N | Ammodramus | CC0 (2560x1190, anchor 0.00)
+  '31123': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/morrill-county-ne.jpg', focus: '50% 50%' },
+  //   nance-county-ne - Cedar River S of Belgrade, Nebraska US | Ammodramus | CC0 (2433x1774, anchor 0.12)
+  '31125': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/nance-county-ne.jpg', focus: '50% 50%' },
+  //   nemaha-county-ne - Indian Cave State Park DSC 0435 (5585918789) | Dick Clark | CC BY 2.0 (2896x1944, anchor 0.59)
+  '31127': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/nemaha-county-ne.jpg', focus: '50% 50%' },
+  //   nuckolls-county-ne - NebraskaHWY14 | SamuelNelsonGISP | CC0 (3742x2808, anchor 0.52)
+  '31129': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/nuckolls-county-ne.jpg', focus: '50% 50%' },
+  //   otoe-county-ne - Nebraska City, N side 1st Corso, E from 9th Street | Ammodramus | CC0 (2552x1001, anchor 1.00)
+  '31131': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/otoe-county-ne.jpg', focus: '50% 69%' },
+  //   perkins-county-ne - Venango Public School Perkins Co Nebraska north and west facade | SharonPapierdreams | CC BY-SA 4.0 (2036x1357, anchor 0.75)
+  '31135': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/perkins-county-ne.jpg', focus: '50% 71%' },
+  //   phelps-county-ne - Hist Platte Valley (US 183) nr I-80 exit 257 2016-07-12 1343 Pony Express Monument | Chris Light | CC BY-SA 4.0 (4394x2792, anchor 0.50)
+  '31137': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/phelps-county-ne.jpg', focus: '50% 50%' },
+  //   platte-county-ne - Duncan, Nebraska 02-Business area | Myotus | CC0 (4023x2313, anchor 1.00)
+  '31141': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/platte-county-ne.jpg', focus: '50% 65%' },
+  //   polk-county-ne - Clarks site (Polk Co NE) pan 3 of 9 | Ammodramus | CC0 (2560x1920, anchor 0.23)
+  '31143': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/polk-county-ne.jpg', focus: '50% 50%' },
+  //   red-willow-county-ne - McCook AFB S buildings 1 | Ammodramus | Public domain (2560x1071, anchor 0.50)
+  '31145': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/red-willow-county-ne.jpg', focus: '50% 50%' },
+  //   richardson-county-ne - Flooding in Rulo, Neb. (5846530366) | Kansas City District U.S. Army Corps of Engineers | Public domain (3657x2370, anchor 0.50)
+  '31147': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/richardson-county-ne.jpg', focus: '50% 50%' },
+  //   rock-county-ne - Niobrara River at NE7 US | Ammodramus | Public domain (2560x1399, anchor 0.18)
+  '31149': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/rock-county-ne.jpg', focus: '50% 50%' },
+  //   saline-county-ne - Downtown Wilber, Nebraska | Ammodramus | Public domain (2560x1154, anchor 0.80)
+  '31151': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/saline-county-ne.jpg', focus: '50% 87%' },
+  //   sarpy-county-ne - Bellevue Medical center 2014 (cropped) | midnightcomm | CC BY 2.0 (2560x1264, anchor 0.44)
+  '31153': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sarpy-county-ne.jpg', focus: '50% 50%' },
+  //   saunders-county-ne - Colon, Nebraska Spruce Street | Ammodramus | Public domain (2594x958, anchor 1.00)
+  '31155': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/saunders-county-ne.jpg', focus: '50% 80%' },
+  //   scotts-bluff-county-ne - Marquis Opera House (Scottsbluff) from SW 1 | Ammodramus | Public domain (2536x1325, anchor 0.86)
+  '31157': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/scotts-bluff-county-ne.jpg', focus: '50% 81%' },
+  //   seward-county-ne - Tamora, Nebraska from NE | Ammodramus | Public domain (2156x823, anchor 0.50)
+  '31159': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/seward-county-ne.jpg', focus: '50% 50%' },
+  //   sheridan-county-ne - Cowboy Trail near Rushville, NE | Xsramo | CC BY-SA 4.0 (4032x1960, anchor 0.00)
+  '31161': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sheridan-county-ne.jpg', focus: '50% 50%' },
+  //   sherman-county-ne - Sweetwater archaeological site (Nebraska) (6) | Ammodramus | CC0 (2560x1362, anchor 0.04)
+  '31163': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sherman-county-ne.jpg', focus: '50% 50%' },
+  //   sioux-county-ne - Orella, Nebraska, USA | Hanyou23 | CC BY-SA 4.0 (4320x2880, anchor 0.57)
+  '31165': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sioux-county-ne.jpg', focus: '50% 50%' },
+  //   thayer-county-ne - USHWY81inNebraska | SamuelNelsonGISP | CC0 (3816x2817, anchor 0.50)
+  '31169': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/thayer-county-ne.jpg', focus: '50% 50%' },
+  //   thomas-county-ne - Sand Hills Grassland Near Seneca, Nebraska 06 | Z3lvs | CC0 (4032x2268, anchor 0.00)
+  '31171': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/thomas-county-ne.jpg', focus: '50% 50%' },
+  //   thurston-county-ne - Pender, Nebraska Logan Creek bridge 2 | Ammodramus | Public domain (2464x1265, anchor 0.94)
+  '31173': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/thurston-county-ne.jpg', focus: '50% 50%' },
+  //   valley-county-ne - North Loup River near Elyria DS | Ammodramus | Public domain (2519x1470, anchor 0.00)
+  '31175': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/valley-county-ne.jpg', focus: '50% 50%' },
+  //   washington-county-ne - George A Marshall House Arlington NE front | SharonPapierdreams | CC BY-SA 4.0 (2823x1882, anchor 0.90)
+  '31177': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/washington-county-ne.jpg', focus: '50% 50%' },
+  //   wayne-county-ne - Hoskins, Nebraska downtown 1 | Ammodramus | Public domain (2560x1031, anchor 1.00)
+  '31179': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/wayne-county-ne.jpg', focus: '50% 50%' },
+  //   webster-county-ne - Guide Rock, Nebraska downtown 4 | Ammodramus | Public domain (2560x1222, anchor 0.91)
+  '31181': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/webster-county-ne.jpg', focus: '50% 50%' },
+  //   wheeler-county-ne - Ericson, Nebraska downtown 2 | Ammodramus | Public domain (2386x1036, anchor 0.97)
+  '31183': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/wheeler-county-ne.jpg', focus: '50% 50%' },
+  //   york-county-ne - Crossing the Plains York Co NE looking north northeast | SharonPapierdreams | CC BY-SA 4.0 (5282x3521, anchor 0.57)
+  '31185': { state: 'NE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/york-county-ne.jpg', focus: '50% 50%' },
+  // ══ CALIFORNIA — 52 OF ITS 58 COUNTIES ═════════════════════════════════════════════════
+  // Reviewed one county at a time by the operator on 2026-12-06/07 and recorded in
+  // essentials.county_banner_review; cropped and uploaded 2026-12-09. Same pipeline as
+  // Indiana and Nebraska: sourced from Wikimedia Commons, located by COORDINATE inside our
+  // own county polygon, the photograph and both crop levers chosen by a person. Every asset
+  // was re-downloaded from its public URL and compared byte for byte; all 55 are distinct.
+  //
+  // 🔴 54, NOT 58, AND THE FOUR ABSENCES ARE EACH FOR THE SAME REASON.
+  //   06037 Los Angeles · 06041 Marin · 06065 Riverside · 06087 Santa Cruz — already here,
+  //     above, on cities/ paths from earlier one-off work. They were never re-reviewed and
+  //     are deliberately left alone.
+  //
+  // ✅ THE TWO COUNTIES HELD ON 2026-12-09 ARE RESOLVED, and the two resolutions are
+  // different in kind — worth reading before the next wave.
+  //   06071 San Bernardino — the SAME PHOTOGRAPH the operator chose. The bright yellow
+  //     border was never part of the picture: it is a flat chartreuse frame, measured at
+  //     RGB (207, 219, 21), 10px on three edges and 18px on the bottom of the Commons file,
+  //     with the centre clean. Cropping 2070x778 → 2046x746 removes it entirely (0 pixels
+  //     of that colour survive anywhere, against 7,284 before) and costs nothing of the
+  //     view. The operator's own `anchor 1.0` stood; focus moved 100% → 90% to keep a
+  //     guardrail out of the bottom edge.
+  //     🔑 A BORDER IS NOT A COMPOSITION DEFECT. Check whether the flaw is in the
+  //     photograph or in the file before re-opening a decision someone already made.
+  //   06031 Kings — a NEW photograph, because the aerial was not the only bad candidate:
+  //     ALL FIVE of its geometry candidates fail. Two more are aerials (the HSR Old Kings
+  //     River and Dutch John Cut bridges), one is a cotton pile under a canopy, one is a
+  //     Chevron forecourt with the brand sign across it, and the Kettleman City frame is
+  //     nine-tenths empty sky. The coordinate sweep found 424 files in the whole county
+  //     and that was all of them.
+  //     🔴 SO THE COORDINATE SWEEP CAN EXHAUST A COUNTY WITHOUT SAYING SO. What fixed it
+  //     was a CATEGORY sweep of Hanford, the county seat, by commons_sweep.mjs's own
+  //     documented route (search → categories-of → category). That channel is not the one
+  //     county_banner_candidates was filled from, and it found twelve files the geometry
+  //     pass never saw.
+  //     ⚠ Commons still has no usable photograph of the 1896 Kings County Courthouse —
+  //     three hits, none ≥1700px. The obvious right image for this county does not exist
+  //     under a licence we can use.
+
+  //   alameda-county-ca - Missionpeak (cropped) | Jeffrey Kam | CC0 (3264x1204, anchor 0.00)
+  '06001': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/alameda-county-ca.jpg', focus: '50% 50%' },
+  //   alpine-county-ca - Round Top | Jonathan Fox | CC BY-SA 2.0 (2434x1014, anchor 0.27)
+  '06003': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/alpine-county-ca.jpg', focus: '50% 50%' },
+  //   amador-county-ca - Lower Bear River Reservoir (cropped) | Spencerdrennan | CC BY-SA 4.0 (2592x1204, anchor 0.00)
+  '06005': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/amador-county-ca.jpg', focus: '50% 50%' },
+  //   butte-county-ca - Feather Falls 2013 (8665912245) | Ray Bouknight from Sacramento, CA, USA | CC BY 2.0 (5632x2484, anchor 0.19)
+  '06007': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/butte-county-ca.jpg', focus: '50% 50%' },
+  //   calaveras-county-ca - Valley Springs, California | Jeffrey Beall | CC BY 3.0 (5184x2514, anchor 0.81)
+  '06009': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/calaveras-county-ca.jpg', focus: '50% 50%' },
+  //   colusa-county-ca - Sites Graveyard (2026)-DJI 20260724120417 0025 | Frank Schulenburg | CC BY-SA 4.0 (7310x4112, anchor 0.00)
+  '06011': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/colusa-county-ca.jpg', focus: '50% 10%' },
+  //   contra-costa-county-ca - Mount Diablo - panoramio | Alexander Gude | CC BY-SA 3.0 (2048x782, anchor 0.91)
+  '06013': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/contra-costa-county-ca.jpg', focus: '50% 50%' },
+  //   del-norte-county-ca - Hiouchi, California May 2023 (cropped) | Ckoerner | CC BY-SA 4.0 (15349x5801, anchor 0.00)
+  '06015': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/del-norte-county-ca.jpg', focus: '50% 31%' },
+  //   el-dorado-county-ca - Golden Hour at Emerald Bay | Frank Schulenburg | CC BY-SA 3.0 (7414x2794, anchor 0.00)
+  '06017': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/el-dorado-county-ca.jpg', focus: '50% 0%' },
+  //   fresno-county-ca - Glacier Divide, Desolation Lake | Jesse Wagstaff | CC BY 2.0 (3433x1397, anchor 0.27)
+  '06019': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/fresno-county-ca.jpg', focus: '50% 50%' },
+  //   glenn-county-ca - Orland City Hall and Police-L1001531 | Frank Schulenburg | CC BY-SA 4.0 (8836x4970, anchor 0.69)
+  '06021': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/glenn-county-ca.jpg', focus: '50% 54%' },
+  //   humboldt-county-ca - Butte Creek (29209897373) | blmcalifornia | Public domain (8138x3098, anchor 0.00)
+  '06023': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/humboldt-county-ca.jpg', focus: '50% 50%' },
+  //   imperial-county-ca - Each yer agua - panoramio | Scott Thompson | CC BY 3.0 (4098x1682, anchor 0.00)
+  '06025': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/imperial-county-ca.jpg', focus: '50% 17%' },
+  //   inyo-county-ca - Sunrise over Owens Valley Mammoth Lakes Ski Tour 2022 | mjhbower | CC BY-SA 2.0 (1920x709, anchor 1.00)
+  '06027': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/inyo-county-ca.jpg', focus: '50% 66%' },
+  //   kern-county-ca - CONTEST WINNER- Owens Peak Wilderness (29722880792) | blmcalifornia | Public domain (8250x2980, anchor 0.00)
+  '06029': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/kern-county-ca.jpg', focus: '50% 35%' },
+  //   kings-county-ca - Sunny Morning in Downtown Hanford (15541298548) | David Prasad from Fresno, CA., United States | CC BY-SA 2.0 (4928x3264, anchor 0.75)
+  '06031': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/kings-county-ca.jpg', focus: '50% 50%' },
+  //   lake-county-ca - South Cow Mountain Snow (51751088751) | blmcalifornia | Public domain (4032x2268, anchor 0.56)
+  '06033': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/lake-county-ca.jpg', focus: '50% 50%' },
+  //   lassen-county-ca - Old Barn - panoramio (6) | Annette Teng | CC BY 3.0 (2596x1160, anchor 0.85)
+  '06035': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/lassen-county-ca.jpg', focus: '50% 50%' },
+  //   madera-county-ca - Mammoth Mtn down San Joaquin valley pm | DavetheMage | CC BY-SA 3.0 (3504x1500, anchor 0.00)
+  '06039': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/madera-county-ca.jpg', focus: '50% 0%' },
+  //   mariposa-county-ca - Tenaya Lake from Olmsted Point, Yosemite NP 10-9-18 (44641345374) | Don Graham from Redlands, CA, USA - God bless it! | CC BY-SA 2.0 (3480x1263, anchor 0.00)
+  '06043': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/mariposa-county-ca.jpg', focus: '50% 5%' },
+  //   mendocino-county-ca - 2021 Mendocino | tbo47 | CC BY-SA 4.0 (3653x1404, anchor 0.50)
+  '06045': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/mendocino-county-ca.jpg', focus: '50% 50%' },
+  //   merced-county-ca - UC Merced Scholars Lane 2 | Qymekkam | CC BY-SA 3.0 (3264x1386, anchor 0.00)
+  '06047': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/merced-county-ca.jpg', focus: '50% 54%' },
+  //   modoc-county-ca - Goose Lake (6024169313) (cropped) | Miguel Vieira from Redwood City, CA, USA | CC BY 2.0 (2272x1238, anchor 0.29)
+  '06049': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/modoc-county-ca.jpg', focus: '50% 50%' },
+  //   mono-county-ca - Abandoned House, June Lake Junction | mjhbower | CC BY-SA 2.0 (1920x709, anchor 0.00)
+  '06051': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/mono-county-ca.jpg', focus: '50% 41%' },
+  //   monterey-county-ca - Along California State Route 1 in Monterey County - panoramio | Todd Dwyer | CC BY-SA 3.0 (4912x1920, anchor 0.00)
+  '06053': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/monterey-county-ca.jpg', focus: '50% 32%' },
+  //   napa-county-ca - Napa flood risk reduction efforts (6189503645) | U.S. Army Corps of Engineers Sacramento District | Public domain (4928x1789, anchor 0.11)
+  '06055': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/napa-county-ca.jpg', focus: '50% 50%' },
+  //   nevada-county-ca - Donner Creek entering Donner Lake | Dicklyon | CC BY-SA 4.0 (4076x1638, anchor 0.00)
+  '06057': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/nevada-county-ca.jpg', focus: '50% 50%' },
+  //   orange-county-ca - Orange County (25676189384) | Sergei Gussev | CC BY 2.0 (6846x2506, anchor 0.50)
+  '06059': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/orange-county-ca.jpg', focus: '50% 50%' },
+  //   placer-county-ca - Donner Pass Panorama - panoramio | Michael Gordon | CC BY 3.0 (2588x936, anchor 0.00)
+  '06061': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/placer-county-ca.jpg', focus: '50% 11%' },
+  //   plumas-county-ca - General, Eagle Lake Field Office (50166878466) | blmcalifornia | Public domain (7756x3908, anchor 0.09)
+  '06063': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/plumas-county-ca.jpg', focus: '50% 50%' },
+  //   sacramento-county-ca - RanchoSecoDockShore2010 | Gabe Guss | CC BY-SA 3.0 (8312x3590, anchor 0.50)
+  '06067': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sacramento-county-ca.jpg', focus: '50% 50%' },
+  //   san-benito-county-ca - Rock formations at Pinnacles National Park | Brocken Inaglory | CC BY-SA 3.0 (7000x2783, anchor 0.00)
+  '06069': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/san-benito-county-ca.jpg', focus: '50% 14.0%' },
+  //   san-bernardino-county-ca - Redlands from Panorama Point 3-30-14a (13673085373) | inkknife_2000 (7.5 million views +) | CC BY-SA 2.0 (2046x746, anchor 1.00)
+  '06071': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/san-bernardino-county-ca.jpg', focus: '50% 90%' },
+  //   san-diego-county-ca - San Diego (30920860470) | Sergei Gussev | CC BY 2.0 (6864x2490, anchor 0.50)
+  '06073': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/san-diego-county-ca.jpg', focus: '50% 50%' },
+  //   san-francisco-county-ca - Lloyd Lake (27260p) | Rhododendrites | CC BY-SA 4.0 (7885x3098, anchor 0.00)
+  '06075': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/san-francisco-county-ca.jpg', focus: '50% 50%' },
+  //   san-joaquin-county-ca - El Dorado Elementary School - Stockton, CA | Michael Aivaliotis | CC BY-SA 3.0 (4465x1697, anchor 0.91)
+  '06077': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/san-joaquin-county-ca.jpg', focus: '50% 75%' },
+  //   san-luis-obispo-county-ca - Avila Beach, CA, USA - panoramio - Sergei Gussev (55) | Sergei Gussev | CC BY 3.0 (6606x2422, anchor 0.14)
+  '06079': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/san-luis-obispo-county-ca.jpg', focus: '50% 50%' },
+  //   san-mateo-county-ca - Half Moon Bay, CA USA (San Matteo Coast) - panoramio (3) | MARELBU | CC BY 3.0 (4302x1594, anchor 0.45)
+  '06081': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/san-mateo-county-ca.jpg', focus: '50% 33%' },
+  //   santa-barbara-county-ca - Scherpa Fire (27196730313) | Glenn Beltz from Goleta, CA, USA | CC BY 2.0 (10466x3810, anchor 0.50)
+  '06083': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/santa-barbara-county-ca.jpg', focus: '50% 50%' },
+  //   santa-clara-county-ca - Foothills Park 35 | Leijurv | CC BY-SA 4.0 (4624x1673, anchor 0.09)
+  '06085': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/santa-clara-county-ca.jpg', focus: '50% 50%' },
+  //   shasta-county-ca - The Lassen Volcanic National Park Highway Historic District or California State Route 89, winds its way through Lassen Volcanic National Park in northern California, U.S.A. (2025) | Stch2022 | CC BY-SA 4.0 (9770x3780, anchor 0.05)
+  '06089': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/shasta-county-ca.jpg', focus: '50% 50%' },
+  //   sierra-county-ca - Dog Valley (cropped) | Dziban303 | CC BY-SA 3.0 (2896x1176, anchor 0.00)
+  '06091': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sierra-county-ca.jpg', focus: '50% 16%' },
+  //   siskiyou-county-ca - Mt. Shasta 3 - panoramio | On^ste82 | CC BY 3.0 (2462x896, anchor 1.00)
+  '06093': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/siskiyou-county-ca.jpg', focus: '50% 50%' },
+  //   solano-county-ca - Benicia, CA USA - panoramio (13) (cropped) | MARELBU | CC BY 3.0 (2504x986, anchor 0.37)
+  '06095': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/solano-county-ca.jpg', focus: '50% 50%' },
+  //   sonoma-county-ca - Bodega bay | Grandmaster Huon | CC0 (10510x3884, anchor 0.91)
+  '06097': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sonoma-county-ca.jpg', focus: '50% 50%' },
+  //   stanislaus-county-ca - Riverbank Carnegie Library | NewmanHouse2004 | CC BY-SA 3.0 (2769x1434, anchor 0.56)
+  '06099': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/stanislaus-county-ca.jpg', focus: '50% 61%' },
+  //   sutter-county-ca - Butte Creek - panoramio | Jjgross | CC BY-SA 3.0 (3264x1836, anchor 0.31)
+  '06101': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sutter-county-ca.jpg', focus: '50% 50%' },
+  //   tehama-county-ca - Lassen Volcanic National Park - 52920270535 | SlapTheWorld | CC0 (9276x3882, anchor 0.00)
+  '06103': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/tehama-county-ca.jpg', focus: '50% 50%' },
+  //   trinity-county-ca - The Temple among the Forest beneath the Clouds, Weaverville (2025)-L1007085 | Frank Schulenburg | CC BY-SA 4.0 (8384x5568, anchor 0.55)
+  '06105': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/trinity-county-ca.jpg', focus: '50% 80%' },
+  //   tulare-county-ca - 2013-09-20 11 49 10 Panorama from Generals Highway in Sequoia National Park north of Amphitheater Point | Famartin | CC BY-SA 3.0 (6320x2510, anchor 0.00)
+  '06107': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/tulare-county-ca.jpg', focus: '50% 33%' },
+  //   tuolumne-county-ca - Lower Young Lake Panorama, Yosemite National Park | au_ears | CC BY-SA 2.0 (5349x2048, anchor 0.00)
+  '06109': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/tuolumne-county-ca.jpg', focus: '50% 50%' },
+  //   ventura-county-ca - Ventura County (29088702381) | Sergei Gussev | CC BY 2.0 (6866x2536, anchor 0.50)
+  '06111': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/ventura-county-ca.jpg', focus: '50% 50%' },
+  //   yolo-county-ca - Downtown Sacramento from Interstate 80, West Sacramento, California (26034571082) | Ken Lund from Reno, Nevada, USA | CC BY-SA 2.0 (4000x1601, anchor 0.00)
+  '06113': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/yolo-county-ca.jpg', focus: '50% 50%' },
+  //   yuba-county-ca - River Oaks Blvd | CommanderCold | CC BY-SA 4.0 (4032x2047, anchor 0.69)
+  '06115': { state: 'CA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/yuba-county-ca.jpg', focus: '50% 50%' },
+
+  // ══ DELAWARE — ALL 3 COUNTIES ══════════════════════════════════════════════════════════
+  // The first state finished completely in one pass. Reviewed 2026-12-06, shipped 2026-12-09.
+  // ⚠ Delaware had NO local sweep records on the machine that shipped it — no DE folder at
+  // all — so the licence, author and dimensions below were read LIVE from Commons rather
+  // than copied from a saved sweep. For California the two were diffed and agreed exactly.
+
+  //   kent-county-de - Bombay Hook Nwr Delaware (29839847) | Charles Skip Martin | CC BY 3.0 (2000x847, anchor 0.82)
+  '10001': { state: 'DE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/kent-county-de.jpg', focus: '50% 30%' },
+  //   new-castle-county-de - Wilmington DE IMG 2347 Brandywine Creek | Bjoertvedt | CC BY-SA 4.0 (4032x1981, anchor 0.05)
+  '10003': { state: 'DE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/new-castle-county-de.jpg', focus: '50% 50%' },
+  //   sussex-county-de - Prime Hook boardwalk (36028p) | Rhododendrites | CC BY-SA 4.0 (6664x3693, anchor 0.50)
+  '10005': { state: 'DE', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/counties/sussex-county-de.jpg', focus: '50% 50%' },
+
 };
 
 // Curated wide panoramic state banners (skyline where iconic, natural landscape

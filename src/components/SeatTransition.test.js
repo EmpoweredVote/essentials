@@ -103,3 +103,28 @@ describe('the card does not reach past its own repo', () => {
     expect(SRC).not.toMatch(/import[\s\S]{0,80}PoliticianCard/);
   });
 });
+
+describe('the inset variant, for a caller that draws its own container', () => {
+  // ⚠ The divider is load-bearing on PoliticianCard's footer and orphaned inside Profile.jsx's
+  // bordered notice box, where it reads as a stray rule under the person's name. Seen on the
+  // rendered page, not reasoned about.
+  it('keeps the divider by default, so the Results cards are unchanged', () => {
+    expect(SRC).toMatch(/inset\s*=\s*false/);
+  });
+
+  it('puts every divider class behind the inset check, and nothing else', () => {
+    const cls = SRC.match(/className=\{`([\s\S]*?)`\}/);
+    expect(cls, 'the root className should be a template literal').not.toBeNull();
+    const guarded = cls[1].match(/inset \? '' : `([\s\S]*?)`/);
+    expect(guarded, 'the divider classes should sit in an inset ternary').not.toBeNull();
+
+    for (const c of ['mt-1.5', 'pt-1.5', 'border-t', 'border-black/10', 'dark:border-white/15']) {
+      expect(guarded[1]).toContain(c);
+    }
+    // 🔴 The text colours must NOT be behind it — an inset block still has to be legible, and
+    // in dark mode an unstyled block is slate on near-black.
+    expect(guarded[1]).not.toContain('text-slate-700');
+    expect(cls[1]).toContain('text-slate-700');
+    expect(cls[1]).toContain('dark:text-gray-300');
+  });
+});

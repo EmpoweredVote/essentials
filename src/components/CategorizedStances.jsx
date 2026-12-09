@@ -32,7 +32,17 @@ const CATEGORY_STYLES = [
     ),
   },
   {
-    key: 'civil rights', light: '#9333ea', dark: '#c084fc', // people
+    // Teal, not purple. This color is also the politician's answer dot
+    // (polDotColor, below), and the reader's own dot is purple (#7C6B9E, ev-ui
+    // StanceAccordion's USER_DOT) — two purple dots in one row left no way to
+    // tell whose answer was whose.
+    //
+    // Teal is the open slot between Environment (142 deg) and Health (192 deg):
+    // 85 deg from the reader's purple, and the nearest other category is Health
+    // cyan at 15 deg, which reads clearly bluer than this. Sky blue was the
+    // other candidate and is NOT free — it lands 7 deg from Health.
+    // Contrast 5.23:1 on the light header, 9.29:1 on the dark card.
+    key: 'civil rights', light: '#0F766E', dark: '#2DD4BF', // people
     icon: (
       <>
         <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />

@@ -56,7 +56,17 @@ function Person({ person }) {
   );
 }
 
-export default function SeatTransition({ model }) {
+/**
+ * @param {object}  model  what buildSeatTransition / buildTransitionModel returned
+ * @param {boolean} [inset] drop the top divider, for a caller that already draws a container.
+ *
+ * ⚠ THE DIVIDER IS LOAD-BEARING ON A CARD AND ORPHANED IN A BOX. On PoliticianCard's footer the
+ * rule separates this block from the card content above it. Profile.jsx renders it inside its own
+ * bordered notice box, where the rule divides nothing and reads as a stray line under the
+ * person's name — seen on the rendered page, not reasoned about. Default stays false so the
+ * Results cards are byte-identical.
+ */
+export default function SeatTransition({ model, inset = false }) {
   if (!shouldRender(model)) return null;
 
   const drawsArrow = ARROW_CASES.includes(model.case);
@@ -76,9 +86,11 @@ export default function SeatTransition({ model }) {
       // sentence was barely legible. Inline colour cannot respond to the theme.
       // At phone width a three-person group wraps onto further lines rather than scrolling
       // sideways; a horizontal scroll inside a card is invisible and loses the last name.
-      className="mt-1.5 pt-1.5 flex flex-col gap-0.5 border-t text-[13px] leading-snug
-                 border-black/10 dark:border-white/15
-                 text-slate-700 dark:text-gray-300"
+      className={`flex flex-col gap-0.5 text-[13px] leading-snug
+                 text-slate-700 dark:text-gray-300${
+                   inset ? '' : ` mt-1.5 pt-1.5 border-t
+                 border-black/10 dark:border-white/15`
+                 }`}
     >
       {/* A group block sits under ONE person's photo while describing the whole body. Named, it
           reads as what it is; unnamed, a voter takes it for a claim about that one seat. */}

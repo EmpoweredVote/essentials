@@ -24,6 +24,7 @@
  */
 import { describe, it, expect } from 'vitest';
 import { COVERAGE_STATES, COVERAGE_COUNTIES } from './coverage.js';
+import { getBuildingImages } from './buildingImages';
 
 const cityGeoids = new Map();   // geoid -> label
 for (const state of COVERAGE_STATES) {
@@ -80,5 +81,100 @@ describe('coverage geoids', () => {
     // geoid 18097 is Indianapolis's, and a county row here takes that city's banner away in
     // Civic Spaces. See the note in coverage.js.
     expect(countyGeoids.has('18097')).toBe(false);
+  });
+
+  it('never lets two city rows claim one geoid', () => {
+    // 🔴 cityGeoids is a Map, so a duplicate COLLAPSES rather than erroring, and the collision
+    // tests above read that Map — they cannot see a city-versus-city clash at all. Two rows on
+    // one geoid means one of them browses to the other's officials, with nothing to say so.
+    const all = COVERAGE_STATES.flatMap((st) =>
+      (st.areas ?? []).flatMap((a) => (a.browseGovernmentList ?? []).map((g) => `${g} (${a.label}, ${st.abbrev})`))
+    );
+    const codes = all.map((x) => x.split(' ')[0]);
+    const dupes = all.filter((x, i) => codes.indexOf(x.split(' ')[0]) !== i);
+    expect(dupes).toEqual([]);
+  });
+});
+
+/**
+ * 🔴🔴 A COVERAGE ROW'S GEOID IS NOT GUARDED BY ANYTHING ELSE IN THIS SUITE.
+ *
+ * Measured 2026-12-08 while adding the seven cities below: changing Carmel's geoid from
+ * 1810342 to 9999999 and running the whole suite gave 58 files, 946 tests, ALL PASSING. A
+ * wrong geoid ships silently — the chip renders, the browse call returns the federal, state
+ * and county tiers for somewhere, and only a human who knows Carmel would notice that none of
+ * the rows is Carmel's.
+ *
+ * So these are fixtures, and that is the point: each pair was measured against the LIVE browse
+ * API before it was written here, and the test's job is to hold the measured value still.
+ */
+describe('Indiana city coverage rows', () => {
+  const indiana = COVERAGE_STATES.find((s) => s.abbrev === 'IN');
+
+  // label -> geoid, and the count of ITS OWN rows the live browse path returned on 2026-12-08.
+  // ⚠ The row TOTAL is not recorded and must never be used: ~90 rows come back for any Indiana
+  // place because the federal, state and county tiers answer every request. Only the count of
+  // rows whose government_name is the city's own supports a coverage claim — the Elkhart rule.
+  const MEASURED = [
+    ['Carmel', '1810342', 11],
+    ['Evansville', '1822000', 11],
+    ['Kokomo', '1840392', 11],
+    ['Muncie', '1851876', 10], // 11 offices, one flagged vacant; browse does not surface it
+    ['Noblesville', '1854180', 12],
+    ['South Bend', '1871000', 11],
+    ['Terre Haute', '1875428', 11],
+  ];
+
+  it('is reading a populated Indiana block', () => {
+    // the positive control: everything below is vacuous against an empty or renamed list
+    expect(indiana).toBeDefined();
+    expect(indiana.areas.length).toBeGreaterThanOrEqual(13);
+    expect(indiana.areas.some((a) => a.label === 'Bloomington')).toBe(true);
+  });
+
+  it.each(MEASURED)('%s browses on geoid %s', (label, geoid) => {
+    const row = indiana.areas.find((a) => a.label === label);
+    expect(row, `no coverage row labelled "${label}"`).toBeDefined();
+    expect(row.browseGovernmentList).toEqual([geoid]);
+    expect(row.browseStateAbbrev).toBe('IN');
+  });
+
+  it('claims no compass coverage for any of the seven', () => {
+    // hasContext is a claim that a reader will find stances. Six have zero answers; Evansville
+    // has eight rows from ONE official of eleven seated. 🔴 One in eleven is not city coverage
+    // — the Beverly Hills call. Flip it when the council is covered, not when the count moves.
+    for (const [label] of MEASURED) {
+      const row = indiana.areas.find((a) => a.label === label);
+      expect(row.hasContext, `${label} claims compass coverage`).toBe(false);
+    }
+  });
+
+  it('gives every one of the seven its own banner, with the operator\'s crop', () => {
+    // This is why the rows exist. Civic Spaces resolves a CITY banner by joining this label to
+    // the registry key, and its city loop has NO registry fallback — so without a row here the
+    // photograph is published, paid for in review time, and shown to nobody.
+    const got = {};
+    for (const [label] of MEASURED) {
+      const r = getBuildingImages(`${label}, IN`, 'IN', undefined);
+      got[label] = r.Local ? r.Local.split('politician_photos/')[1] : null;
+    }
+    expect(got).toEqual({
+      Carmel: 'cities/carmel.jpg',
+      Evansville: 'cities/evansville.jpg',
+      Kokomo: 'cities/kokomo.jpg',
+      Muncie: 'cities/muncie.jpg',
+      Noblesville: 'cities/noblesville.jpg',
+      'South Bend': 'cities/south-bend.jpg',
+      'Terre Haute': 'cities/terre-haute.jpg',
+    });
+  });
+
+  it('still answers nothing for the two Indiana rows that have no banner', () => {
+    // The negative control for the test above: a matcher that returned a banner for everything
+    // would pass it. Ellettsville and Stinesville are covered and correctly fall through to the
+    // Indiana state shot.
+    for (const label of ['Ellettsville', 'Stinesville']) {
+      expect(getBuildingImages(`${label}, IN`, 'IN', undefined).Local).toBeNull();
+    }
   });
 });
