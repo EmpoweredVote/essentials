@@ -16,7 +16,7 @@ import { usePoliticianData } from '../hooks/usePoliticianData';
 import { groupIntoHierarchy } from '../lib/groupHierarchy';
 import { mergeUpcomingBallot } from '../lib/ballot';
 import { getBuildingImages, parseStateFromAddress, stateAbbrevFromGeoId, resolveRepresentingCity } from '../lib/buildingImages';
-import { withoutWaterDistricts, withoutWaterRaces } from '../lib/officeVisibility';
+import { withoutHiddenOfficials, withoutWaterRaces } from '../lib/officeVisibility';
 import { fetchElectionsByAddress, fetchElectionsByArea, fetchElectionsByGovernmentList, fetchMyElections, saveMyLocation, browseByArea, browseByGovernmentList, browseByState, browseFederalOfficials, fetchVoterInfo, lookupCoordinate, fetchOfficialsByZip } from '../lib/api';
 import { saveUserAddress, loadUserAddressFromContext } from '../lib/compass';
 import { apiFetch } from '../lib/auth';
@@ -451,15 +451,19 @@ export default function Results() {
   // NOTHING is discarded: sub-2% slivers move to a disclosure below the results
   // instead of competing with the districts that actually cover the ZIP (ZIP
   // 46360 touches 7 places and only 1 is real). null outside ZIP mode.
-  // Water and irrigation boards are dropped before anything else reads the
-  // list (operator decision 2026-12-07, see src/lib/officeVisibility.js). It
-  // happens HERE, at the one point every lane funnels through — browse, the
+  // The officials the operator has chosen not to show are dropped before
+  // anything else reads the list: water and irrigation boards (2026-12-07) and
+  // appointed career-staff municipal officers (2026-12-09). Both rules live in
+  // src/lib/officeVisibility.js and arrive here as ONE composed filter, so a
+  // class added there cannot reach some lanes and miss others.
+  //
+  // It happens HERE, at the one point every lane funnels through — browse, the
   // government-list and ZIP shortcuts, coordinate lookup, the address hook and
   // the sessionStorage cache — rather than in each fetch handler, so a lane
   // added later cannot quietly skip it. Applied BEFORE splitByShare so the
   // hidden rows cannot reappear in the ZIP sliver disclosure underneath.
   const visibleBrowseResults = useMemo(
-    () => withoutWaterDistricts(browseResults),
+    () => withoutHiddenOfficials(browseResults),
     [browseResults],
   );
 
@@ -469,7 +473,7 @@ export default function Results() {
   );
 
   const addressList = useMemo(
-    () => withoutWaterDistricts(cachedResult ? cachedResult.list : hookData),
+    () => withoutHiddenOfficials(cachedResult ? cachedResult.list : hookData),
     [cachedResult, hookData],
   );
 
