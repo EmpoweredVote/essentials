@@ -37,20 +37,54 @@ async function fetchElections(id) {
 }
 
 /**
+ * How long the record in office may hold the whole page back before the page appears without it.
+ *
+ * 🔴 NOT A PERFORMANCE BUDGET -- IT IS THE ONLY THING STANDING BETWEEN A STALLED REQUEST AND A
+ * BLANK PAGE. Profile.jsx shows a bare spinner until loadProfileCore resolves, and `fetchFullRecord`
+ * fans out to six calls, one of them the paginated council record. On essentials CI 2026-12-09 that
+ * call took 15,413 ms while every other call on the same profile answered in 28-300 ms, and the
+ * page was still a spinner when the journeys gave up at 15 s. A rejection was already survivable
+ * (it falls back to null below); a request that never settles was not.
+ *
+ * ⚠ DO NOT TIGHTEN THIS TOWARD THE 5 s CONTENT BUDGET. A profile opened right after a results page
+ * measured 4-7 s on production (see e2e/support.js), so a tighter deadline would start dropping
+ * records that were going to load perfectly well. This is the "something is wrong" line, and it
+ * sits below the 15 s limit a user is held at, not below the speed we want.
+ */
+export const RECORD_DEADLINE_MS = 8000;
+
+const TIMED_OUT = Symbol('timed out');
+
+/** `promise`, or TIMED_OUT if it has not settled within `ms`. Never rejects on the deadline path. */
+function withDeadline(promise, ms) {
+  let timer;
+  const deadline = new Promise((resolve) => { timer = setTimeout(() => resolve(TIMED_OUT), ms); });
+  return Promise.race([promise.then((value) => { clearTimeout(timer); return value; }), deadline]);
+}
+
+/**
  * The top of the profile: the person, their active election, the judicial record (legal offices only) and
  * the record in office. `politician` is the pending fetchPolitician(id), shared with loadProfileSections.
  * Rejects only when the person cannot be loaded.
+ *
+ * `lateRecord` is the still-running record request when the deadline fired, else null. Giving up on
+ * the wait is not giving up on the record: the caller renders the page at once and fills the record
+ * in when it lands, the same bargain loadProfileSections already strikes with SECTIONS_WAIT_MS.
  */
 export async function loadProfileCore(id, politician) {
-  const [pol, elections, judicialRecord, record] = await Promise.all([
+  // One request, awaited twice: once against the deadline, and again by the caller if it is late.
+  const recordRequest = fetchFullRecord(id).catch((err) => {
+    console.error(`Record in office failed to load for ${id}:`, err);
+    return null;
+  });
+  const [pol, elections, judicialRecord, recordOrTimeout] = await Promise.all([
     politician,
     fetchElections(id),
     fetchJudicialRecord(id),
-    fetchFullRecord(id).catch((err) => {
-      console.error(`Record in office failed to load for ${id}:`, err);
-      return null;
-    }),
+    withDeadline(recordRequest, RECORD_DEADLINE_MS),
   ]);
+  const stalled = recordOrTimeout === TIMED_OUT;
+  if (stalled) console.warn(`Record in office for ${id} passed ${RECORD_DEADLINE_MS} ms; showing the page without it`);
   const isLegal = isLegalOffice(pol);
   return {
     id,
@@ -58,7 +92,8 @@ export async function loadProfileCore(id, politician) {
     activeElection: (elections || []).find((e) => e.is_active && !e.withdrawn) || null,
     judicialRecord: isLegal ? judicialRecord : null,
     isLegal,
-    record,
+    record: stalled ? null : recordOrTimeout,
+    lateRecord: stalled ? recordRequest : null,
   };
 }
 
