@@ -105,6 +105,34 @@ body {
   color: #8b949e !important;
 }
 
+/* ───────────────────────────────────────────────────────────────────────────────
+   The vacant seat card. See src/lib/contrast.js for the standard, and
+   src/pages/Results.vacantCard.test.js for the measurements these numbers come from.
+
+   🔴 This card used to carry `opacity: 0.55`, which composited every glyph against the
+   PAGE instead of the card and put four of its five text elements under 4.5:1 in BOTH
+   themes. The dim is gone. What is left has to hold the line on its own, so each colour
+   below is followed by the ratio it achieves on the surface it is actually drawn on.
+   ─────────────────────────────────────────────────────────────────────────────── */
+
+/* The seat's explanation - often the only answer the page has for an empty seat, so it
+   is set as body copy rather than as muted meta. Needs the `p.` to out-specify the
+   blanket `.dark .ev-politician-card p` rule above, which is `!important` too. */
+.ev-politician-card p.ev-vacant-note {
+  color: #4a5568 !important; /* 7.53:1 on the white card */
+}
+
+.dark .ev-politician-card p.ev-vacant-note {
+  color: #b3bbcc !important; /* 8.98:1 on #161b22 - ev-ui semanticTokens.dark.layerBase.text */
+}
+
+/* The card badge ("VACANT", and "On Ballot" on held cards). ev-ui draws it white on brand
+   coral at 10px/600 = 3.14:1, and its own token says coral is "large text / UI only". The
+   chip keeps the locked brand colour; the ink flips instead. */
+.ev-politician-card > span {
+  color: #1c1c1c !important; /* 5.43:1 on #ff5740 */
+}
+
 /* Dark mode: PoliticianProfile card — ev-ui uses inline styles so !important is required */
 .dark .ev-politician-profile > div {
   background-color: #161b22 !important;

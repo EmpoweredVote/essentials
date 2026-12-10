@@ -1668,14 +1668,21 @@ export default function Results() {
       return base;
     })();
 
-    // Vacant offices: render dimmed card with "Vacant" name, no photo, no click handler
+    // Vacant offices: "Vacant" name, no photo, no click handler.
+    // 🔴 NOT DIMMED. This card carried `opacity: 0.55` until 2026-12-10. `opacity` opens a
+    // stacking context, so it composited every glyph against the PAGE rather than the card
+    // the glyph sits on: text declared at 5.62:1 painted at 2.56:1, and the badge at 1.95:1
+    // in light mode. Measured on production by screenshotting the live card and reading the
+    // pixels, not by reading the stylesheet - see src/lib/contrast.js. Reaching 4.5:1 would
+    // have needed opacity 0.87 (dark) / 0.80 (light), which is not a dim. The vacancy is
+    // carried by the name, the badge and the explanation instead.
     if (isVacant) {
       // 🔴 KEYED ON office_id, NOT ON THE TITLE. The federal browse returns two vacant
       // seats both titled "Representative", and nine vacant Missouri seats share a title too
       // (measured 2026-12-10). A row with no holder has no pol.id, so the office is the only
       // key it has - which is why EV-Accounts selects o.id AS office_id on every such row.
       return (
-        <div key={pol.id || `vacant-${pol.office_id || seatKey(pol)}`} style={{ opacity: 0.55, height: '100%' }}>
+        <div key={pol.id || `vacant-${pol.office_id || seatKey(pol)}`} style={{ height: '100%' }}>
           <PoliticianCard
             id={pol.id}
             imageSrc={undefined}
@@ -1693,12 +1700,17 @@ export default function Results() {
             footer={
               <>
                 {pol.office_description ? (
+                  // 🔴 COLOUR LIVES IN index.css, NOT HERE. `.dark .ev-politician-card p`
+                  // carries `!important`, which out-specifies an inline style - so the
+                  // theme ternary that used to set this element's colour was dead code in
+                  // dark mode, and getComputedStyle returned the muted grey every time.
+                  // `.ev-vacant-note` has the specificity to actually win.
                   <p
+                    className="ev-vacant-note"
                     style={{
                       margin: '0 0 6px',
                       fontSize: '13px',
                       lineHeight: 1.5,
-                      color: isDark ? '#cbd5e0' : '#4a5568',
                     }}
                   >
                     {pol.office_description}
