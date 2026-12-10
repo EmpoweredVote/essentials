@@ -106,3 +106,90 @@ export function withoutWaterRaces(elections) {
   }
   return changed ? out : elections;
 }
+
+/**
+ * Appointed career-staff municipal officers — a city's hired administration,
+ * not its elected government.
+ *
+ * Operator decision 2026-12-09, extending the water-board rule above: the
+ * officials list shows elected offices. Los Angeles has THREE elected citywide
+ * offices (Mayor, City Attorney, Controller); its City Clerk is a department
+ * head appointed under Charter §508(b) who serves at the Mayor's pleasure, and
+ * the row's `chamber` is literally "City Clerk" — a chamber invented for one
+ * person, the signature of a seeding artifact.
+ *
+ * THREE gates, and every one of them is load-bearing. Measured on prod
+ * 2026-12-09; the counts below are what each gate is holding back.
+ *
+ * 1. `is_elected === false`. The payload serves TWO appointment flags and only
+ *    this one is trustworthy. `is_elected` is derived server-side as
+ *    `!offices.is_appointed_position` (essentialsBrowseService.ts) — a fact
+ *    about the OFFICE. The sibling `is_appointed` field is
+ *    `politicians.is_appointed`, a fact about the PERSON, and it disagrees:
+ *    San Francisco's City Administrator Carmen Chu sits in an appointed office
+ *    carrying `is_appointed: false`. A predicate reading `is_appointed` would
+ *    silently miss her. ⚠ DO NOT SWITCH THIS TO `is_appointed`.
+ *
+ * 2. A LOCAL tier. Without it the flag alone sweeps the ENTIRE FEDERAL CABINET
+ *    (every Secretary is an appointed office) and APPOINTED APPELLATE JUSTICES
+ *    — 8 of them sit in the Los Angeles County browse payload, and the judicial
+ *    rows are a product in their own right.
+ *
+ * 3. A career-staff TITLE. Without it the first two gates still hide 16 seated
+ *    people who hold a genuinely ELECTIVE local office and merely arrived by
+ *    appointment to fill a vacancy — two sitting MAYORS among them, plus
+ *    councilors, a city attorney and a controller. The office is elective; only
+ *    the holder was appointed. Hiding a sitting mayor is the worst outcome this
+ *    file could produce.
+ *
+ * 🔴 NEVER match on a bare /clerk/. Roughly 36 seated City Clerks are ELECTED,
+ * and about a hundred County, Circuit, Superior and District Court Clerks are
+ * elected partisan offices. The `is_elected` gate is what saves all of them —
+ * this is the same shape as the bare /water/ that would have hidden Waterford.
+ *
+ * Both words are required, inside one segment: the civic unit ("city", "town",
+ * "village", "borough", "township") AND the career-staff role ("clerk",
+ * "manager", "administrator"). "City Treasurer" is a unit word with no role
+ * word and stays visible.
+ *
+ * Hides exactly five people corpus-wide: Patrice Lattimore (City Clerk, Los
+ * Angeles CA), Carmen Chu (City Administrator, San Francisco CA), Raymond C.
+ * Lee III (City Administrator, Portland OR), Yi-An Huang (City Manager,
+ * Cambridge MA) and Thomas A. Golden, Jr. (City Manager, Lowell MA).
+ */
+const CAREER_STAFF_RE = /\b(city|town|village|borough|township)\b[^,]*\b(clerk|manager|administrator)\b/i;
+
+export function isAppointedCareerStaff(pol) {
+  if (!pol) return false;
+  // Gate 1: the OFFICE is an appointed position. Strictly false — an absent
+  // flag is not an appointment, and most rows do not carry one at all.
+  if (pol.is_elected !== false) return false;
+  // Gate 2: a local tier. Keeps the Cabinet and the appellate bench.
+  const dt = pol.district_type || '';
+  if (dt !== 'LOCAL' && dt !== 'LOCAL_EXEC') return false;
+  // Gate 3: a career-staff title. Keeps mayors and councilors appointed to
+  // fill a vacancy in an elective office.
+  return CAREER_STAFF_RE.test(pol.office_title || '');
+}
+
+/**
+ * `list` without the officials the operator has chosen not to show: water and
+ * irrigation boards, and appointed career staff.
+ *
+ * ONE function on purpose. Results.jsx applies this at the single `list`
+ * derivation every lane funnels through, so a rule added here reaches browse,
+ * the government-list and ZIP shortcuts, coordinate lookup, the address hook
+ * and the sessionStorage cache without touching a fetch handler — and a lane
+ * added later cannot quietly pick up one rule while skipping the other.
+ *
+ * Returns the SAME array when nothing matched, so a downstream useMemo that
+ * depends on identity does not churn. A non-array (null while a browse loads)
+ * is passed straight back.
+ */
+export function withoutHiddenOfficials(list) {
+  if (!Array.isArray(list)) return list;
+  const kept = list.filter(
+    (pol) => !isWaterDistrictOfficial(pol) && !isAppointedCareerStaff(pol),
+  );
+  return kept.length === list.length ? list : kept;
+}
