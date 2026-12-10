@@ -2,6 +2,7 @@ import { describe, it, expect } from 'vitest';
 import {
   isWaterDistrictOfficial, withoutWaterDistricts,
   isWaterDistrictRace, withoutWaterRaces,
+  isAppointedCareerStaff, withoutHiddenOfficials,
 } from './officeVisibility';
 
 // Government names below are the real strings the live API returns for
@@ -163,5 +164,128 @@ describe('withoutWaterRaces', () => {
 
   it('passes a null list straight through', () => {
     expect(withoutWaterRaces(null)).toBe(null);
+  });
+});
+
+// ---------------------------------------------------------------------------
+// Appointed career-staff municipal officers.
+//
+// Every row below was measured on 2026-12-09 — the five hidden ones and the
+// "must stay" rows from essentials.offices / current_office_holders on prod,
+// the LA row from POST /essentials/browse/by-area {"geo_id":"0644000"}.
+// No invented officials.
+// ---------------------------------------------------------------------------
+const staff = (office_title, district_type, is_elected) => ({
+  office_title, district_type, is_elected,
+});
+
+describe('isAppointedCareerStaff', () => {
+  it('matches all five appointed career-staff officers in the corpus', () => {
+    const hidden = [
+      ['City Clerk', 'LOCAL_EXEC'],          // Patrice Lattimore, Los Angeles CA
+      ['City Administrator', 'LOCAL_EXEC'],  // Carmen Chu, San Francisco CA
+      ['City Administrator', 'LOCAL_EXEC'],  // Raymond C. Lee III, Portland OR
+      ['City Manager', 'LOCAL'],             // Yi-An Huang, Cambridge MA
+      ['City Manager', 'LOCAL'],             // Thomas A. Golden, Jr., Lowell MA
+    ];
+    for (const [title, dt] of hidden) {
+      expect(isAppointedCareerStaff(staff(title, dt, false)), title).toBe(true);
+    }
+  });
+
+  it('keeps every ELECTED city clerk — the /clerk/ trap', () => {
+    // ~36 seated City Clerks are elected (offices.is_appointed_position false,
+    // so the payload serves is_elected true). A bare /clerk/ would hide them all.
+    expect(isAppointedCareerStaff(staff('City Clerk', 'LOCAL_EXEC', true))).toBe(false);
+    expect(isAppointedCareerStaff(staff('City Clerk', 'LOCAL', true))).toBe(false);
+    expect(isAppointedCareerStaff(staff('Ellettsville Town Clerk/Treasurer', 'LOCAL_EXEC', true))).toBe(false);
+  });
+
+  it('keeps elected court clerks, which a bare /clerk/ would eat', () => {
+    const courtClerks = [
+      ['Circuit Court Clerk', 'JUDICIAL'],
+      ['Clerk of the Circuit Court', 'COUNTY'],
+      ['Clerk of Superior Court', 'COUNTY'],
+      ['County Clerk', 'COUNTY'],
+      ['Clerk of the District Court', 'COUNTY'],
+    ];
+    for (const [title, dt] of courtClerks) {
+      expect(isAppointedCareerStaff(staff(title, dt, true)), title).toBe(false);
+    }
+  });
+
+  it('keeps an officeholder APPOINTED to fill a vacancy in an ELECTIVE office', () => {
+    // 16 seated rows carry the appointed flag on a genuinely elective local
+    // office. Hiding a sitting Mayor would be the worst possible outcome here:
+    // the office is elective, only this holder arrived by appointment.
+    const elective = [
+      ['Mayor', 'LOCAL_EXEC'],            // Jim Akers
+      ['Mayor', 'LOCAL'],                 // Erik R. Gitschier
+      ['Councilor', 'LOCAL'],             // Edén López
+      ['City Council Member', 'LOCAL'],   // Austin Anderson
+      ['Council Member, Ward 2', 'LOCAL'],// Kara Kelley
+      ['City Attorney', 'LOCAL_EXEC'],    // Robert L. Taylor
+      ['Controller', 'LOCAL_EXEC'],       // Greg Wagner
+    ];
+    for (const [title, dt] of elective) {
+      expect(isAppointedCareerStaff(staff(title, dt, false)), title).toBe(false);
+    }
+  });
+
+  it('keeps appointed APPELLATE JUSTICES — the tier gate, not the title', () => {
+    // 8 of these sit in the LA County browse payload with is_elected false.
+    expect(isAppointedCareerStaff(
+      staff('Associate Justice, 2nd District Court of Appeal, Division 3', 'JUDICIAL', false),
+    )).toBe(false);
+  });
+
+  it('keeps the federal Cabinet, every one of which is an appointed office', () => {
+    for (const title of ['Secretary of Labor', 'Secretary of Homeland Security',
+      'Administrator of the Small Business Administration', 'EPA Administrator']) {
+      expect(isAppointedCareerStaff(staff(title, 'NATIONAL_EXEC', false)), title).toBe(false);
+    }
+  });
+
+  it('does not read the unreliable politician-level is_appointed flag', () => {
+    // The payload serves BOTH. `is_elected` is !offices.is_appointed_position;
+    // `is_appointed` is politicians.is_appointed, and Carmen Chu carries
+    // is_appointed FALSE on an appointed office. Reading it would miss her.
+    const chu = { ...staff('City Administrator', 'LOCAL_EXEC', false), is_appointed: false };
+    expect(isAppointedCareerStaff(chu)).toBe(true);
+  });
+
+  it('needs the role word, not just the civic unit word', () => {
+    expect(isAppointedCareerStaff(staff('City Treasurer', 'LOCAL_EXEC', false))).toBe(false);
+  });
+
+  it('handles a missing row', () => {
+    expect(isAppointedCareerStaff(null)).toBe(false);
+    expect(isAppointedCareerStaff({})).toBe(false);
+  });
+});
+
+describe('withoutHiddenOfficials', () => {
+  const clerk = staff('City Clerk', 'LOCAL_EXEC', false);
+  const mayor = staff('Mayor', 'LOCAL_EXEC', false);
+  const waterRow = { district_type: 'LOCAL', government_name: 'Pico Water District, California, US' };
+
+  it('removes BOTH hidden classes in one pass', () => {
+    const out = withoutHiddenOfficials([mayor, clerk, waterRow]);
+    expect(out).toEqual([mayor]);
+  });
+
+  it('returns the SAME array when nothing matched', () => {
+    const list = [mayor];
+    expect(withoutHiddenOfficials(list)).toBe(list);
+  });
+
+  it('passes a non-array straight through', () => {
+    expect(withoutHiddenOfficials(null)).toBe(null);
+  });
+
+  it('does not mutate the list it filters', () => {
+    const list = [mayor, clerk];
+    withoutHiddenOfficials(list);
+    expect(list).toHaveLength(2);
   });
 });

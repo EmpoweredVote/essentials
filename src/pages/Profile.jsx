@@ -19,6 +19,7 @@ import RecordCard from '../components/RecordGuide/RecordCard';
 import LegiScanAttribution from '../components/LegiScanAttribution';
 import LegalDonorActivitySection from '../components/LegalDonorActivitySection';
 import { getSeatBallotStatus } from '../utils/ballotStatus';
+import { formatTermEnd } from '../utils/termDates';
 import { useTheme } from '../hooks/useTheme';
 import { stripSocials } from '../lib/stripSocials';
 import { resultsBackTarget } from '../lib/backToResults';
@@ -199,6 +200,51 @@ function Profile() {
                 </div>
               ) : null;
 
+              // When this seat is next decided. The API has carried term_end
+              // and term_date_precision all along; this page read term_end
+              // only as an input to getSeatBallotStatus and drew none of it.
+              // Deliberately QUIET — neutral, not one of the tinted notice
+              // colours above — because the end of a term is a standing fact
+              // about the seat, not an alert competing with the successor block.
+              //
+              // 🔴 THE TERM START IS NOT SHOWN, ON PURPOSE. 880 of ~4,700
+              // seated rows hold a TENURE start where a term start belongs,
+              // 347 of the 429 sitting US House members among them, and
+              // nothing on the wire separates the two shapes. Rendering it
+              // would have claimed Maxine Waters is serving a 36-year term.
+              // The full reasoning, and what would have to change to undo
+              // this, is in src/utils/termDates.js — read it before adding
+              // pol.term_start here.
+              //
+              // ⚠ The precision argument is load-bearing: without it a
+              // year-precision row would print an invented day.
+              //
+              // Shown in EVERY branch below, including alongside a dated
+              // handover: "Term ends · Dec 13, 2026" agrees with "leaves
+              // office Dec 13" rather than contradicting it. It is the ballot
+              // HEURISTIC that had to yield to a known next term, not the
+              // stored dates.
+              const termEnd = formatTermEnd(pol.term_end, pol.term_date_precision);
+              const termBlock = termEnd ? (
+                <div
+                  style={{
+                    borderLeft: `4px solid ${isDark ? '#4a5568' : '#cbd5e0'}`,
+                    backgroundColor: isDark ? '#1a202c' : '#f7fafc',
+                    borderRadius: '0 8px 8px 0',
+                    padding: '12px 16px',
+                    marginTop: '16px',
+                    fontFamily: "'Manrope', sans-serif",
+                  }}
+                >
+                  <p style={{ margin: 0, fontWeight: 700, fontSize: '13px', letterSpacing: '0.02em', color: isDark ? '#a0aec0' : '#718096' }}>
+                    {termEnd.label}
+                  </p>
+                  <p style={{ margin: '2px 0 0', fontSize: '15px', color: isDark ? '#e2e8f0' : '#2d3748' }}>
+                    {termEnd.value}
+                  </p>
+                </div>
+              ) : null;
+
               // 🔴 A KNOWN NEXT TERM OUTRANKS THE "ON THE BALLOT" HEURISTIC, WHICH IS A GUESS.
               // getSeatBallotStatus falls back to "term ends within a year" when the DB carries
               // no future primary or general date. Karen Bass measured live 2026-12-09: term_end
@@ -222,6 +268,7 @@ function Profile() {
                   {arrivingNoteBlock}
                   {transitionBlock}
                   {repNote}
+                  {termBlock}
                   <div
                     style={{
                       borderLeft: '4px solid #f6ad55',
@@ -251,6 +298,7 @@ function Profile() {
                   {arrivingNoteBlock}
                   {transitionBlock}
                   {repNote}
+                  {termBlock}
                   <div
                     style={{
                       borderLeft: '4px solid #fed12e',
@@ -279,6 +327,7 @@ function Profile() {
                   {arrivingNoteBlock}
                   {transitionBlock}
                   {repNote}
+                  {termBlock}
                 </>
               );
             })()}
