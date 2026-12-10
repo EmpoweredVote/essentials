@@ -1670,8 +1670,12 @@ export default function Results() {
 
     // Vacant offices: render dimmed card with "Vacant" name, no photo, no click handler
     if (isVacant) {
+      // 🔴 KEYED ON office_id, NOT ON THE TITLE. The federal browse returns two vacant
+      // seats both titled "Representative", and nine vacant Missouri seats share a title too
+      // (measured 2026-12-10). A row with no holder has no pol.id, so the office is the only
+      // key it has - which is why EV-Accounts selects o.id AS office_id on every such row.
       return (
-        <div key={pol.id || `vacant-${pol.office_title}`} style={{ opacity: 0.55, height: '100%' }}>
+        <div key={pol.id || `vacant-${pol.office_id || seatKey(pol)}`} style={{ opacity: 0.55, height: '100%' }}>
           <PoliticianCard
             id={pol.id}
             imageSrc={undefined}

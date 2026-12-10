@@ -51,3 +51,36 @@ describe('the vacant card asks the derived question, not the cached flag', () =>
     expect(isSeatVacant({ seat_status: 'vacant', is_vacant: false })).toBe(true);
   });
 });
+
+/**
+ * 🔴 TWO EMPTY SEATS WITH THE SAME TITLE ARE ONE REACT KEY.
+ *
+ * The vacant card keyed on `vacant-${pol.office_title}`. That was survivable while only the
+ * address lane returned vacant seats — one district, one seat of each title. ev-accounts #2140
+ * puts them on browse, and the federal browse page returns TWO vacant seats both titled
+ * "Representative". Measured on production 2026-12-10: 6 governments hold more than one vacant
+ * seat sharing a title, led by nine vacant Missouri "Representative" seats and two federal ones.
+ *
+ * `office_id` is the key such a row actually has — EV-Accounts selects `o.id AS office_id` on
+ * every politician query precisely because "a seat with no current term returns a row whose p.*
+ * columns are all NULL ... so such a row could not be keyed on anything at all".
+ */
+describe('two vacant seats with the same title are two cards', () => {
+  it('keys the vacant card on the office, never on the title alone', () => {
+    expect(VACANT_BRANCH).not.toMatch(/`vacant-\$\{pol\.office_title\}`/);
+    expect(VACANT_BRANCH).toMatch(/pol\.office_id/);
+  });
+
+  it('CONTROL: a held card still keys on the person', () => {
+    expect(VACANT_BRANCH).toMatch(/key=\{pol\.id \|\|/);
+  });
+
+  it('the keys two same-titled vacant seats produce are different', () => {
+    // The expression under test, applied to the two federal rows that collide today.
+    const keyOf = (pol) => pol.id || `vacant-${pol.office_id || pol.office_title}`;
+    const a = { id: null, office_id: '4e1ab309-a5d2-4c98-9a0d-11034f4896b2', office_title: 'Representative' };
+    const b = { id: null, office_id: 'b746cfac-5e06-413e-abde-898c4e4b8a2d', office_title: 'Representative' };
+
+    expect(keyOf(a)).not.toBe(keyOf(b));
+  });
+});
