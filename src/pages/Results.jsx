@@ -7,6 +7,7 @@ import { fetchPoliticianAnswers, computeStanceSpokes, saveLensPending, resolveTa
 import IconOverlay from '../components/IconOverlay';
 import SeatTransition from '../components/SeatTransition';
 import { buildTransitionModel } from '../lib/seatTransition';
+import { isSeatVacant } from '../lib/seatOccupancy';
 import PortraitRestrictionNotice from '../components/PortraitRestrictionNotice';
 import { getBranch } from '../utils/branchType';
 import { Layout } from '../components/Layout';
@@ -1585,7 +1586,11 @@ export default function Results() {
     // re-elected mayor as "1 seat elected November 3: <their own name>".
     const transitionModel = buildTransitionModel(pol, deduped);
     const isCandidate = pol.is_candidate;
-    const isVacant = pol.is_vacant;
+    // 🔴 DERIVED, NOT THE CACHED FLAG — see src/lib/seatOccupancy.js. Reading pol.is_vacant
+    // here rendered a sitting officeholder as "Vacant" whenever the office carried a stale
+    // flag, and rendered a genuinely empty, never-flagged seat as a card with no name. It
+    // also could not flip on its own date, which is what a seat handover needs.
+    const isVacant = isSeatVacant(pol);
 
     // Strip "(Retain Name?)" from BallotReady retention election artifacts
     const stripRetain = (s) => (s || '').replace(/\s*\(Retain\s+.+?\?\)/, '');
@@ -1678,7 +1683,26 @@ export default function Results() {
             variant="horizontal"
             // 🔴 AN EMPTY SEAT IS EXACTLY WHERE "who is arriving" MATTERS MOST. Without this a
             // vacancy with a known successor reads as a dead end.
-            footer={<SeatTransition model={transitionModel} />}
+            // 🔴 AND WHERE THERE IS NO SUCCESSOR, THE DESCRIPTION IS THE ONLY ANSWER THE PAGE
+            // HAS. `office_description` was rendered NOWHERE in this codebase: EV-Accounts
+            // CC_0299 wrote an explanation onto 20 California seats and no voter ever saw one.
+            footer={
+              <>
+                {pol.office_description ? (
+                  <p
+                    style={{
+                      margin: '0 0 6px',
+                      fontSize: '13px',
+                      lineHeight: 1.5,
+                      color: isDark ? '#cbd5e0' : '#4a5568',
+                    }}
+                  >
+                    {pol.office_description}
+                  </p>
+                ) : null}
+                <SeatTransition model={transitionModel} />
+              </>
+            }
           />
         </div>
       );
