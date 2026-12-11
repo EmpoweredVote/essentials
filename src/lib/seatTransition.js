@@ -281,11 +281,27 @@ export function buildGroupTransition(rows) {
  *
  * ⚠ BOTH HALVES OR NEITHER. A seat with no date, or a date with no seat, is a half-statement;
  * the page says nothing rather than something it cannot finish.
+ *
+ * 🔴 ARRIVING SOMEWHERE ELSE, NOT ARRIVING AT ALL. "Takes office as X" is a sentence about a
+ * seat the person does NOT hold yet. Said on their own re-election it is simply false, and the
+ * page printed it 1,037 times beside the correct "Re-elected — next term begins …", because
+ * this asked only whether a title and a date existed. A re-election is the one arrival a
+ * profile must NOT narrate: DATED_REELECTION already says it, once, correctly.
+ *
+ * ⚠ THE TEST IS THE PERSON, NOT THE DATE AND NOT THE TITLE. Erika Uyterhoeven's successor
+ * arrives on the very day she does (2027-01-06) while she moves to a different chamber, so
+ * matching dates would silence a true sentence; and two distinct seats can share a title. Only
+ * "the person taking my seat is me" identifies a re-election. The date is then ANDed on so that
+ * someone re-elected here and arriving elsewhere on another day keeps their note — that
+ * overlap is 0 people today, which is exactly why it needs stating rather than assuming.
  */
 export function arrivingNote(pol) {
   if (!pol) return null;
   const title = pol.arriving_office_title;
   const when = formatTermStart(pol.arriving_on);
   if (!title || !when) return null;
+  const reelectedHere =
+    samePerson(pol.id, pol.incoming_holder_id) && pol.incoming_on === pol.arriving_on;
+  if (reelectedHere) return null;
   return `Takes office as ${title} on ${when}`;
 }
