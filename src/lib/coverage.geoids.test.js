@@ -178,3 +178,108 @@ describe('Indiana city coverage rows', () => {
     }
   });
 });
+
+/**
+ * The 2026-12-11 pass: Honolulu, seventeen Maine cities and eighteen Indiana cities.
+ *
+ * These are FIXTURES, for the reason spelled out above the Indiana block: a wrong geoid ships
+ * silently and nothing else in this suite would go red. Every pair below was measured against
+ * the LIVE browse API on 2026-12-11 before it was written into coverage.js, and this test's
+ * only job is to hold the measured value still.
+ *
+ * ⚠ The number recorded is rows whose government_name is the place's OWN — never the row total,
+ * which is meaningless because the federal, state and county tiers answer every request.
+ */
+describe('coverage rows added 2026-12-11', () => {
+  // [state, label, geoid, its-own rows on 2026-12-11]
+  const MEASURED = [
+    ['HI', 'Honolulu', '15003', 11],
+
+    ['ME', 'Augusta', '2302100', 18],
+    ['ME', 'Bath', '2303355', 9],
+    ['ME', 'Belfast', '2303950', 6],
+    ['ME', 'Brewer', '2306925', 5], // 5 rows, 4 named: one seat vacant, and browse returns it
+    ['ME', 'Calais', '2309585', 7],
+    ['ME', 'Caribou', '2310565', 7],
+    ['ME', 'Eastport', '2321730', 5],
+    ['ME', 'Ellsworth', '2323200', 7],
+    ['ME', 'Gardiner', '2327085', 8],
+    ['ME', 'Hallowell', '2330550', 8],
+    ['ME', 'Old Town', '2355225', 7],
+    ['ME', 'Presque Isle', '2360825', 7],
+    ['ME', 'Rockland', '2363590', 5],
+    ['ME', 'Saco', '2364675', 8],
+    ['ME', 'Sanford', '2365725', 7],
+    ['ME', 'Waterville', '2380740', 8],
+    ['ME', 'Westbrook', '2382105', 15],
+
+    ['IN', 'Beech Grove', '1804204', 9],
+    ['IN', 'Bluffton', '1806220', 9], // 9 rows, 8 named: one seat vacant, and browse returns it
+    ['IN', 'Elkhart', '1820728', 11],
+    ['IN', 'Fishers', '1823278', 12],
+    ['IN', 'Goshen', '1828386', 9],
+    ['IN', 'Greensburg', '1829718', 9],
+    ['IN', 'Greenwood', '1829898', 11],
+    ['IN', 'Hammond', '1831000', 11],
+    ['IN', 'Jasper', '1837782', 9],
+    ['IN', 'Jeffersonville', '1838358', 11],
+    ['IN', 'Lafayette', '1840788', 11],
+    ['IN', 'Lawrence', '1842426', 11],
+    ['IN', 'Michigan City', '1848798', 11],
+    ['IN', 'Mishawaka', '1849932', 11],
+    ['IN', 'New Albany', '1852326', 11],
+    ['IN', 'New Haven', '1852992', 9],
+    ['IN', 'Warsaw', '1880306', 9],
+    ['IN', 'Westfield', '1882700', 9],
+  ];
+
+  const find = (abbrev, label) =>
+    COVERAGE_STATES.find((s) => s.abbrev === abbrev)?.areas.find((a) => a.label === label);
+
+  it('is reading populated blocks, Hawaii included', () => {
+    // The positive control: everything below is vacuous if a block is missing or renamed.
+    expect(MEASURED).toHaveLength(36);
+    expect(COVERAGE_STATES.find((s) => s.abbrev === 'HI'), 'no Hawaii block').toBeDefined();
+    expect(COVERAGE_STATES.find((s) => s.abbrev === 'ME').areas.length).toBe(23);
+    expect(COVERAGE_STATES.find((s) => s.abbrev === 'IN').areas.length).toBe(31);
+  });
+
+  it.each(MEASURED)('%s %s browses on geoid %s', (abbrev, label, geoid) => {
+    const row = find(abbrev, label);
+    expect(row, `no coverage row labelled "${label}" in ${abbrev}`).toBeDefined();
+    expect(row.browseGovernmentList).toEqual([geoid]);
+    expect(row.browseStateAbbrev).toBe(abbrev);
+  });
+
+  it('claims compass coverage for none of the thirty-six', () => {
+    // hasContext is a claim that a reader will find stances. Thirty-four have zero answers
+    // outright. 🔴 The two that look covered — Waterville and Brewer — each have ONE official
+    // who also holds a State of Maine seat, where those answers were earned. Unearned twice
+    // over: on depth (1 of 8, 1 of 4 — the Beverly Hills call) and on provenance.
+    for (const [abbrev, label] of MEASURED) {
+      expect(find(abbrev, label).hasContext, `${label}, ${abbrev} claims compass coverage`).toBe(false);
+    }
+  });
+
+  it('gives Honolulu its banner and the other thirty-five the state shot', () => {
+    // Honolulu's photograph was already published and referenced by nothing — the unusedAssets
+    // shape. The rest have no curated key and correctly fall through; that half is the NEGATIVE
+    // control, without which a matcher returning a banner for everything would pass.
+    expect(getBuildingImages('Honolulu, HI', 'HI', undefined).Local)
+      .toBe('https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/honolulu.jpg');
+    for (const [abbrev, label] of MEASURED) {
+      if (label === 'Honolulu') continue;
+      expect(getBuildingImages(`${label}, ${abbrev}`, abbrev, undefined).Local,
+        `${label}, ${abbrev} unexpectedly resolved a city banner`).toBeNull();
+    }
+  });
+
+  it('resolves the same banner whether the caller browsed or searched an address', () => {
+    // browse hands us "Honolulu, HI"; an address hands us "Honolulu". The 2026-12-03 defect was
+    // exactly this gap, and it was invisible until someone compared the two call shapes.
+    for (const [abbrev, label] of MEASURED) {
+      expect(getBuildingImages(`${label}, ${abbrev}`, abbrev, undefined).Local)
+        .toBe(getBuildingImages(label, abbrev, undefined).Local);
+    }
+  });
+});
