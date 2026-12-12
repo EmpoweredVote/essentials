@@ -213,6 +213,63 @@ export const COVERAGE_STATES = [
   {
     name: 'Indiana', abbrev: 'IN',
     areas: [
+      // ── EIGHTEEN MORE INDIANA CITIES, 2026-12-11 ─────────────────────────────────────────
+      // This closes the Indiana lane. The 2026-12-08 pass below added seven and the 2026-09-10
+      // slice added two; a corpus-wide sweep on 2026-12-11 — every seeded government in the
+      // database diffed against every geoid in this file — showed eighteen city governments
+      // still seeded, reachable by address, and absent from the grid and the typeahead. With
+      // these rows Indiana has no unchipped city left.
+      //
+      // ⚠ The sixteen Indiana TOWNSHIPS the same sweep turned up are deliberately NOT here.
+      // They already surface inside a city's own browse bundle — browsing Bloomington returns
+      // City of Bloomington, Bloomington Township, Monroe County, the Circuit Court and the
+      // School Board together — so a township chip would be a second door to the same room.
+      //
+      // 🔑 All eighteen measured through the LIVE browse API 2026-12-11. The row TOTAL is not
+      // recorded and must never be used — ~90 rows come back for any Indiana place because the
+      // federal, state and county tiers answer every request. Only rows whose government_name
+      // is the city's own support the claim (the Elkhart rule), and of those, how many are named:
+      //
+      //     Beech Grove     1804204    9 ITS OWN,  9 named
+      //     Bluffton        1806220    9 ITS OWN,  8 named   <- see vacancy note
+      //     Elkhart         1820728   11 ITS OWN, 11 named
+      //     Fishers         1823278   12 ITS OWN, 12 named
+      //     Goshen          1828386    9 ITS OWN,  9 named
+      //     Greensburg      1829718    9 ITS OWN,  9 named
+      //     Greenwood       1829898   11 ITS OWN, 11 named
+      //     Hammond         1831000   11 ITS OWN, 11 named
+      //     Jasper          1837782    9 ITS OWN,  9 named
+      //     Jeffersonville  1838358   11 ITS OWN, 11 named
+      //     Lafayette       1840788   11 ITS OWN, 11 named
+      //     Lawrence        1842426   11 ITS OWN, 11 named
+      //     Michigan City   1848798   11 ITS OWN, 11 named
+      //     Mishawaka       1849932   11 ITS OWN, 11 named
+      //     New Albany      1852326   11 ITS OWN, 11 named
+      //     New Haven       1852992    9 ITS OWN,  9 named
+      //     Warsaw          1880306    9 ITS OWN,  9 named
+      //     Westfield       1882700    9 ITS OWN,  9 named
+      //
+      // Positive controls in the same probe: Fort Wayne 11 and Portland ME 18, rows that
+      // already ship. Negative control: 1836003, "Indianapolis" as a PLACE code, which names
+      // no district in the database — 175 rows back and ZERO of its own. That is the shape a
+      // false coverage row would have, and the probe can see it.
+      //
+      // ⚠ BLUFFTON RETURNS 9 ROWS AND ONLY 8 NAMES, AND THAT IS CORRECT — one seat is vacant
+      // and browse returns the empty seat (the vacant-card behaviour of #308/#310/#311). A
+      // vacancy is a true fact about the city, not a gap. Muncie's note below is the precedent,
+      // though Muncie predates that change and so came back short instead.
+      //
+      // hasContext FALSE on all eighteen, measured 2026-12-11 against inform.politician_answers
+      // joined through SEATED office_terms: ZERO answers and ZERO reasoning rows between them.
+      // Claiming it would not be DB-honest — the Deschutes rule.
+      //
+      // Banners: none of the eighteen has a curated city key, so each resolves Local = null and
+      // falls through to states/IN-v2.jpg — the Ellettsville/Stinesville precedent. 🔑 Verified
+      // by snapshotting the matcher over every coverage label before and after this edit, in
+      // BOTH call shapes ("Fishers" and "Fishers, IN"): no existing label's resolution moved,
+      // and no new label contains `bloomington` — the one loose IN key — as a substring.
+      // ▶ If any of these eighteen is ever bannered, add the key and update that snapshot.
+      { label: 'Beech Grove', browseGovernmentList: ['1804204'], browseStateAbbrev: 'IN', hasContext: false },
       // Bloomington was the LAST entry in this file routing by a hard-coded STREET ADDRESS
       // (`address: '100 W Kirkwood Ave, Bloomington, IN 47404'`), which geocodes a string at
       // runtime through a third party; all 198 other chips resolve their government directly.
@@ -235,6 +292,7 @@ export const COVERAGE_STATES = [
       // collides today because only Indiana is seeded, but Bloomington MN and Bloomington IL
       // both exist — if either is ever seeded, that key needs match:'exact' FIRST.
       { label: 'Bloomington', browseGovernmentList: ['1805860'], browseStateAbbrev: 'IN', hasContext: true },
+      { label: 'Bluffton', browseGovernmentList: ['1806220'], browseStateAbbrev: 'IN', hasContext: false },
       // ── SEVEN INDIANA CITIES, 2026-12-08 ───────────────────────────────────────────────
       // Every one was already seeded, already banner-backed and already reachable by ADDRESS.
       // None was in this file, so none appeared in the browse grid or the name typeahead —
@@ -276,6 +334,7 @@ export const COVERAGE_STATES = [
       // label's banner resolution. Verified by running the matcher over every coverage label
       // before and after — the Ellettsville check.
       { label: 'Carmel', browseGovernmentList: ['1810342'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'Elkhart', browseGovernmentList: ['1820728'], browseStateAbbrev: 'IN', hasContext: false },
       // Ellettsville and Stinesville, 2026-10-06. ev-accounts CC_0189 gave both towns a geo_id;
       // until now nothing surfaced them -- seeded and reachable by address, but absent from the
       // grid and from the name typeahead.
@@ -289,6 +348,7 @@ export const COVERAGE_STATES = [
       // reachable by substring from either name.
       { label: 'Ellettsville', browseGovernmentList: ['1820800'], browseStateAbbrev: 'IN', hasContext: false },
       { label: 'Evansville', browseGovernmentList: ['1822000'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'Fishers', browseGovernmentList: ['1823278'], browseStateAbbrev: 'IN', hasContext: false },
       // Knight program slice 4 (2026-09-10/11). Seeded and banner-backed, and absent from this
       // list until now -- an address search reached them, but the name typeahead did not.
       // No hasContext on either: measured 2026-09-11, no sitting official in Fort Wayne (11) or
@@ -296,6 +356,10 @@ export const COVERAGE_STATES = [
       // DB-honest -- the Deschutes rule.
       { label: 'Fort Wayne', browseGovernmentList: ['1825000'], browseStateAbbrev: 'IN' },
       { label: 'Gary', browseGovernmentList: ['1827000'], browseStateAbbrev: 'IN' },
+      { label: 'Goshen', browseGovernmentList: ['1828386'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'Greensburg', browseGovernmentList: ['1829718'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'Greenwood', browseGovernmentList: ['1829898'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'Hammond', browseGovernmentList: ['1831000'], browseStateAbbrev: 'IN', hasContext: false },
       // Indianapolis, 2026-09-30. ev-accounts CC_0185 consolidated the city and Marion County into
       // ONE government on the COUNTY fips 18097 -- the Nashville shape -- so the browse key is the
       // county code, not a place code. 1836003 names no district in the database and never did.
@@ -306,23 +370,103 @@ export const COVERAGE_STATES = [
       // ▶ Chip-reachable only. No council-district polygons exist, so an address cannot route to a
       // council district; Nashville has the same property and ships fine.
       { label: 'Indianapolis', browseGovernmentList: ['18097'], browseStateAbbrev: 'IN' },
+      { label: 'Jasper', browseGovernmentList: ['1837782'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'Jeffersonville', browseGovernmentList: ['1838358'], browseStateAbbrev: 'IN', hasContext: false },
       { label: 'Kokomo', browseGovernmentList: ['1840392'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'Lafayette', browseGovernmentList: ['1840788'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'Lawrence', browseGovernmentList: ['1842426'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'Michigan City', browseGovernmentList: ['1848798'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'Mishawaka', browseGovernmentList: ['1849932'], browseStateAbbrev: 'IN', hasContext: false },
       { label: 'Muncie', browseGovernmentList: ['1851876'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'New Albany', browseGovernmentList: ['1852326'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'New Haven', browseGovernmentList: ['1852992'], browseStateAbbrev: 'IN', hasContext: false },
       { label: 'Noblesville', browseGovernmentList: ['1854180'], browseStateAbbrev: 'IN', hasContext: false },
       { label: 'South Bend', browseGovernmentList: ['1871000'], browseStateAbbrev: 'IN', hasContext: false },
       { label: 'Stinesville', browseGovernmentList: ['1873232'], browseStateAbbrev: 'IN', hasContext: false },
       { label: 'Terre Haute', browseGovernmentList: ['1875428'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'Warsaw', browseGovernmentList: ['1880306'], browseStateAbbrev: 'IN', hasContext: false },
+      { label: 'Westfield', browseGovernmentList: ['1882700'], browseStateAbbrev: 'IN', hasContext: false },
     ],
   },
   {
     name: 'Maine', abbrev: 'ME',
     areas: [
+      // ── SEVENTEEN MAINE CITIES, 2026-12-11 ───────────────────────────────────────────────
+      // Maine held 23 seeded city governments and this block carried SIX — the six largest.
+      // The other seventeen were seeded, reachable by address, and absent from the grid and
+      // the name typeahead. Unlike the Indiana lane there is no record of a decision here:
+      // the block had six bare rows and not one comment, which reads as a lane that stopped
+      // rather than a judgement that these places were out of scope.
+      //
+      // 🔑 Every one measured through the LIVE browse API 2026-12-11. The total is meaningless
+      // — federal and state tiers come back on every request — so what is recorded is the
+      // count of rows whose government_name is the city's own, and how many of those are named:
+      //
+      //     Augusta       2302100   63 rows back, 18 ITS OWN, 18 named
+      //     Bath          2303355   53 rows back,  9 ITS OWN,  9 named
+      //     Belfast       2303950   50 rows back,  6 ITS OWN,  6 named
+      //     Brewer        2306925   48 rows back,  5 ITS OWN,  4 named   <- see vacancy note
+      //     Calais        2309585   51 rows back,  7 ITS OWN,  7 named
+      //     Caribou       2310565   51 rows back,  7 ITS OWN,  7 named
+      //     Eastport      2321730   49 rows back,  5 ITS OWN,  5 named
+      //     Ellsworth     2323200   51 rows back,  7 ITS OWN,  7 named
+      //     Gardiner      2327085   52 rows back,  8 ITS OWN,  8 named
+      //     Hallowell     2330550   52 rows back,  8 ITS OWN,  8 named
+      //     Old Town      2355225   51 rows back,  7 ITS OWN,  7 named
+      //     Presque Isle  2360825   51 rows back,  7 ITS OWN,  7 named
+      //     Rockland      2363590   49 rows back,  5 ITS OWN,  5 named
+      //     Saco          2364675   54 rows back,  8 ITS OWN,  8 named
+      //     Sanford       2365725   52 rows back,  7 ITS OWN,  7 named
+      //     Waterville    2380740   52 rows back,  8 ITS OWN,  8 named
+      //     Westbrook     2382105   62 rows back, 15 ITS OWN, 15 named
+      //
+      // Positive control in the same probe: Portland 2360545, which already ships, returned 18.
+      // Negative control: 1836003 ("Indianapolis") returned 175 rows and ZERO of its own.
+      //
+      // ⚠ BREWER RETURNS 5 ROWS AND ONLY 4 NAMES, AND THAT IS CORRECT. One of its five seats
+      // is vacant, so browse returns the seat with no holder on it — the shape the vacant-card
+      // work (#308/#310/#311) ships deliberately. A vacancy is a true fact about the city, not
+      // a gap in coverage. Same call as Muncie.
+      //
+      // hasContext FALSE on all seventeen, measured 2026-12-11 against inform.politician_answers
+      // joined through SEATED office_terms. Fifteen have zero answers outright. Two look like
+      // they have one each — Waterville and Brewer — and 🔴 BOTH ARE DOUBLE-SEATED STATE
+      // LEGISLATORS: Flavia DeBrito (Waterville, 12 rows) and Dani O'Halloran (Brewer, 4 rows)
+      // each hold a city seat AND a State of Maine seat, and their answers were earned on the
+      // state tier. So the city claim would be unearned twice over — once on depth (1 of 8,
+      // 1 of 4; the Beverly Hills rule) and once on provenance. Do not flip either on the row
+      // count.
+      //
+      // Banners: none of the seventeen has a curated city key, so each resolves Local = null
+      // and falls through to states/ME.jpg — the Ellettsville/Stinesville precedent, and the
+      // reason no row here claims a banner. Verified by snapshotting the matcher over every
+      // coverage label before and after this edit, in BOTH call shapes (address "Bath" and
+      // browse "Bath, ME"): no existing label's resolution moved. In particular none of these
+      // names contains an existing ME key as a substring, so none steals `portland`, `auburn`,
+      // `bangor`, `biddeford` or `lewiston`.
       { label: 'Auburn',        browseGovernmentList: ['2302060'], browseStateAbbrev: 'ME' },
+      { label: 'Augusta',       browseGovernmentList: ['2302100'], browseStateAbbrev: 'ME', hasContext: false },
       { label: 'Bangor',        browseGovernmentList: ['2302795'], browseStateAbbrev: 'ME' },
+      { label: 'Bath',          browseGovernmentList: ['2303355'], browseStateAbbrev: 'ME', hasContext: false },
+      { label: 'Belfast',       browseGovernmentList: ['2303950'], browseStateAbbrev: 'ME', hasContext: false },
       { label: 'Biddeford',     browseGovernmentList: ['2304860'], browseStateAbbrev: 'ME' },
+      { label: 'Brewer',        browseGovernmentList: ['2306925'], browseStateAbbrev: 'ME', hasContext: false },
+      { label: 'Calais',        browseGovernmentList: ['2309585'], browseStateAbbrev: 'ME', hasContext: false },
+      { label: 'Caribou',       browseGovernmentList: ['2310565'], browseStateAbbrev: 'ME', hasContext: false },
+      { label: 'Eastport',      browseGovernmentList: ['2321730'], browseStateAbbrev: 'ME', hasContext: false },
+      { label: 'Ellsworth',     browseGovernmentList: ['2323200'], browseStateAbbrev: 'ME', hasContext: false },
+      { label: 'Gardiner',      browseGovernmentList: ['2327085'], browseStateAbbrev: 'ME', hasContext: false },
+      { label: 'Hallowell',     browseGovernmentList: ['2330550'], browseStateAbbrev: 'ME', hasContext: false },
       { label: 'Lewiston',      browseGovernmentList: ['2338740'], browseStateAbbrev: 'ME' },
+      { label: 'Old Town',      browseGovernmentList: ['2355225'], browseStateAbbrev: 'ME', hasContext: false },
       { label: 'Portland',      browseGovernmentList: ['2360545'], browseStateAbbrev: 'ME' },
+      { label: 'Presque Isle',  browseGovernmentList: ['2360825'], browseStateAbbrev: 'ME', hasContext: false },
+      { label: 'Rockland',      browseGovernmentList: ['2363590'], browseStateAbbrev: 'ME', hasContext: false },
+      { label: 'Saco',          browseGovernmentList: ['2364675'], browseStateAbbrev: 'ME', hasContext: false },
+      { label: 'Sanford',       browseGovernmentList: ['2365725'], browseStateAbbrev: 'ME', hasContext: false },
       { label: 'South Portland',browseGovernmentList: ['2371990'], browseStateAbbrev: 'ME' },
+      { label: 'Waterville',    browseGovernmentList: ['2380740'], browseStateAbbrev: 'ME', hasContext: false },
+      { label: 'Westbrook',     browseGovernmentList: ['2382105'], browseStateAbbrev: 'ME', hasContext: false },
     ],
   },
   {
@@ -1279,6 +1423,57 @@ export const COVERAGE_STATES = [
       // hasContext FALSE, measured against /api/compass/politicians/ids 2026-11-17: zero of
       // the 7 hold a published answer. Eligible for a later stance pass.
       { label: 'Boise', browseGovernmentList: ['1608830'], browseStateAbbrev: 'ID', hasContext: false },
+    ],
+  },
+  {
+    name: 'Hawaii', abbrev: 'HI',
+    areas: [
+      // ── HAWAII'S FIRST ROW OF ANY KIND, 2026-12-11 ────────────────────────────────────────
+      // Found the way Hawaii should never have had to be found: the operator looked for it on
+      // the launch page and it wasn't there. It was the ONLY state in the whole corpus holding
+      // seeded sub-state governments with no row in this file, so Hawaii had no rail row at all
+      // — not a missing chip, a missing STATE. The data had been complete the whole time.
+      //
+      // ⚖ THE GENERAL LESSON, worth more than this one row: seeding a jurisdiction and
+      // SURFACING it are separate pieces of work, and nothing fails loudly when the second is
+      // skipped. The data sits complete and unreachable, and only an eyeball finds it.
+      //
+      // 🔴 `Hawaiian Gardens` (0632506) IS ALREADY IN THIS FILE AND IT IS A CALIFORNIA CITY.
+      // A grep for "hawaii" hits it and says Hawaii is covered. It is the five-Lauderdale trap.
+      // The quoted GEOID is the only safe key for asking whether a place is in this catalog.
+      //
+      // 🔑 Measured through the LIVE browse API 2026-12-11, not from row counts — the total is
+      // meaningless because federal and state tiers come back on every request, so what counts
+      // is rows whose government_name is the place's own:
+      //
+      //     Honolulu  15003   112 rows back, 11 ITS OWN, 11 named, 0 vacant
+      //
+      // Controls run in the same probe: Fort Wayne 11 and Portland ME 18 (rows that already
+      // ship) came back correct, and the negative control — 1836003, "Indianapolis", which
+      // names no district in the database — returned 175 rows and ZERO of its own. That is the
+      // shape a false coverage row would have, and the probe can see it.
+      //
+      // ⚠ ONE GOVERNMENT, NOT TWO, despite the name. Honolulu is a consolidated City and County
+      // on geo_id 15003 (type City) — the Indianapolis/Nashville shape, not the Fort
+      // Lauderdale/Broward shape. So it is a single entry and MUST NOT also be added to
+      // COVERAGE_COUNTIES; there is no separate county government to point at.
+      //
+      // ⚠ Read-only DB count corrected here: Honolulu is 11 offices / 11 seated, NOT the 15 an
+      // earlier note claimed. Live browse and the database agree at 11.
+      //
+      // hasContext FALSE, measured 2026-12-11 against inform.politician_answers joined through
+      // seated office_terms: ZERO of the 11 hold an answer and zero hold reasoning. Claiming it
+      // would not be DB-honest — the Deschutes rule. ⚠ The STATE tier is the opposite and is
+      // worth knowing: 63 of 87 seated Hawaii state officials carry answers (97 rows). This
+      // chip is grey; browsing the state is not.
+      //
+      // Banner: `honolulu` (cities/honolulu.jpg) was ALREADY in the registry, state-scoped HI,
+      // published and referenced by nothing — the same unusedAssets shape that surfaced the
+      // Indiana seven. Fetched 2026-12-11: 200 image/jpeg, as is states/HI.jpg behind it.
+      // No match:'exact' needed — no other HI label exists, and no label in this file contains
+      // "honolulu". Verified by snapshotting the matcher over all 285 labels before and after
+      // this edit: nothing else moved.
+      { label: 'Honolulu', browseGovernmentList: ['15003'], browseStateAbbrev: 'HI', hasContext: false },
     ],
   },
 ];
