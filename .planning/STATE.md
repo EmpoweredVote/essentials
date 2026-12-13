@@ -3,16 +3,16 @@ gsd_state_version: 1.0
 milestone: v25.0
 milestone_name: Collin County TX Data-Completeness
 status: Awaiting next milestone
-stopped_at: Completed 222-04-PLAN.md (Plano + McKinney topic-gap-fill applied to production)
-last_updated: "2026-07-31T15:37:27.194Z"
+stopped_at: context exhaustion at 75% (2026-12-10)
+last_updated: "2026-12-10T08:18:59.165Z"
 last_activity: 2026-07-31
 last_activity_desc: Milestone v25.0 completed and archived
 progress:
-  total_phases: 6
-  completed_phases: 4
-  total_plans: 42
-  completed_plans: 37
-  percent: 67
+  total_phases: 4
+  completed_phases: 0
+  total_plans: 0
+  completed_plans: 0
+  percent: 0
 current_phase: 222
 current_phase_name: collin-county-stances-evidence-only-compass-research-one-pol
 ---
@@ -759,8 +759,8 @@ None — v13.0 complete; v14.0 roadmap defined.
 
 ## Session Continuity
 
-Last session: 2026-07-25T23:28:25.832Z
-Stopped at: Completed 222-04-PLAN.md (Plano + McKinney topic-gap-fill applied to production)
+Last session: 2026-12-10T08:18:59.138Z
+Stopped at: context exhaustion at 75% (2026-12-10)
 Resume file: None
 
 ## Performance Metrics
