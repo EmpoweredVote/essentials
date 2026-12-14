@@ -127,19 +127,30 @@ test("A profile's back button returns to the place being browsed", async ({ page
 
 // Bloomington, IN City Hall: the first city whose council votes come from the clerk's records.
 const COUNCIL_RECORD_ADDRESS = '401 N Morton St, Bloomington, IN 47404';
+// An address answers with every tier that represents it, and "council" alone does not tell them
+// apart: Monroe County seats this address on a "Council - At Large" and the federal tier returns
+// the Council of Economic Advisers. Only the city's own council publishes a legislation page per
+// item, which is what this journey reads, so it has to ask for the city by name.
+const COUNCIL_RECORD_GOVERNMENT = /^City of Bloomington\b/i;
 
 test("A city council member's record lists how they voted", async ({ page, request }) => {
   // Find a council member at the address whose council record is not empty.
   const search = await (await request.post('/api/essentials/candidates/search', {
     data: { query: COUNCIL_RECORD_ADDRESS },
   })).json();
-  const members = search.politicians.filter((p) => /council/i.test(p.office_title || ''));
+  const members = search.politicians.filter(
+    (p) => /council/i.test(p.office_title || '')
+      && COUNCIL_RECORD_GOVERNMENT.test(p.government_name || ''),
+  );
   let member = null;
   for (const p of members) {
     const res = await request.get(`/api/essentials/politicians/${p.id}/council-record?limit=1`);
     if (res.ok() && (await res.json()).total > 0) { member = p; break; }
   }
-  expect(member, `A council member at ${COUNCIL_RECORD_ADDRESS} has a council record`).toBeTruthy();
+  expect(
+    member,
+    `A City of Bloomington council member at ${COUNCIL_RECORD_ADDRESS} has a council record`,
+  ).toBeTruthy();
 
   // Arrive the way a user does: from the profile's record link.
   await page.goto(`/politician/${member.id}`);
