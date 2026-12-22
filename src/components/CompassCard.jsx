@@ -409,9 +409,11 @@ export default function CompassCard({ politicianId, politicianName, politicianTi
       const val = userData[topic.short_title];
       if (!val || val <= 0) continue;
       const isInverted = !!next[topic.short_title];
-      const displayVal = isInverted ? 6 - val : val;
-      if (displayVal < 3) {
-        if (val < 3) next[topic.short_title] = true;
+      const count = topic.stances?.length || 5;
+      const middle = (count + 1) / 2;
+      const displayVal = isInverted ? count + 1 - val : val;
+      if (displayVal < middle) {
+        if (val < middle) next[topic.short_title] = true;
         else delete next[topic.short_title];
       }
     }
@@ -425,9 +427,11 @@ export default function CompassCard({ politicianId, politicianName, politicianTi
       const val = userData[topic.short_title];
       if (!val || val <= 0) continue;
       const isInverted = !!next[topic.short_title];
-      const displayVal = isInverted ? 6 - val : val;
-      if (displayVal > 3) {
-        if (val > 3) next[topic.short_title] = true;
+      const count = topic.stances?.length || 5;
+      const middle = (count + 1) / 2;
+      const displayVal = isInverted ? count + 1 - val : val;
+      if (displayVal > middle) {
+        if (val > middle) next[topic.short_title] = true;
         else delete next[topic.short_title];
       }
     }

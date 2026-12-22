@@ -1230,12 +1230,13 @@ export function computeDisplaySpokes({
 /**
  * Compute a new invertedSpokes map after applying Stance Max or Stance Min.
  *
- * Max: spokes whose display value is ≤ 2 are flipped outward (toward the edge).
- * Min: spokes whose display value is ≥ 4 are flipped inward (toward center).
- * Spokes at display value 3 are always left untouched.
+ * Works from each topic's own number of stances (five when none are loaded).
+ * Max: spokes in the inner half are flipped outward (display ≤ 2 of five, ≤ 2 of four).
+ * Min: spokes in the outer half are flipped inward (display ≥ 4 of five, ≥ 3 of four).
+ * The middle stance of an odd count is always left untouched.
  * Stored answer values are never modified — only the inversion state changes.
  *
- * Formula: displayValue = isInverted ? (6 - storedValue) : storedValue
+ * Formula: displayValue = isInverted ? (count + 1 - storedValue) : storedValue
  */
 export function computeStanceSpokes(direction, userAnswers, allTopics, invertedSpokes) {
   const newMap = { ...invertedSpokes };
@@ -1246,9 +1247,11 @@ export function computeStanceSpokes(direction, userAnswers, allTopics, invertedS
     if (!topic?.short_title) continue;
     const short = topic.short_title;
     const isInv = !!newMap[short];
-    const display = isInv ? (6 - v) : v;
-    if (direction === 'max' && display <= 2) newMap[short] = !isInv;
-    else if (direction === 'min' && display >= 4) newMap[short] = !isInv;
+    const count = topic.stances?.length || 5;
+    const inner = Math.floor(count / 2);
+    const display = isInv ? (count + 1 - v) : v;
+    if (direction === 'max' && display <= inner) newMap[short] = !isInv;
+    else if (direction === 'min' && display >= count + 1 - inner) newMap[short] = !isInv;
   }
   return newMap;
 }
