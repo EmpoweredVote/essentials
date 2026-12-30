@@ -165,7 +165,7 @@ describe('Indiana city coverage rows', () => {
       Muncie: 'cities/muncie.jpg',
       Noblesville: 'cities/noblesville.jpg',
       'South Bend': 'cities/south-bend.jpg',
-      'Terre Haute': 'cities/terre-haute.jpg',
+      'Terre Haute': 'cities/terre-haute-v2.jpg',
     });
   });
 

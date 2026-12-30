@@ -99,7 +99,7 @@ const STATE_NAME_TO_ABBREV = Object.fromEntries(
 );
 
 // US Capitol from the Capitol Reflecting Pool (Wikimedia Commons) —
-//   federal - Panorama at the Capitol Reflecting Pool (September 2023) 02 | DiscoA340 | CC BY-SA 4.0
+//   federal - Panorama at the Capitol Reflecting Pool (September 2023) 02 | DiscoA340 | CC BY-SA 4.0 [leveled]
 // Leveled 0.6° and cropped to 1700x540 with a thin water strip anchoring the bottom
 // (operator-selected 2026-07-03). v2 filename busts the CDN cache on the old path.
 const FEDERAL_IMAGE = 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/national/us-capitol-banner-v2.jpg';
@@ -117,6 +117,14 @@ const FEDERAL_IMAGE = 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/
 // credited. Verify the author on the Commons File: page, not by filename —
 // near-identical filenames can belong to different photographers (the RI
 // comma-twin, fixed in bb2b05ba, is the canonical example).
+//
+// HOW THE LICENCE FIELD IS READ (scripts/lib/bannerCredit.mjs):
+//   <licence> [<modification>] (<note>)
+// <licence> is the complete identifier, "CC BY-SA 3.0 US" included. [<modification>] is an
+// edit WE made beyond cropping and resizing -- "brightened", "leveled" -- and is published
+// beside the credit, because CC BY and CC BY-SA ask for it. Never write an edit in the title
+// or in the ( ) note: nobody downstream reads it there, and `npm run banners:json` refuses it.
+// A title ending "(cropped)" is the Commons file's own name, not an edit of ours.
 //   bloomington - Kirkwood Ave. in Bloomington, IN | Yahala | CC BY-SA 3.0
 //   beaverton - Beaverton Central and The Round, Beaverton, Oregon | M.O. Stevens | CC BY 3.0
 //   hillsboro - East end of Orenco Station Plaza with MAX train arriving (2016) | Steve Morgan | CC BY-SA 4.0
@@ -154,7 +162,7 @@ const FEDERAL_IMAGE = 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/
 //   el monte - El Monte bus station | Oran Viriyincy | CC BY-SA 2.0
 //   south gate - Leland R. Weaver Library | ShticktatorTal | CC BY-SA 4.0
 //   [2026-07-06 CA batch wave 2b: 6 more certified after a second review pass.]
-//   san diego - Downtown skyline across the bay (leveled +1.05deg, brightened) | Mds08011 | CC BY 4.0
+//   san diego - Downtown skyline across the bay | Mds08011 | CC BY 4.0 [leveled, brightened] (+1.05 deg)
 //   fremont - Mission Peak over Lake Elizabeth | Oleg Alexandrov | CC BY-SA 3.0
 //   culver city - Historic Culver Theater neon 'Culver' marquee | John Margolies / Library of Congress | Public Domain
 //   palmdale - Palmdale vista: Lake Palmdale & the Antelope Valley | G-BDXH | CC0 / Public Domain
@@ -257,7 +265,7 @@ const CURATED_LOCAL = {
   //   mount-pleasant     - Mount Pleasant Village Hall | Alinghi3 | CC BY-SA 3.0/GFDL (anchor .35)
   //   rochester-wi       - Village of Rochester Village Hall | Librerink8 | CC BY-SA 4.0 (anchor .15)
   //   sturtevant         - Western Union Junction Railroad Museum caboose | Znns | CC0
-  //   union-grove        - Downtown Union Grove, US 45 | TheCatalyst31 | CC BY-SA 4.0 (anchor .7, brightened g.65/b1.12)
+  //   union-grove        - Downtown Union Grove, US 45 | TheCatalyst31 | CC BY-SA 4.0 [brightened] (anchor .7, g.65/b1.12)
   //   waterford-wi       - Downtown Waterford Main St | TCP04 | CC BY 4.0 (anchor .7)
   //   wind-point         - Wind Point Lighthouse at Sunrise panorama | Tunads (Daniel J Simanek) | CC BY 3.0
   //   yorkville          - Yorkville #4 School (NRHP) | Porterhse | CC BY-SA 3.0
@@ -1313,10 +1321,10 @@ const CURATED_LOCAL = {
   //   cambridge   - MIT Great Dome & Killian Court | Yishen Miao | CC BY-SA 3.0
   //   fall-river  - St. Anne's Church & Shrine over Kennedy Park | Leonardo DaSilva | CC BY 3.0
   //   lowell      - Boott Cotton Mills & Eastern Canal | National Park Service | Public Domain
-  //   lynn        - Downtown Lynn with Nahant Bay (horizon leveled) | Terageorge | CC BY-SA 4.0
+  //   lynn        - Downtown Lynn with Nahant Bay | Terageorge | CC BY-SA 4.0 [horizon leveled]
   //   medford     - Medford Square | John Phelan | CC BY 3.0
   //   new-bedford - Whaling District cobblestone street | Infrogmation | CC BY 2.5
-  //   newton      - Newton City Hall & War Memorial (leveled) | Kenneth C. Zirkel | CC BY-SA 4.0
+  //   newton      - Newton City Hall & War Memorial | Kenneth C. Zirkel | CC BY-SA 4.0 [leveled]
   boston: { state: 'MA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/boston.jpg' },
   brockton: { state: 'MA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/brockton.jpg' },
   cambridge: { state: 'MA', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/cambridge.jpg' },
@@ -2080,10 +2088,17 @@ const CURATED_LOCAL = {
   //   kokomo - Kokomo skyline | JJIndiana | CC0
   //   ⚠ 2556x1179, anchor 0.79. Downtown rooftops and storefronts.
   kokomo: { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/kokomo.jpg', focus: '50% 74%' },
-  //   terre haute - Twelve Points Historic District | Nyttend | Public Domain
-  //   ⚠ 2816x1584, anchor 0.74. A brick corner with a painted Coca-Cola ghost sign. Not a wide view, but specific.
-  'terre haute': { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/terre-haute.jpg', focus: '50% 75%' },
-  //   noblesville - Downtown Noblesville | Unknown | Public Domain
+  //   terre haute - Vigo County Courthouse and the Soldiers and Sailors Monument, downtown | Judson McCranie (bubba73) | CC BY-SA 3.0
+  //            (File:Vigo County Courthouse, Terre Haute, IN, US (15).jpg)
+  //   ⚠ 6000x4000, anchor 0.0. REPLACED 2026-12-30 (#305): the first banner was Twelve Points, a district two
+  //   miles from downtown, with two Coca-Cola signs in frame. It stays in the bucket at cities/terre-haute.jpg;
+  //   this one is -v2 because an overwritten object can keep serving old bytes. The credit name is the one the
+  //   file's licence template asks for. The other bubba73 courthouse frames are close-ups or lose the dome.
+  'terre haute': { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/terre-haute-v2.jpg', focus: '50% 42%' },
+  //   noblesville - Downtown Noblesville | Derek Jensen (Tysto) | Public Domain
+  //            (File:Noblesville-indiana-downtown.jpg). Read "Unknown" until 2026-12-30 (#303): that page has no
+  //            author FIELD, but its description says "Photo shot by Derek Jensen (Tysto)". Source settled on
+  //            pixels: mean difference 1.2 of 255, against 81.7 for File:Downtown Noblesville.jpg.
   //   ⚠ 2500x1206, anchor 0.30. Main street storefronts, awnings, traffic signal.
   noblesville: { state: 'IN', match: 'exact', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/noblesville.jpg', focus: '50% 89%' },
   //   muncie - Downtown Muncie | David Wilson | CC BY 2.0
@@ -2478,7 +2493,7 @@ const CURATED_COUNTY = {
   // columns — -1.044°, mean deviation 0.4px, a real horizon rising 31px across the banner.
   // Rotated +1.044° on the ORIGINAL before cropping; re-measured after at -0.205° (6px of
   // rise across 1700px, sub-perceptual). All four corners still carry image, so no wedge.
-  //   santa cruz county - Davenport Beach, California Coast Panorama | the_tahoe_guy | CC BY 2.0 (3888x1912)
+  //   santa cruz county - Davenport Beach, California Coast Panorama | the_tahoe_guy | CC BY 2.0 [horizon leveled] (3888x1912)
   '06087': { state: 'CA', focus: '50% 30%', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/santa-cruz-county.jpg' },
 
   // Broward County, FL (ev-accounts CC_0420 #1450, boundaries #1455). The Hillsboro Inlet
@@ -3267,7 +3282,7 @@ const CURATED_COUNTY = {
 //     miami         - Miami Late Afternoon Skyline | Euthman | CC BY 4.0
 //     tallahassee   - Old Florida State Capitol, east view | Daniel Vorndran (DXR) | CC BY-SA 4.0
 //     bradenton     - De Soto National Memorial entrance | Ebyabe | CC BY-SA 3.0
-//     palm-beach-fl - Whitehall, the Flagler Museum | Ebyabe | CC BY-SA 3.0 (levelled -1.0 deg)
+//     palm-beach-fl - Whitehall, the Flagler Museum | Ebyabe | CC BY-SA 3.0 [leveled] (-1.0 deg)
 //   GA - Providence Canyon, Stewart County | anonymouse1 | CC BY-SA 3.0
 //        🔴 SERVED FROM states/GA-v2.jpg VIA STATE_PANORAMA_FILES, not states/GA.jpg.
 //        (was "Midtown Atlanta skyline" | Marc Merlin | CC BY-SA 4.0 until 2026-10-17 —

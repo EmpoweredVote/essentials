@@ -2,18 +2,10 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { LICENSES } from '../../scripts/lib/bannerCredit.mjs';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const doc = JSON.parse(readFileSync(join(ROOT, 'public', 'banners.json'), 'utf8'));
-
-// The closed vocabulary the generator matches against. A licence outside it means either a
-// new licence in the registry (add it deliberately) or a parse that swallowed prose.
-const LICENSES = new Set([
-  'CC BY-SA 1.0', 'CC BY-SA 2.0', 'CC BY-SA 2.5', 'CC BY-SA 3.0', 'CC BY-SA 4.0',
-  'CC BY 1.0', 'CC BY 2.0', 'CC BY 2.5', 'CC BY 3.0', 'CC BY 4.0',
-  'CC BY-SA 3.0/GFDL', 'CC BY-SA 4.0/GFDL',
-  'CC0 / Public Domain', 'CC0', 'Public Domain',
-]);
 
 const byPath = Object.fromEntries(doc.assets.map((a) => [a.path, a]));
 
@@ -34,7 +26,7 @@ describe('banners.json — shape', () => {
     for (const a of doc.assets) {
       expect(a.author, a.path).toBeTruthy();
       expect(a.title, a.path).toBeTruthy();
-      expect(LICENSES.has(a.license), `${a.path} -> ${a.license}`).toBe(true);
+      expect(LICENSES.includes(a.license), `${a.path} -> ${a.license}`).toBe(true);
     }
   });
 

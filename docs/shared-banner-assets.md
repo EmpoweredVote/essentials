@@ -149,15 +149,19 @@ cannot go stale without failing the build. **Stop parsing the comment block.**
 }
 ```
 
-Four things worth knowing before you use it:
+Five things worth knowing before you use it:
 
 - **`path` is the key, not the place name.** Portland OR and Portland ME are both keyed `portland`
   in our code; only `cities/portland.jpg` vs `cities/portland-me.jpg` separates them. Join on
   `path`. Never on a name.
-- **`license` is a closed vocabulary** (`CC BY-SA 4.0`, `CC0 / Public Domain`, ...). Production
-  notes that used to sit in that field — `(anchor .85)`, `[brightened]`, crop prose — are split out
-  into optional `license_note`. Display `author` and `license` verbatim; `license_note` is ours, not
-  the licensor's.
+- **`license` is a closed vocabulary** (`CC BY-SA 4.0`, `CC0 / Public Domain`, ...) and is always
+  the complete identifier: `CC BY-SA 3.0 US` is one value, never a licence plus a note. Display
+  `author` and `license` verbatim.
+- **`modification` is an edit we made to the licensor's picture** (`brightened`, `horizon leveled`),
+  present only where there is one. CC BY and CC BY-SA ask for it to be indicated, so show it beside
+  the credit. Every banner is cropped and resized; that is not listed.
+- **`license_note` is ours** — crop geometry, provenance, prose. Ignore it. Until 2026-12-30 it also
+  held `[brightened]` and the `US` of a licence name; neither appears there now.
 - **`uncredited` is a promise, not an oversight.** Those assets ship with no credit line in the
   registry, so we publish no author for them rather than a plausible one. If you cannot display an
   asset without attribution, skip exactly this list. It is currently three: `portland-me`,
