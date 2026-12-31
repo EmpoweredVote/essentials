@@ -1378,9 +1378,11 @@ export default function Results() {
       year: 'numeric',
     });
 
-    const parts = [stateName, typeCap].filter(Boolean).join(' ');
+    // A city election is not the state's election: "Texas General · May 1" would misname it.
+    const scope = next.jurisdiction_level === 'city' ? 'City' : stateName;
+    const parts = [scope, typeCap].filter(Boolean).join(' ');
     if (!parts && !dateStr) return null;
-    return `${parts} · ${dateStr}`;
+    return `${parts} · ${dateStr}${upcoming.length > 0 ? '' : ' (past)'}`;
   }, [electionsData, userState]);
 
   // Fetch voting locations + official sample-ballot links for the searched

@@ -3,7 +3,7 @@ import {
   useFloating, useHover, useFocus, useDismiss, useRole, useInteractions,
   FloatingPortal, offset, flip, shift, autoUpdate,
 } from '@floating-ui/react';
-import { GovernmentBodySection, SubGroupSection, PoliticianCard, CompassKey, useMediaQuery, tierColors, pillars } from '@empoweredvote/ev-ui';
+import { GovernmentBodySection, SubGroupSection, PoliticianCard, CompassKey, useMediaQuery, tierColors } from '@empoweredvote/ev-ui';
 import IconOverlay from './IconOverlay';
 import MiniCompass from './MiniCompass';
 import SectionBanner from './SectionBanner.jsx';
@@ -12,6 +12,7 @@ import { getOfficeDescription } from '../utils/officeDescriptions';
 import { useCompass } from '../contexts/CompassContext';
 import { fetchPoliticianAnswers } from '../lib/compass';
 import { buildBannerProps } from '../lib/bannerProps';
+import { isShowableRace, filingPhase } from '../lib/ballot';
 
 const COMPASS_URL = import.meta.env.VITE_COMPASS_URL || 'https://compass.empowered.vote';
 
@@ -112,6 +113,39 @@ function formatElectionDateLong(dateStr) {
   const d = new Date(dateStr + 'T12:00:00');
   if (Number.isNaN(d.getTime())) return '';
   return d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+}
+
+/**
+ * Heading for one block of the tab. A merged ballot can hold races from several dates; the
+ * heading names a date only when every race shares it.
+ */
+export function electionHeading(election) {
+  const dates = new Set((election.races || []).map((r) => r.election_date ?? election.election_date));
+  const date = dates.size === 1 ? formatElectionDateLong([...dates][0]) : '';
+  if (election.is_past) return { title: 'Past election', date, note: 'This election is over.' };
+  return { title: dates.size > 1 ? 'Upcoming elections' : 'Upcoming election', date, note: null };
+}
+
+/** What an empty race says, by filing phase. Never claims that nobody filed: we may lag the city. */
+export function filingNotice(race, now = new Date()) {
+  const opens = formatElectionDateLong(race?.filing_opens);
+  const closes = formatElectionDateLong(race?.filing_closes);
+  switch (filingPhase(race, now)) {
+    case 'before':
+      return {
+        title: `Candidates can file from ${opens}`,
+        body: `Filing closes ${closes}. We will list candidates here after they file.`,
+      };
+    case 'open':
+      return {
+        title: `Candidates can file until ${closes}`,
+        body: 'We will list candidates here after they file.',
+      };
+    case 'closed':
+      return { title: `Filing closed ${closes}`, body: 'We have not added the candidates yet.' };
+    default:
+      return null;
+  }
 }
 
 /** Map district_type to tier name */
@@ -357,11 +391,11 @@ export default function ElectionsView({
       const tierMap = {}; // tier → { bodyKey → { races: [] } }
 
       for (const race of dedupedRaces) {
-        // Hide races with no candidates. Most election "shells" are seeded ahead of
-        // candidate ingestion; rendering a wall of "No candidates have filed" cards is
-        // noise (and misleads, since candidates usually do exist but aren't ingested yet).
-        // Empty bodies/tiers then never get created, so no empty headers remain.
-        if ((race.candidates || []).length === 0) continue;
+        // Hide races with no candidates, unless they carry a published filing window. Most
+        // election "shells" are seeded ahead of candidate ingestion; a wall of "No candidates"
+        // cards is noise (and misleads, since candidates usually do exist but aren't ingested
+        // yet). Empty bodies/tiers then never get created, so no empty headers remain.
+        if (!isShowableRace(race)) continue;
         const tier = getTier(race.district_type);
         const cleaned = cleanPositionName(race.position_name);
         const { body, subgroup } = deriveBodyAndSubGroup(cleaned, race.district_type);
@@ -392,6 +426,9 @@ export default function ElectionsView({
           // convention from ev-accounts migration 1456). The API clears it on
           // re-verification, never on the calendar.
           provisionalUntil: race.provisional_until ?? null,
+          filing_opens: race.filing_opens ?? null,
+          filing_closes: race.filing_closes ?? null,
+          filingSourceUrl: race.filing_source_url ?? null,
           electionType,
           electionDate,
         });
@@ -552,9 +589,22 @@ export default function ElectionsView({
   return (
     <div>
       {/* CompassKey lives in the page-level FilterBar — no per-view duplicate */}
-      {processedElections.map((election) => {
+      {processedElections.map((election, electionIdx) => {
+        const heading = electionHeading(election);
+        // One city/state/federal banner per tab: a past ballot below an upcoming one would
+        // otherwise repeat it.
+        const bannerShown = (tier) =>
+          processedElections.slice(0, electionIdx).some((e) => e.hierarchy.some((h) => h.tier === tier));
         return (
-          <div key={election.election_id} className="mb-8">
+          <section key={election.election_id} className="mb-8" aria-label={heading.title}>
+            <div className="mb-3">
+              <h2 className="text-[20px] font-bold text-[#1C1C1C] dark:text-[#e6edf3]">
+                {heading.title}{heading.date && ` · ${heading.date}`}
+              </h2>
+              {heading.note && (
+                <p className="text-[14px] text-[#4A5568] dark:text-gray-400 mt-1">{heading.note}</p>
+              )}
+            </div>
             {/* Tier sections: Local > State > Federal */}
             {election.hierarchy
               .filter(({ tier }) => tierFilter === 'All' || tier === tierFilter)
@@ -563,7 +613,9 @@ export default function ElectionsView({
               const tierStyle = tierColors[tierKey];
               if (!tierStyle) return null;
 
-              const banner = tier === 'Local'
+              const banner = bannerShown(tier)
+                ? null
+                : tier === 'Local'
                 ? <SectionBanner {...buildBannerProps('city', bannerCtx)} />
                 : tier === 'State'
                 ? <SectionBanner {...buildBannerProps('state', bannerCtx)} />
@@ -646,8 +698,11 @@ export default function ElectionsView({
                           ? [...ballotCandidates, ...writeInCandidates]
                           : [...ballotCandidates, ...writeInCandidates, ...withdrawnCandidates];
                         const seats = race.seats ?? 1;
-                        const isUnopposed = ballotCandidates.length > 0 && ballotCandidates.length <= seats;
+                        // Nobody is unopposed while others can still file.
+                        const filingOpen = ['before', 'open'].includes(filingPhase(race));
+                        const isUnopposed = !filingOpen && ballotCandidates.length > 0 && ballotCandidates.length <= seats;
                         const isEmpty = displayCandidates.length === 0;
+                        const notice = isEmpty ? filingNotice(race) : null;
 
                         return (
                           <div
@@ -708,7 +763,8 @@ export default function ElectionsView({
                                 if (isSingleOffice) {
                                   const dateLong = formatElectionDateLong(race.electionDate ?? election.election_date);
                                   const base = race.party ? `${race.party} Primary` : 'Candidates for office';
-                                  label = dateLong ? `${base} — election on ${dateLong}` : base;
+                                  const when = election.is_past ? 'election held on' : 'election on';
+                                  label = dateLong ? `${base} — ${when} ${dateLong}` : base;
                                 }
                                 const desc = getOfficeDescription(race.cleanedPosition);
                                 if (!desc) return label;
@@ -730,24 +786,37 @@ export default function ElectionsView({
                               {isEmpty ? (
                                 <div
                                   style={{
-                                    backgroundColor: isDark ? '#161b22' : pillars.empower.light,
-                                    borderLeft: `3px solid ${isDark ? '#00c8d7' : pillars.empower.textColor}`,
+                                    backgroundColor: isDark ? '#161b22' : '#FFFFFF',
+                                    borderLeft: `3px solid ${isDark ? '#00c8d7' : '#00657C'}`,
                                     borderRadius: '6px',
                                     padding: '12px 16px',
                                   }}
                                 >
                                   <p style={{ fontSize: '14px', fontWeight: 600, color: isDark ? '#e6edf3' : '#1C1C1C', margin: 0 }}>
-                                    No candidates have filed
+                                    {notice ? notice.title : 'No candidates listed'}
                                   </p>
-                                  <p style={{ fontSize: '13px', color: isDark ? '#8b949e' : '#6B7280', marginTop: '4px', marginBottom: 0 }}>
-                                    This seat is currently uncontested.
-                                  </p>
+                                  {notice && (
+                                    <p style={{ fontSize: '14px', color: isDark ? '#b1bac4' : '#4A5568', marginTop: '4px', marginBottom: 0 }}>
+                                      {notice.body}
+                                    </p>
+                                  )}
+                                  {notice && race.filingSourceUrl && (
+                                    <a
+                                      href={race.filingSourceUrl}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-block mt-2 text-[14px] underline text-[#00657C] dark:text-[#00c8d7]"
+                                    >
+                                      Official filing dates
+                                    </a>
+                                  )}
                                 </div>
                               ) : (
                                 displayCandidates.map((candidate) => {
                                   const branch = getBranch(race.districtType, race.cleanedPosition);
                                   const elDate = new Date((race.electionDate ?? election.election_date) + 'T12:00:00');
-                                  const ballot = {
+                                  // The icon's tooltip says "on your ballot": false once the election is over.
+                                  const ballot = election.is_past ? null : {
                                     onBallot: true,
                                     termEndDate: elDate,
                                     electionDate: elDate,
@@ -917,7 +986,7 @@ export default function ElectionsView({
                 </div>
               );
             })}
-          </div>
+          </section>
         );
       })}
 

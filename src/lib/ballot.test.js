@@ -7,7 +7,7 @@
  */
 
 import { describe, it, expect } from 'vitest';
-import { mergeUpcomingBallot } from './ballot.js';
+import { mergeUpcomingBallot, isShowableRace, filingPhase } from './ballot.js';
 
 const NOW = new Date('2026-09-21T12:00:00');
 
@@ -139,5 +139,65 @@ describe('mergeUpcomingBallot', () => {
     const out = mergeUpcomingBallot(data, NOW);
     expect(out).toHaveLength(1);
     expect(out[0].races.map((r) => r.position_name)).toEqual(['Today Race']);
+  });
+
+  // The Collin County case: November just ended, and May's seats are known before filing opens.
+  const may = (races) => ({
+    election_id: 'may', election_type: 'general', election_date: '2027-05-01', jurisdiction_level: 'city', races,
+  });
+  const november = {
+    election_id: 'nov', election_type: 'general', election_date: '2026-11-03', races: [race('STATE_EXEC', 'Texas Governor')],
+  };
+  const openSeat = race('LOCAL', 'Allen Council Member Place 1', {
+    candidates: [], filing_opens: '2027-01-13', filing_closes: '2027-02-12',
+  });
+  const DEC_30 = new Date('2026-12-30T12:00:00');
+
+  it('lists the upcoming election first, then the last general marked as past', () => {
+    const out = mergeUpcomingBallot([november, may([openSeat])], DEC_30);
+    expect(out.map((e) => [e.election_date, e.is_past])).toEqual([['2027-05-01', false], ['2026-11-03', true]]);
+  });
+
+  it('does not let an upcoming shell with no filing window hide the last ballot', () => {
+    const shell = race('LOCAL', 'Allen Council Member Place 1', { candidates: [] });
+    const out = mergeUpcomingBallot([november, may([shell])], DEC_30);
+    expect(out.map((e) => [e.election_date, e.is_past])).toEqual([['2026-11-03', true]]);
+  });
+
+  it('still lists the upcoming election once the API stops serving November', () => {
+    const out = mergeUpcomingBallot([may([openSeat])], new Date('2027-01-01T12:00:00'));
+    expect(out).toHaveLength(1);
+    expect(out[0].is_past).toBe(false);
+    expect(out[0].races).toHaveLength(1);
+  });
+
+  it('merges every record of the last election day, so no level of a past ballot is dropped', () => {
+    const county = { ...november, election_id: 'county', races: [race('COUNTY', 'Collin County Judge')] };
+    const out = mergeUpcomingBallot([county, november], DEC_30);
+    expect(out).toHaveLength(1);
+    expect(out[0].races.map((r) => r.position_name)).toEqual(['Collin County Judge', 'Texas Governor']);
+  });
+});
+
+describe('isShowableRace', () => {
+  it('shows an empty race only when it carries a filing window', () => {
+    expect(isShowableRace({ candidates: [] })).toBe(false);
+    expect(isShowableRace({ candidates: [], filing_closes: null })).toBe(false);
+    expect(isShowableRace({ candidates: [], filing_closes: '2027-02-12' })).toBe(true);
+    expect(isShowableRace({ candidates: [{ candidate_id: 'a' }] })).toBe(true);
+  });
+});
+
+describe('filingPhase', () => {
+  const r = { filing_opens: '2027-01-13', filing_closes: '2027-02-12' };
+  const on = (y, m, d, h = 12) => filingPhase(r, new Date(y, m - 1, d, h));
+  it('counts both filing days as open', () => {
+    expect(on(2027, 1, 12, 23)).toBe('before');
+    expect(on(2027, 1, 13, 0)).toBe('open');
+    expect(on(2027, 2, 12, 23)).toBe('open');
+    expect(on(2027, 2, 13, 0)).toBe('closed');
+  });
+  it('is null without a window', () => {
+    expect(filingPhase({ candidates: [] })).toBe(null);
   });
 });
