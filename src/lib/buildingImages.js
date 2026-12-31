@@ -1482,7 +1482,7 @@ const CURATED_LOCAL = {
   // etc. do not collide with same-named cities elsewhere). Collin County + East
   // TX (Longview). Operator-certified 2026-07-06. Keys are space-form to match
   // coverage.js browse_label; storage files are hyphenated.
-  //   allen        - Allen Heritage Center (old train depot) | Jphill19 | CC BY-SA 4.0
+  //   allen        - steam locomotive at the Allen Heritage Center | CityofAllen | CC BY-SA 4.0
   //   anna         - 1894 Sherley & Bros Hardware Store ("Beech-Nut" ghost mural) | Ebmrreditor | CC BY-SA 4.0
   //   blue ridge   - Tilton Street downtown storefronts | Michael Barera | CC BY-SA 4.0
   //   celina       - historic downtown square | Nicolas Henderson | CC BY 2.0
@@ -1504,7 +1504,7 @@ const CURATED_LOCAL = {
   //   weston       - Weston City Hall (oldest town in Collin County) | City0fWeston | CC BY-SA 4.0
   // Coverage gaps (no licensed Commons photo -> tier-gradient fallback, operator-accepted):
   // Melissa, Saint Paul, Lowry Crossing, Lucas.
-  allen: { state: 'TX', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/allen.jpg' },
+  allen: { state: 'TX', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/allen-v2.jpg' },
   anna: { state: 'TX', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/anna.jpg' },
   'blue ridge': { state: 'TX', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/blue-ridge.jpg' },
   celina: { state: 'TX', src: 'https://kxsdzaojfaibhuzmclfq.storage.supabase.co/storage/v1/object/public/politician_photos/cities/celina.jpg' },
